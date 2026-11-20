@@ -80,3 +80,15 @@
     min-height: 70vh;
   }
 }
+
+.current-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.viewers {
+  font-size: 0.75rem;
+  color: var(--muted);
+}

@@ -157,3 +157,14 @@
     padding: 1rem;
   }
 }
+
+.viewer-count {
+  margin: -0.5rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.viewer-badge {
+  display: inline-flex;
+  margin: -0.25rem 0 1.25rem;
+}
