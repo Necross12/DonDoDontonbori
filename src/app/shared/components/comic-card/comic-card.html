@@ -25,6 +25,8 @@
   </a>
   <div class="body">
     <h3 class="title">{{ comic().title }}</h3>
+    <!-- 🐍⚠️Cambiar a un circulito parder⚠️🐍 -->
+    <app-viewers class="card-viewers" mode="viewers" [count]="viewerCount()" [compact]="true" />
     <p class="publisher">{{ comic().publisher }}</p>
     <div class="actions">
       <a class="btn-details" [routerLink]="['/comics', comic().id]">Ver detalles</a>

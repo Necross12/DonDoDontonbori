@@ -113,3 +113,11 @@
     outline-offset: 2px;
   }
 }
+
+.card-viewers {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
