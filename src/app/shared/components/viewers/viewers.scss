@@ -1,0 +1,61 @@
+.badge-circle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  vertical-align: middle;
+}
+
+.circle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+}
+
+.badge-viewers {
+  .circle-icon {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  &.is-compact .circle-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+    background: rgb(20 23 31 / 0.85);
+    border-color: rgb(255 255 255 / 16%);
+
+    svg {
+      width: 0.8rem;
+      height: 0.8rem;
+    }
+  }
+}
+
+.badge-read {
+  .circle-icon {
+    background: transparent;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
