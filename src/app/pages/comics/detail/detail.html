@@ -21,6 +21,18 @@
 
     <div class="info-column">
       <h1 class="title">{{ c.title }}</h1>
+      <!-- 🐍⚠️Cambiar a un circulito parder⚠️🐍 -->
+
+      @if (viewerCount(); as count) {
+        @if (count >= 1) {
+          <!-- <p class="viewer-count" aria-live="polite">
+            {{ count === 1 ? '1 persona leyendo ahora' : count + ' personas leyendo ahora' }}
+          </p>
+          <h1 class="title">{{ c.title }}</h1>
+          -->
+          <app-viewers class="viewer-badge" mode="viewers" [count]="viewerCount()" />
+        }
+      }
       <p class="description">{{ c.description }}</p>
 
       <dl class="facts">
