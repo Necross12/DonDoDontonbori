@@ -8,6 +8,15 @@ const getStringParam = (param: string | string[] | undefined): string | null => 
   return Array.isArray(param) ? param[0] : param;
 };
 
+const requireIdParam = (req: Request, res: Response): string | null => {
+  const idStr = getStringParam(req.params.id);
+  if (!idStr) {
+    res.status(400).json({ success: false, message: 'El ID es requerido' });
+    return null;
+  }
+  return idStr;
+};
+
 // Vista de administración: sin password, sin tokenVersion, sin googleID
 const toAdminUser = (user: IUser) => ({
   id: String(user._id),
@@ -30,11 +39,8 @@ export const getUsers = async (_req: Request, res: Response): Promise<void> => {
 
 // Mostrar usuario por ID (solo admin)
 export const getUserById = async (req: Request, res: Response): Promise<void> => {
-  const idStr = getStringParam(req.params.id);
-  if (!idStr) {
-    res.status(400).json({ success: false, message: 'El ID es requerido' });
-    return;
-  }
+  const idStr = requireIdParam(req, res);
+  if (!idStr) return;
 
   const user = await User.findById(idStr);
   if (!user) return notFound(res);
@@ -44,11 +50,9 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
 
 // Cambiar rol (solo admin). No puede cambiarse el propio para no quedarse sin administradores.
 export const updateRole = async (req: Request, res: Response): Promise<void> => {
-  const idStr = getStringParam(req.params.id);
-  if (!idStr) {
-    res.status(400).json({ success: false, message: 'El ID es requerido' });
-    return;
-  }
+  const idStr = requireIdParam(req, res);
+  if (!idStr) return;
+
   if (idStr === req.Usuario?.id) {
     res.status(400).json({ success: false, message: 'No puedes cambiar tu propio rol.' });
     return;
@@ -64,11 +68,9 @@ export const updateRole = async (req: Request, res: Response): Promise<void> => 
 
 // Suspender o reactivar (solo admin). Al suspender se invalidan sus sesiones abiertas.
 export const updateStatus = async (req: Request, res: Response): Promise<void> => {
-  const idStr = getStringParam(req.params.id);
-  if (!idStr) {
-    res.status(400).json({ success: false, message: 'El ID es requerido' });
-    return;
-  }
+  const idStr = requireIdParam(req, res);
+  if (!idStr) return;
+
   if (idStr === req.Usuario?.id) {
     res.status(400).json({ success: false, message: 'No puedes suspender tu propia cuenta.' });
     return;
@@ -86,18 +88,17 @@ export const updateStatus = async (req: Request, res: Response): Promise<void> =
 
 // Eliminar usuario por ID (solo admin)
 export const deleteUserById = async (req: Request, res: Response): Promise<void> => {
-  const idStr = getStringParam(req.params.id);
-  if (!idStr) {
-    res.status(400).json({ success: false, message: 'El ID es requerido' });
-    return;
-  }
+  const idStr = requireIdParam(req, res);
+  if (!idStr) return;
+
   if (idStr === req.Usuario?.id) {
     res.status(400).json({ success: false, message: 'No puedes eliminar tu propia cuenta.' });
     return;
   }
 
   const user = await User.findByIdAndDelete(idStr);
-  if (!user) return notFound(res);
+  if (!user) return;
+  notFound(res);
 
   res.status(200).json({ success: true, message: 'User eliminado correctamente' });
 };
@@ -108,6 +109,7 @@ export const updateMe = async (req: Request, res: Response): Promise<void> => {
     new: true,
     runValidators: true,
   });
+
   if (!user) return notFound(res);
 
   res.status(200).json({ success: true, user: toPublicUser(user) });

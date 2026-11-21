@@ -4,6 +4,16 @@ import Tag from '../models/tag';
 
 const idParam = (req: Request): string => String(req.params.id);
 
+// Sincroniza el nombre desnormalizado del género en los documentos de Comic
+const renameGenreInComics = async (previousName: string, nextName: string): Promise<void> => {
+  await Comic.updateMany({ genres: previousName }, { $set: { 'genres.$': nextName } });
+};
+
+// Elimina la referencia del género borrado en los documentos de Comic
+const removeGenreFromComics = async (genreName: string): Promise<void> => {
+  await Comic.updateMany({ genres: genreName }, { $pull: { genres: genreName } });
+};
+
 export const getTags = async (_req: Request, res: Response): Promise<void> => {
   const tags = await Tag.find({}).sort({ name: 1 });
   res.status(200).json(tags);
@@ -26,8 +36,8 @@ export const renameTag = async (req: Request, res: Response): Promise<void> => {
   const previous = tag.name;
   tag.name = (req.body as { name: string }).name;
   await tag.save();
-  // Los cómics guardan el nombre del tag, así que se actualizan también
-  await Comic.updateMany({ genres: previous }, { $set: { 'genres.$': tag.name } });
+  await renameGenreInComics(previous, tag.name);
+
   res.status(200).json(tag);
 };
 
@@ -38,6 +48,6 @@ export const deleteTag = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  await Comic.updateMany({ genres: tag.name }, { $pull: { genres: tag.name } });
+  await removeGenreFromComics(tag.name);
   res.status(200).json({});
 };

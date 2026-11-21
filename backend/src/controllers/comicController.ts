@@ -31,7 +31,13 @@ export const createComic = async (req: Request, res: Response): Promise<void> =>
     return;
   }
 
-  const comic = await Comic.create({ ...input, _id: id, chapters: [], owner: req.Usuario?.id });
+  const comic = await Comic.create({
+    ...input,
+    _id: id,
+    chapters: [],
+    owner: req.Usuario?.id,
+  });
+
   res.status(201).json(comic);
 };
 
