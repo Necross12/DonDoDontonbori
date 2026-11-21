@@ -1,0 +1,14 @@
+.tag-input {
+  flex: 1;
+  max-width: 320px;
+  padding: 0.55rem 0.7rem;
+  color: var(--text);
+  background: #101218;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+form.row {
+  margin-bottom: 1.5rem;
+  align-items: center;
+}

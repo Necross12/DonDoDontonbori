@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EMPTY, of } from 'rxjs';
 import { ComicRepository } from '../../../shared/repositories/comic-repository';
+import { TagRepository } from '../../../shared/repositories/tag-repository';
 import { ComicForm } from './comic-form';
 
 const repositoryStub = {
@@ -20,7 +21,11 @@ describe('ComicForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ComicForm],
-      providers: [provideRouter([]), { provide: ComicRepository, useValue: repositoryStub }],
+      providers: [
+        provideRouter([]),
+        { provide: ComicRepository, useValue: repositoryStub },
+        { provide: TagRepository, useValue: { getAll: () => of([]) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ComicForm);

@@ -47,6 +47,8 @@ const SYNOPSIS_MINIMA = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComicForm implements PendingChanges {
+  private readonly tagServices = inject(TagServices);
+  protected readonly tags = this.tagServices.tags;
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -54,7 +56,6 @@ export class ComicForm implements PendingChanges {
   private readonly store = inject(ComicStore);
   private readonly toast = inject(Toast);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly tags = inject(TagServices).tags;
   protected readonly statuses = COMIC_STATUSES;
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
@@ -93,10 +94,9 @@ export class ComicForm implements PendingChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.releaseObjectUrl());
+    this.tagServices.load();
 
-    if (!this.isEdit) {
-      this.form.controls.title.addAsyncValidators(uniqueComicId(this.repository));
-    }
+    if (!this.isEdit) this.form.controls.title.addAsyncValidators(uniqueComicId(this.repository));
 
     effect(() => {
       const comic = this.resource?.data();
@@ -145,15 +145,11 @@ export class ComicForm implements PendingChanges {
     if (file && control.valid) {
       this.objectUrl = URL.createObjectURL(file);
       this.cover.set(this.objectUrl);
-    } else {
-      this.cover.set(this.savedCover);
-    }
+    } else this.cover.set(this.savedCover);
   }
 
   protected onCoverError(): void {
-    if (this.cover() !== DEFAULT_COVER) {
-      this.cover.set(DEFAULT_COVER);
-    }
+    if (this.cover() !== DEFAULT_COVER) this.cover.set(DEFAULT_COVER);
   }
 
   protected async submit(): Promise<void> {
@@ -170,11 +166,8 @@ export class ComicForm implements PendingChanges {
 
     try {
       const input = await this.toInput();
-      if (this.editingId) {
-        await this.store.update(this.editingId, input);
-      } else {
-        await this.store.create(slugify(input.title), input);
-      }
+      if (this.editingId) await this.store.update(this.editingId, input);
+      else await this.store.create(slugify(input.title), input);
 
       this.form.markAsPristine();
       this.toast.show(

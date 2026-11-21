@@ -14,6 +14,8 @@ import { Register } from './pages/register/register';
 import { guestGuard } from './shared/guards/guest-guard';
 import { pendingChangesGuard } from './shared/guards/pending-changes-guard';
 import { permissionGuard } from './shared/guards/permission-guard';
+import { ChapterManager } from './pages/admin/chapter-manager/chapter-manager';
+import { TagManager } from './pages/admin/tag-manager/tag-manager';
 
 export const routes: Routes = [
   { path: '', component: Landing, title: 'DonDoDontonbori' },
@@ -53,6 +55,16 @@ export const routes: Routes = [
         path: 'usuarios',
         component: UserList,
         title: 'Usuarios',
+        canActivate: [permissionGuard],
+        data: { roles: ['admin'] },
+      },
+      // Enlazado desde comic-list como /panel/comics/:id/capitulos (publicador o admin)
+      { path: 'comics/:id/capitulos', component: ChapterManager, title: 'Capítulos' },
+      // Enlazado desde el dashboard como /panel/tags (solo admin)
+      {
+        path: 'tags',
+        component: TagManager,
+        title: 'Tags',
         canActivate: [permissionGuard],
         data: { roles: ['admin'] },
       },

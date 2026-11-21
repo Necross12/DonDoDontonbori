@@ -1,0 +1,85 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Administrar tags</h1>
+  </div>
+
+  <form class="row" (ngSubmit)="create()" novalidate>
+    <input
+      class="tag-input"
+      type="text"
+      name="newTag"
+      placeholder="Nombre del tag nuevo"
+      [ngModel]="newName()"
+      (ngModelChange)="newName.set($event)"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="creating() || !newName().trim()">
+      {{ creating() ? 'Agregando…' : 'Agregar' }}
+    </button>
+  </form>
+
+  @if (store.isLoading()) {
+    <app-data-state kind="loading" message="Cargando tags…" />
+  } @else if (store.status() === 'error') {
+    <app-data-state
+      kind="error"
+      [message]="store.error()?.message ?? ''"
+      [retryable]="true"
+      (retry)="store.load(true)"
+    />
+  } @else if (store.tags().length === 0) {
+    <app-data-state kind="empty" message="Aún no hay tags. Crea el primero arriba." />
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tag of store.tags(); track tag.id) {
+            <tr>
+              <td>
+                @if (editingId() === tag.id) {
+                  <input
+                    type="text"
+                    [ngModel]="editingName()"
+                    (ngModelChange)="editingName.set($event)"
+                  />
+                } @else {
+                  {{ tag.name }}
+                }
+              </td>
+              <td class="row">
+                @if (editingId() === tag.id) {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="busyId() === tag.id"
+                    (click)="saveEdit(tag.id)"
+                  >
+                    Guardar
+                  </button>
+                  <button type="button" class="btn" (click)="cancelEdit()">Cancelar</button>
+                } @else {
+                  <button type="button" class="btn" (click)="startEdit(tag.id, tag.name)">
+                    Renombrar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="busyId() === tag.id"
+                    (click)="remove(tag.id, tag.name)"
+                  >
+                    {{ busyId() === tag.id ? 'Eliminando…' : 'Eliminar' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
