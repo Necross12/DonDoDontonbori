@@ -21,7 +21,7 @@ describe('HttpComicRepository', () => {
 
   it('loads and maps comics from the API', async () => {
     const comics = firstValueFrom(repository.getAll());
-    const request = http.expectOne(`${environment.apiUrl}/comics`);
+    const request = http.expectOne(`${environment.authUrl}/comics`);
 
     expect(request.request.method).toBe('GET');
     request.flush([

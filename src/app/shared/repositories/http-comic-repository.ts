@@ -9,8 +9,9 @@ import { ComicRepository } from './comic-repository';
 
 @Injectable({ providedIn: 'root' })
 export class HttpComicRepository extends ComicRepository {
+  private readonly url = `${environment.authUrl}/comics`;
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/comics`;
+  // private readonly url = `${environment.apiUrl}/comics`;
 
   getAll(): Observable<Comic[]> {
     return this.http.get<ComicDto[]>(this.url).pipe(map((list) => list.map(toComic)));
