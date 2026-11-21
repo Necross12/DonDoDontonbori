@@ -12,7 +12,7 @@ export function toComic(dto: ComicDto): Comic {
     dto.publisher,
     dto.genres ?? [],
     (dto.involved ?? []).map((i) => new Involved(i.name, i.role)),
-    (dto.chapters ?? []).map((c) => new Chapter(c.number, c.title, c.pdfUrl)),
+    (dto.chapters ?? []).map((c) => new Chapter(c.number, c.title, c.pdfUrl, c.type, c.imageUrls)),
     dto.status,
   );
 }

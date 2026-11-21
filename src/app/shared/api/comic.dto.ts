@@ -1,15 +1,10 @@
 import { ComicStatus } from '../models/comic-status';
 import { InvolvedRole } from '../models/involved/involved';
+import { ChapterType } from '../models/chapter-type';
 
 export interface InvolvedDto {
   name: string;
   role: InvolvedRole;
-}
-
-export interface ChapterDto {
-  number: number;
-  title: string;
-  pdfUrl: string;
 }
 
 export interface ComicDto {
@@ -24,5 +19,13 @@ export interface ComicDto {
   chapters: ChapterDto[];
 }
 
-/** Lo que el formulario puede escribir. Los capítulos no se tocan al editar. */
+export interface ChapterDto {
+  number: number;
+  title: string;
+  type: ChapterType;
+  pdfUrl?: string;
+  imageUrls?: string[];
+}
+
+// Lo que el formulario puede escribir y lo que el backend puede recibir, sin id ni capítulos.
 export type ComicInput = Omit<ComicDto, 'id' | 'chapters'>;

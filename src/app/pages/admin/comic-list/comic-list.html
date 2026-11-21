@@ -44,8 +44,9 @@
                 <span class="badge">{{ comic.statusLabel }}</span>
               </td>
               <td class="row">
-                <a class="btn" [routerLink]="['/comics', comic.id]">Ver</a>
+                <a class="btn" [routerLink]="['/panel/comics', comic.id]">Ver</a>
                 <a class="btn" [routerLink]="['/panel/comics', comic.id, 'editar']">Editar</a>
+                <a class="btn" [routerLink]="['/panel/comics', comic.id, 'capitulos']">Capítulos</a>
                 <button
                   *appHasRole="['admin']"
                   type="button"
