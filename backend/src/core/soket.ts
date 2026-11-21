@@ -1,0 +1,16 @@
+import type { Server as SocketServer } from 'socket.io';
+
+/*
+    Punto único para que otros módulos (ej. chapterController) emitan eventos por socket
+    sin importar app.ts directamente (evita una dependencia circular con las rutas).
+*/
+
+let io: SocketServer | null = null;
+
+export function setIO(instance: SocketServer): void {
+  io = instance;
+}
+
+export function emitToComic(comicId: string, event: string, payload: unknown): void {
+  io?.to(`comic:${comicId}`).emit(event, payload);
+}
