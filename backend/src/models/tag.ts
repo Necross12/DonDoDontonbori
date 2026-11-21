@@ -12,6 +12,7 @@ const tagSchema = new Schema<ITag>(
     },
   },
 );
+
 // Único sin distinguir mayúsculas ni acentos ("accion" == "Acción")
 tagSchema.index({ name: 1 }, { unique: true, collation: { locale: 'es', strength: 1 } });
 

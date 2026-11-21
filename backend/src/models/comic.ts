@@ -2,6 +2,21 @@ import mongoose, { Schema } from 'mongoose';
 
 export const COMIC_STATUSES = ['ongoing', 'paused', 'completed'] as const;
 
+export const CHAPTER_TYPES = [
+  { value: 'images', label: 'Imágenes' },
+  { value: 'pdf', label: 'PDF' },
+] as const;
+export type ChapterType = (typeof CHAPTER_TYPES)[number]['value'];
+
+// una página = a un capitulo
+export interface IChapter {
+  number: number;
+  title: string;
+  type: ChapterType;
+  pdfUrl?: string;
+  imageUrls?: string[];
+}
+
 export interface IComic {
   _id: string; // slug del título, igual que el "id" que ya usa el frontend
   title: string;
@@ -11,9 +26,22 @@ export interface IComic {
   genres: string[];
   status: (typeof COMIC_STATUSES)[number];
   involved: { name: string; role: 'writer' | 'artist' }[];
-  chapters: { number: number; title: string; pdfUrl: string }[];
+  chapters: IChapter[];
   owner?: mongoose.Types.ObjectId;
 }
+
+// Sub-esquema propio: con un objeto en línea mongoose no tipa bien `_id: false` ni el campo `type`
+const chapterSchema = new Schema<IChapter>(
+  {
+    number: Number,
+    title: String,
+    // Los capítulos anteriores a este cambio solo tenían PDF
+    type: { type: String, enum: CHAPTER_TYPES.map((t) => t.value), default: 'pdf' },
+    pdfUrl: String,
+    imageUrls: { type: [String], default: undefined },
+  },
+  { _id: false },
+);
 
 const comicSchema = new Schema<IComic>(
   {
@@ -29,7 +57,7 @@ const comicSchema = new Schema<IComic>(
       default: [],
     },
     chapters: {
-      type: [{ _id: false, number: Number, title: String, pdfUrl: String }],
+      type: [chapterSchema],
       default: [],
     },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: false },
