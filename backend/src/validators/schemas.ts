@@ -15,7 +15,7 @@ const password = z
   .max(72, 'La contraseña no puede pasar de 72 caracteres.'); // límite de bcrypt
 const name = z.string().trim().min(1, 'El nombre es obligatorio.').max(60);
 
-// .strict(): cualquier campo extra (por ejemplo "role") se rechaza, no se ignora
+// .strict(): cualquier campo extra (por ejemplo "role") se rechaza
 export const registerSchema = z.object({ name, email, password }).strict();
 export const loginSchema = z
   .object({ email, password: z.string().min(1, 'La contraseña es obligatoria.').max(72) })
@@ -50,6 +50,19 @@ export const comicInputSchema = z.object({
     .array(z.object({ name: z.string().trim().min(2).max(80), role: z.enum(['writer', 'artist']) }))
     .max(40),
 });
+
+// Metadatos del capítulo
+export const chapterMetaSchema = z
+  .object({
+    number: z.coerce.number().int().positive(),
+    title: z.string().trim().min(1).max(120),
+  })
+  .strict();
+
+export const chapterOrderSchema = z
+  .object({ order: z.array(z.coerce.number().int().positive()).min(1) })
+  .strict();
+
 export const comicUpdateSchema = comicInputSchema.partial();
 
 export type ComicInput = z.infer<typeof comicInputSchema>;
