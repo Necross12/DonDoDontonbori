@@ -37,14 +37,18 @@ export class Reader {
   readonly error = this.resource.error;
 
   readonly chapter = computed(() => this.comic()?.getChapter(Number(this.params().get('chapter'))));
-  readonly previous = computed(() => {
+
+  // Usar una enumeracion por lista y no el nombre del capítulo para evitar problemas con capítulos eliminados o reordenados.
+  readonly previous = computed(() => this.neighbor(-1));
+  readonly next = computed(() => this.neighbor(1));
+
+  private neighbor(delta: number) {
+    const comic = this.comic();
     const current = this.chapter();
-    return current ? this.comic()?.getChapter(current.number - 1) : undefined;
-  });
-  readonly next = computed(() => {
-    const current = this.chapter();
-    return current ? this.comic()?.getChapter(current.number + 1) : undefined;
-  });
+    if (!comic || !current) return undefined;
+    const index = comic.chapters.findIndex((c) => c.number === current.number);
+    return index === -1 ? undefined : comic.chapters[index + delta];
+  }
 
   constructor() {
     effect(() => {

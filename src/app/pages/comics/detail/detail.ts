@@ -7,6 +7,7 @@ import { DataState } from '../../../shared/components/data-state/data-state';
 import { Heart } from '../../../shared/components/heart/heart';
 import { ComicRepository } from '../../../shared/repositories/comic-repository';
 import { Room } from '../../../shared/services/room';
+import { Toast } from '../../../shared/services/toast/toast';
 import { loadResource } from '../../../shared/utils/load-resource';
 import { Viewers } from '../../../shared/components/viewers/viewers';
 
@@ -21,6 +22,7 @@ export class Detail {
   private readonly repository = inject(ComicRepository);
   private readonly room = inject(Room);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly toast = inject(Toast);
 
   private readonly comicId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -40,6 +42,14 @@ export class Detail {
 
   constructor() {
     effect(() => this.room.join(this.comicId()));
+    effect(() => {
+      const added = this.room.chapterAdded();
+      if (added) {
+        this.toast.show(`Nuevo capítulo disponible: ${added.title}`, 'info');
+        this.reload();
+      }
+    });
+
     this.destroyRef.onDestroy(() => this.room.leave());
   }
 
