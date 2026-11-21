@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { createServer } from 'node:http';
+import { Server as SocketServer } from 'socket.io';
 import { env } from './config/env';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
@@ -8,8 +10,50 @@ import comicRoutes from './routes/comics';
 import tagRoutes from './routes/tags';
 import userRoutes from './routes/users';
 import { connectDB } from './dataBase/mongodb';
+import { setIO } from './core/soket';
 
 const app = express();
+const httpServer = createServer(app);
+const io = new SocketServer(httpServer, {
+  cors: {
+    origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+    methods: ['GET', 'POST'],
+  },
+});
+setIO(io);
+
+io.on('connection', (socket) => {
+  socket.on('comic:join', (comicId: unknown) => {
+    if (typeof comicId !== 'string' || comicId.trim() === '') return;
+
+    const roomId = `comic:${comicId}`;
+    socket.join(roomId);
+
+    const count = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
+    io.to(roomId).emit('comic:viewers', { count });
+  });
+
+  socket.on('comic:leave', (comicId: unknown) => {
+    if (typeof comicId !== 'string' || comicId.trim() === '') return;
+
+    const roomId = `comic:${comicId}`;
+    socket.leave(roomId);
+
+    const count = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
+    io.to(roomId).emit('comic:viewers', { count });
+  });
+
+  socket.on('disconnecting', () => {
+    for (const roomId of socket.rooms) {
+      if (!roomId.startsWith('comic:')) continue;
+
+      queueMicrotask(() => {
+        const count = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
+        io.to(roomId).emit('comic:viewers', { count });
+      });
+    }
+  });
+});
 
 app.disable('x-powered-by');
 app.use(helmet());
@@ -38,8 +82,9 @@ app.use(errorHandler);
 
 const start = async (): Promise<void> => {
   await connectDB();
-  app.listen(env.PORT, () => {
+  httpServer.listen(env.PORT, () => {
     console.log(`Aplicación corriendo en http://localhost:${env.PORT}`);
+    console.log(`🎵Viva yo, mi ma y gon, turururururu🎶`);
   });
 };
 

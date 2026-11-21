@@ -9,7 +9,19 @@ import {
 import { checkToken } from '../middleware/checkToken';
 import { requireRole } from '../middleware/requireRole';
 import { validate } from '../middleware/validate';
-import { comicInputSchema, comicUpdateSchema } from '../validators/schemas';
+import {
+  addImageChapter,
+  addPdfChapter,
+  removeChapter,
+  reorderChapters,
+} from '../controllers/chapterController';
+import { uploadChapterImages, uploadChapterPdf } from '../config/multer';
+import {
+  chapterMetaSchema,
+  chapterOrderSchema,
+  comicInputSchema,
+  comicUpdateSchema,
+} from '../validators/schemas';
 
 const router = Router();
 
@@ -22,6 +34,7 @@ router.post(
   validate(comicInputSchema),
   createComic,
 );
+
 // El dueño (o admin) se comprueba dentro del controlador
 router.patch(
   '/:id',
@@ -30,6 +43,39 @@ router.patch(
   validate(comicUpdateSchema),
   updateComic,
 );
+
 router.delete('/:id', checkToken, requireRole('admin'), deleteComic);
+
+router.post(
+  '/:id/capitulos/imagenes',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  uploadChapterImages,
+  validate(chapterMetaSchema),
+  addImageChapter,
+);
+
+router.post(
+  '/:id/capitulos/pdf',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  uploadChapterPdf,
+  validate(chapterMetaSchema),
+  addPdfChapter,
+);
+
+router.patch(
+  '/:id/capitulos/orden',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  validate(chapterOrderSchema),
+  reorderChapters,
+);
+router.delete(
+  '/:id/capitulos/:number',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  removeChapter,
+);
 
 export default router;
