@@ -2,7 +2,6 @@
 import type { Document } from 'mongoose';
 import mongoose, { Schema } from 'mongoose';
 import bcrypt from 'bcryptjs';
-// bcryptjs (v3 ya trae sus tipos)
 
 const saltRounds = 12;
 
@@ -19,7 +18,7 @@ export interface IUser extends Document {
   password?: string; // Opcional por googleID
   role: Role;
   status: UserStatus;
-  /** Se incrementa al cerrar sesión o suspender: invalida todos los tokens anteriores. */
+  // Se incrementa al cerrar sesión o suspender
   tokenVersion: number;
   creationDate: Date;
   photo: string;
@@ -29,7 +28,7 @@ export interface IUser extends Document {
   validatePassword(unhashed: string): Promise<boolean>;
 }
 
-/** Lo único que el cliente puede ver de un usuario (nunca hash ni versión de token). */
+// Lo único que el usuario puede ver
 export interface PublicUser {
   id: string;
   name: string;
@@ -66,7 +65,7 @@ const userSchema = new Schema<IUser>({
     required: false,
     select: false, // nunca sale en una consulta salvo que se pida con .select('+password')
   },
-  // Por defecto todos nacen como lector; publisher/admin se asignan desde MongoDB o por un admin
+  // Por defecto todos nacen como lector
   role: {
     type: String,
     enum: ROLES,
