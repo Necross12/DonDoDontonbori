@@ -14,6 +14,10 @@ import { ComicRepository } from './shared/repositories/comic-repository';
 import { HttpComicRepository } from './shared/repositories/http-comic-repository';
 import { authInterceptor } from './interceptors/auth-interceptor';
 import { Auth } from './shared/services/auth/auth';
+import { ChapterRepository } from './shared/repositories/chapter-repository';
+import { HttpChapterRepository } from './shared/repositories/http-chapter-repository';
+import { HttpTagRepository } from './shared/repositories/http-tag-repository';
+import { TagRepository } from './shared/repositories/tag-repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,6 +26,9 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor])),
     { provide: ComicRepository, useClass: HttpComicRepository },
+    { provide: TagRepository, useClass: HttpTagRepository },
+    { provide: ChapterRepository, useClass: HttpChapterRepository },
+
     // Recupera la sesión del usuario al iniciar la aplicación
     provideAppInitializer(() => inject(Auth).restoreSession()),
   ],

@@ -1,6 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ApiError } from '../api/api-error';
 import { Tag } from '../models/tag';
+import { TagRepository } from '../repositories/tag-repository';
 
+/*
 const SEED_TAGS = [
   'Acción',
   'Aventura',
@@ -10,42 +14,56 @@ const SEED_TAGS = [
   'Drama',
   'Superhéroes',
 ];
+*/
+
+type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class TagServices {
-  private nextId = SEED_TAGS.length + 1;
-  private readonly _tags = signal<readonly Tag[]>(
-    SEED_TAGS.map((name, index) => ({ id: `tag-${index + 1}`, name })),
-  );
-  readonly tags = this._tags.asReadonly();
+  private readonly repository = inject(TagRepository);
 
-  /** Un tag nuevo no se asigna a ningún cómic. Devuelve null si está vacío o repetido. */
-  add(name: string): Tag | null {
-    const clean = name.trim();
-    if (!clean || this.exists(clean)) {
-      return null;
-    }
-    const tag: Tag = { id: `tag-${this.nextId++}`, name: clean };
-    this._tags.update((list) => [...list, tag]);
+  private readonly _tags = signal<readonly Tag[]>([]);
+  private readonly _status = signal<LoadStatus>('idle');
+  private readonly _error = signal<ApiError | null>(null);
+
+  readonly tags = this._tags.asReadonly();
+  readonly status = this._status.asReadonly();
+  readonly error = this._error.asReadonly();
+  readonly isLoading = computed(() => this._status() === 'idle' || this._status() === 'loading');
+
+  load(force = false): void {
+    if (!force && (this._status() === 'loading' || this._status() === 'loaded')) return;
+
+    this._status.set('loading');
+    this._error.set(null);
+    this.repository.getAll().subscribe({
+      next: (list) => {
+        this._tags.set(list);
+        this._status.set('loaded');
+      },
+      error: (error: ApiError) => {
+        this._error.set(error);
+        this._status.set('error');
+      },
+    });
+  }
+
+  async create(name: string): Promise<Tag> {
+    const tag = await firstValueFrom(this.repository.create(name));
+    this._tags.update((list) => [...list, tag].sort((a, b) => a.name.localeCompare(b.name)));
     return tag;
   }
 
-  rename(id: string, name: string): boolean {
-    const clean = name.trim();
-    if (!clean || this.exists(clean, id)) {
-      return false;
-    }
-    this._tags.update((list) => list.map((t) => (t.id === id ? { ...t, name: clean } : t)));
-    return true;
+  async rename(id: string, name: string): Promise<Tag> {
+    const tag = await firstValueFrom(this.repository.rename(id, name));
+    this._tags.update((list) =>
+      list.map((t) => (t.id === id ? tag : t)).sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    return tag;
   }
 
-  /** Aquí solo se borra de la lista; quitarlo de los cómics lo hará la API. */
-  remove(id: string): void {
+  async remove(id: string): Promise<void> {
+    await firstValueFrom(this.repository.remove(id));
     this._tags.update((list) => list.filter((t) => t.id !== id));
-  }
-
-  private exists(name: string, exceptId?: string): boolean {
-    const normalized = name.toLowerCase();
-    return this._tags().some((t) => t.id !== exceptId && t.name.toLowerCase() === normalized);
   }
 }
