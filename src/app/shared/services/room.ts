@@ -10,9 +10,8 @@ export function parseViewerCount(payload: unknown): number | null {
     payload === null ||
     !('count' in payload) ||
     typeof payload.count !== 'number'
-  ) {
+  )
     return null;
-  }
 
   return Number.isInteger(payload.count) && payload.count >= 0 ? payload.count : null;
 }
@@ -21,8 +20,11 @@ export function parseViewerCount(payload: unknown): number | null {
 export class Room {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly _viewerCount = signal<number | null>(null);
+  private readonly _chapterAdded = signal<{ title: string } | null>(null);
+
   // null = sin dato / socket no activo; el template decide si lo muestra
   readonly viewerCount = this._viewerCount.asReadonly();
+  readonly chapterAdded = this._chapterAdded.asReadonly();
 
   private socket?: Socket;
   private roomId: string | null = null;
@@ -45,6 +47,13 @@ export class Room {
       const count = parseViewerCount(payload);
       if (count !== null) this._viewerCount.set(count);
     });
+
+    socket.on('comic:chapter-added', (payload: unknown) => {
+      if (payload && typeof payload === 'object' && 'chapter' in payload) {
+        const chapter = (payload as { chapter?: { title?: string } }).chapter;
+        if (chapter?.title) this._chapterAdded.set({ title: chapter.title });
+      }
+    });
   }
 
   // Sale de la sala actual y limpia el contador
@@ -53,6 +62,7 @@ export class Room {
       this.socket.emit('comic:leave', this.roomId.replace('comic:', ''));
       this.socket.disconnect();
     }
+    this._chapterAdded.set(null);
     this.socket = undefined;
     this.roomId = null;
     this._viewerCount.set(null);

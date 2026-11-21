@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Session } from '../shared/services/session';
 
-// Solo peticiones a nuestra api y auth api llevan el token
+// Solo peticiones a nuestra api
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(Session).token();
   const isOurApi = [environment.apiUrl, environment.authUrl].some((base) =>
