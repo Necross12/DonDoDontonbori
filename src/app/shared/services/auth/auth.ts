@@ -43,8 +43,9 @@ export class Auth {
     } catch {
       // Si falla se cierra la sesión local.
     }
+
     this.session.logout();
-    return this.router.navigate(['/']);
+    return this.navigateHome();
   }
 
   goAfterAuth(user: AuthUserDto, returnUrl: string | null): Promise<boolean> {
@@ -56,8 +57,18 @@ export class Auth {
       photo: user.photo,
     } satisfies SessionUser);
 
-    const target = returnUrl || (user.role === 'reader' ? '/catalogo' : '/panel');
+    const target = this.resolveRedirectUrl(user, returnUrl);
     return this.router.navigateByUrl(target);
+  }
+
+  private resolveRedirectUrl(user: AuthUserDto, returnUrl: string | null): string {
+    if (returnUrl) return returnUrl;
+
+    return user.role === 'reader' ? '/catalogo' : '/panel';
+  }
+
+  private navigateHome(): Promise<boolean> {
+    return this.router.navigate(['/']);
   }
 
   private applySession(response: AuthLoginResponse): AuthUserDto {
@@ -68,6 +79,7 @@ export class Auth {
       role: response.user.role,
       photo: response.user.photo,
     });
+
     return response.user;
   }
 
@@ -81,6 +93,7 @@ export class Auth {
       const { user } = await firstValueFrom(
         this.http.get<{ success: boolean; user: AuthUserDto }>(`${this.baseUrl}/me`),
       );
+
       this.session.setSession(token, {
         id: user.id,
         name: user.name,
