@@ -224,3 +224,115 @@ npm run dev       # json-server :3000 + API :3001 + Angular :4200
 | Administrador | `admin@dondo.test`      | `Admin12345`     |
 | Publicador    | `publicador@dondo.test` | `Publisher12345` |
 | Lector        | `lector@dondo.test`     | `Reader12345`    |
+
+## Entrega 4 — Archivos y tiempo real
+
+### Fuentes elegidas y justificación
+
+| Parte       | Fuente                                                                 | Justificación                                                                               |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Archivos    | Nuestra API (Express + MongoDB, archivos en S3)                        | Ya manejaba capítulos en imágenes y PDF; reutiliza el token y los permisos de la Entrega 3. |
+| Tiempo real | Socket.IO en el mismo servidor de la API (`REALTIME_URL`, puerto 3000) | Ya existía el canal de presencia; compartir servidor evita una segunda autenticación.       |
+
+No usamos BaaS ni servidor de prueba: el backend real ya expone ambas cosas.
+
+### Cómo levantarlo
+
+```bash
+npm install
+cp .env.example .env     # completar los valores
+npm run dev              # backend (3000) + Angular (4200)
+```
+
+Por separado: `npm run api:auth` (backend) y `npm start` (Angular). `npm start` y `npm run build`
+generan `src/environments/*.ts` a partir del `.env` con `scripts/set-env.mjs`.
+`npm run api` (json-server, puerto 3001) ya no se necesita para esta entrega.
+
+Para probar solo el socket con un token real (se copia de Local Storage tras iniciar sesión):
+
+```bash
+node scripts/check-realtime.mjs http://localhost:3000 <token>
+```
+
+### Variables de entorno (cliente)
+
+| Variable           | Descripción                            |
+| ------------------ | -------------------------------------- |
+| `API_URL`          | API secundaria (json-server, heredada) |
+| `AUTH_URL`         | API de autenticación y cómics          |
+| `REALTIME_URL`     | Servidor Socket.IO                     |
+| `GOOGLE_CLIENT_ID` | Inicio de sesión con Google            |
+
+El backend tiene su propio `.env` (`MONGO_URI`, `JWT_SECRET`, `CORS_ORIGIN`, etc.).
+
+### Archivos (entidad: Cómic y sus Capítulos)
+
+- **Subida** en `/panel/comics/:id/capitulos`: input `type="file"` y arrastrar y soltar. Imágenes PNG/JPG
+  (máx. 10 MB c/u) o un PDF (máx. 50 MB). Se valida tipo y tamaño antes de enviar y se muestra el motivo.
+- **Vista previa** de las imágenes, **barra y porcentaje de progreso** (`reportProgress`), **cancelación**
+  y mensaje de éxito o error.
+- **Visualización**: miniatura (primera página) si es de imágenes; si es PDF, nombre, tipo y tamaño.
+- **Abrir** (lector) y **Descargar** (el PDF, o todas las páginas del capítulo).
+- **Eliminar** pide confirmación. Solo el **dueño del cómic o un admin** pueden subir, reordenar o eliminar:
+  el cliente lo oculta (`Permissions`) y el backend lo exige (responde 403).
+- Todas las peticiones están en la capa de servicios (`HttpChapterRepository`, `FileService`) y llevan el token
+  por `authInterceptor`.
+
+### Tiempo real
+
+Una **única conexión** para toda la app (`src/app/shared/services/realtime/realtime.ts`):
+
+- Se abre al iniciar sesión enviando el JWT en `handshake.auth.token` y se cierra al cerrar sesión.
+  El servidor valida el token (`backend/src/core/socketAuth.ts`) y rechaza conexiones sin token válido.
+- **Reconexión automática** (1 s a 5 s, sin límite de intentos). Al reconectar emite `reconnected$` y cada vista
+  se resincroniza (lista de cómics, detalle, gestor de capítulos) y vuelve a unirse a la sala del cómic.
+- **Indicador** en el header: Conectado, Reconectando o Desconectado (con botón Reintentar).
+- Los componentes no usan `socket.io` directamente: usan `realtime.on(evento)` con `takeUntilDestroyed()`.
+  Los listeners viven una sola vez en servicios raíz, así que no se duplican al navegar.
+- Sin conexión, las acciones que la necesitan (subir, reordenar y eliminar capítulos) muestran un aviso.
+
+Funcionalidades en vivo: el catálogo y "Mis cómics" se actualizan cuando otro usuario crea, edita o elimina un
+cómic; aviso al agregarse un capítulo; contador de personas leyendo.
+
+#### Contrato de eventos
+
+| Evento                | Lo envía             | Payload                 | Efecto en la interfaz                  |
+| --------------------- | -------------------- | ----------------------- | -------------------------------------- |
+| `comic:join`          | Cliente              | `string` (id del cómic) | Entra a la sala `comic:<id>`.          |
+| `comic:leave`         | Cliente              | `string` (id del cómic) | Sale de la sala.                       |
+| `comic:viewers`       | Servidor             | `{ count: number }`     | Actualiza "N leyendo ahora".           |
+| `comic:chapter-added` | Servidor (a la sala) | `{ comicId, chapter }`  | Toast y recarga del detalle.           |
+| `comic:created`       | Servidor (a todos)   | `{ comic }`             | Agrega el cómic a las listas.          |
+| `comic:updated`       | Servidor (a todos)   | `{ comic }`             | Reemplaza el cómic en listas y gestor. |
+| `comic:deleted`       | Servidor (a todos)   | `{ id }`                | Quita el cómic de las listas.          |
+
+`comic` es el JSON del cómic (`id`, `title`, `chapters`, `ownerId`, ...). `comic:updated` también se emite al
+subir, reordenar o eliminar capítulos.
+
+### Contrato REST de archivos
+
+| Método y ruta                          | Cuerpo                                   | Respuesta |
+| -------------------------------------- | ---------------------------------------- | --------- |
+| `POST /comics/:id/capitulos/imagenes`  | multipart: `number`, `title`, `images[]` | cómic     |
+| `POST /comics/:id/capitulos/pdf`       | multipart: `number`, `title`, `pdf`      | cómic     |
+| `PATCH /comics/:id/capitulos/orden`    | `{ order: number[] }`                    | cómic     |
+| `DELETE /comics/:id/capitulos/:number` | —                                        | cómic     |
+
+Cada capítulo puede traer `fileName` y `size` (bytes). Los capítulos anteriores a esta entrega no los tienen y la
+interfaz muestra "—".
+
+### Limitaciones conocidas
+
+- La conexión solo se abre con sesión: los visitantes no ven el contador de lectores ni actualizaciones en vivo.
+- Los cómics antiguos sin `owner` no traen `ownerId`: el cliente los deja pasar y el servidor decide.
+- La descarga de capítulos en imágenes baja una página a la vez.
+- Descargar requiere CORS habilitado en el bucket de S3 para el origen del front.
+
+### Usuarios de prueba
+
+[COMPLETAR: tabla de la entrega anterior con rol, correo y contraseña]
+
+### Flujo de trabajo
+
+La rama `feat/socket` se integró a `main` por Pull Request revisado por otro integrante. El commit evaluado
+está etiquetado como `entrega-4`.
