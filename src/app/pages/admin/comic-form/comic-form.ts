@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  AbstractControl,
   FormControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
@@ -19,7 +20,7 @@ import { ComicInput } from '../../../shared/api/comic.dto';
 import { DataState } from '../../../shared/components/data-state/data-state';
 import { FormField } from '../../../shared/components/form-field/form-field';
 import { PendingChanges } from '../../../shared/guards/pending-changes-guard';
-import { Comic, DEFAULT_COVER } from '../../../shared/models/comic';
+import { Comic } from '../../../shared/models/comic';
 import { COMIC_STATUSES, ComicStatus } from '../../../shared/models/comic-status';
 import { ComicRepository } from '../../../shared/repositories/comic-repository';
 import { ComicStore } from '../../../shared/services/comic-store';
@@ -33,11 +34,20 @@ import {
   minSelected,
   namesList,
   notBlank,
-  parseNames,
   uniqueComicId,
 } from '../../../shared/validators/form-validators';
-
-const SYNOPSIS_MINIMA = 20;
+import { toComicInput, toFormValue } from './comic-form.mapper';
+import {
+  COMICS_PANEL_ROUTE,
+  DEFAULT_SLUG,
+  MESSAGES,
+  MIN_GENRES,
+  SYNOPSIS_MAX_LENGTH,
+  SYNOPSIS_MIN_LENGTH,
+  TITLE_MAX_LENGTH,
+  TITLE_MIN_LENGTH,
+} from './comic-form.rules';
+import { CoverPreview } from './cover-preview';
 
 @Component({
   selector: 'app-comic-form',
@@ -58,30 +68,35 @@ export class ComicForm implements PendingChanges {
   protected readonly statuses = COMIC_STATUSES;
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
-  protected readonly cover = signal(DEFAULT_COVER);
-
-  /** null = alta; con valor = edición. */
-  private readonly editingId = this.route.snapshot.paramMap.get('id');
+  private readonly coverPreview = new CoverPreview();
+  protected readonly cover = this.coverPreview.src;
+  private readonly editingId = this.route.snapshot.paramMap.get('id'); // null = alta; con valor = edición.
   protected readonly isEdit = this.editingId !== null;
-  private savedCover = DEFAULT_COVER;
-  private objectUrl: string | null = null;
 
   readonly form = this.fb.group({
-    title: ['', [Validators.required, notBlank, Validators.minLength(3), Validators.maxLength(80)]],
+    title: [
+      '',
+      [
+        Validators.required,
+        notBlank,
+        Validators.minLength(TITLE_MIN_LENGTH),
+        Validators.maxLength(TITLE_MAX_LENGTH),
+      ],
+    ],
     synopsis: [
       '',
       [
         Validators.required,
         notBlank,
-        Validators.minLength(SYNOPSIS_MINIMA),
-        Validators.maxLength(500),
+        Validators.minLength(SYNOPSIS_MIN_LENGTH),
+        Validators.maxLength(SYNOPSIS_MAX_LENGTH),
       ],
     ],
     publisher: ['', [Validators.required, notBlank]],
     writers: ['', [Validators.required, notBlank, namesList]],
     artists: ['', [Validators.required, notBlank, namesList]],
     status: this.fb.control<ComicStatus>('ongoing'),
-    genres: this.fb.control<string[]>([], minSelected(1)),
+    genres: this.fb.control<string[]>([], minSelected(MIN_GENRES)),
     cover: new FormControl<File | null>(null, coverFile),
   });
 
@@ -92,18 +107,13 @@ export class ComicForm implements PendingChanges {
   protected readonly loadError = computed(() => this.resource?.error() ?? null);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.releaseObjectUrl());
+    this.destroyRef.onDestroy(() => this.coverPreview.release());
 
-    if (!this.isEdit) {
-      this.form.controls.title.addAsyncValidators(uniqueComicId(this.repository));
-    }
+    if (!this.isEdit) this.form.controls.title.addAsyncValidators(uniqueComicId(this.repository));
 
     effect(() => {
       const comic = this.resource?.data();
-      if (!comic) return;
-      this.form.reset(this.toFormValue(comic));
-      this.savedCover = comic.cover;
-      this.cover.set(comic.cover);
+      if (comic) this.fillForm(comic);
     });
   }
 
@@ -116,7 +126,7 @@ export class ComicForm implements PendingChanges {
   }
 
   protected slugPreview(): string {
-    return slugify(this.form.controls.title.value) || 'mi-comic';
+    return slugify(this.form.controls.title.value) || DEFAULT_SLUG;
   }
 
   protected isSelected(name: string): boolean {
@@ -125,105 +135,93 @@ export class ComicForm implements PendingChanges {
 
   protected toggleTag(name: string): void {
     const control = this.form.controls.genres;
-    control.setValue(
-      this.isSelected(name)
-        ? control.value.filter((tag) => tag !== name)
-        : [...control.value, name],
-    );
-    control.markAsDirty();
-    control.markAsTouched();
+    const next = this.isSelected(name)
+      ? control.value.filter((tag) => tag !== name)
+      : [...control.value, name];
+    this.setByUser(control, next);
   }
 
   protected onCoverChange(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.item(0) ?? null;
     const control = this.form.controls.cover;
-    control.setValue(file);
-    control.markAsDirty();
-    control.markAsTouched();
-
-    this.releaseObjectUrl();
-    if (file && control.valid) {
-      this.objectUrl = URL.createObjectURL(file);
-      this.cover.set(this.objectUrl);
-    } else {
-      this.cover.set(this.savedCover);
-    }
+    this.setByUser(control, file);
+    this.coverPreview.show(file, control.valid);
   }
 
   protected onCoverError(): void {
-    if (this.cover() !== DEFAULT_COVER) {
-      this.cover.set(DEFAULT_COVER);
-    }
+    this.coverPreview.fallbackToDefault();
   }
 
   protected async submit(): Promise<void> {
     if (this.submitting()) return;
 
-    if (this.form.invalid || this.form.pending) {
-      this.form.markAllAsTouched();
-      this.toast.show('Revisa los campos marcados.', 'error');
+    if (!this.isReadyToSubmit()) {
+      this.rejectInvalidForm();
       return;
     }
 
-    this.submitting.set(true);
-    this.submitError.set(null);
-
+    this.startSubmit();
     try {
-      const input = await this.toInput();
-      if (this.editingId) {
-        await this.store.update(this.editingId, input);
-      } else {
-        await this.store.create(slugify(input.title), input);
-      }
-
-      this.form.markAsPristine();
-      this.toast.show(
-        this.isEdit ? 'Cómic actualizado correctamente.' : 'Cómic creado correctamente.',
-      );
-      await this.router.navigate(['/panel/comics']);
+      await this.save(await this.buildInput());
+      await this.onSaveSuccess();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'No se pudo guardar el cómic.';
-      this.submitError.set(message);
-      this.toast.show(message, 'error');
+      this.onSaveError(error);
     } finally {
       this.submitting.set(false);
     }
   }
 
-  private async toInput(): Promise<ComicInput> {
+  // Aquí ivan los metodos extraidos, a hora hay fe
+
+  private isReadyToSubmit(): boolean {
+    return this.form.valid && !this.form.pending;
+  }
+
+  private rejectInvalidForm(): void {
+    this.form.markAllAsTouched();
+    this.toast.show(MESSAGES.invalidForm, 'error');
+  }
+
+  private startSubmit(): void {
+    this.submitting.set(true);
+    this.submitError.set(null);
+  }
+
+  private save(input: ComicInput): Promise<Comic> {
+    return this.editingId
+      ? this.store.update(this.editingId, input)
+      : this.store.create(slugify(input.title), input);
+  }
+
+  private async onSaveSuccess(): Promise<void> {
+    this.form.markAsPristine();
+    this.toast.show(this.isEdit ? MESSAGES.updated : MESSAGES.created);
+    await this.router.navigate(COMICS_PANEL_ROUTE);
+  }
+
+  private onSaveError(error: unknown): void {
+    const message = error instanceof Error ? error.message : MESSAGES.saveFailed;
+    this.submitError.set(message);
+    this.toast.show(message, 'error');
+  }
+
+  // Elementos de apoyo
+
+  private async buildInput(): Promise<ComicInput> {
     const value = this.form.getRawValue();
-    const cover = value.cover ? await compressImage(value.cover) : this.savedCover;
-
-    return {
-      title: value.title.trim(),
-      description: value.synopsis.trim(),
-      publisher: value.publisher.trim(),
-      cover,
-      status: value.status,
-      genres: value.genres,
-      involved: [
-        ...parseNames(value.writers).map((name) => ({ name, role: 'writer' as const })),
-        ...parseNames(value.artists).map((name) => ({ name, role: 'artist' as const })),
-      ],
-    };
+    const cover = value.cover ? await compressImage(value.cover) : this.coverPreview.savedCover;
+    return toComicInput(value, cover);
   }
 
-  private toFormValue(comic: Comic) {
-    return {
-      title: comic.title,
-      synopsis: comic.description,
-      publisher: comic.publisher,
-      writers: comic.writers.map((person) => person.name).join(', '),
-      artists: comic.artists.map((person) => person.name).join(', '),
-      status: comic.status,
-      genres: [...comic.genres],
-    };
+  private fillForm(comic: Comic): void {
+    this.form.reset(toFormValue(comic));
+    this.coverPreview.setSaved(comic.cover);
   }
 
-  private releaseObjectUrl(): void {
-    if (this.objectUrl) {
-      URL.revokeObjectURL(this.objectUrl);
-      this.objectUrl = null;
-    }
+  // Antes se repetía en toggleTag y onCoverChange
+  private setByUser<T>(control: AbstractControl<T>, value: T): void {
+    control.setValue(value);
+    control.markAsDirty();
+    control.markAsTouched();
   }
 }
