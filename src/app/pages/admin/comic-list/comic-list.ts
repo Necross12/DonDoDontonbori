@@ -10,6 +10,7 @@ import { Confirm } from '../../../shared/services/confirm/confirm';
 import { SearchServices } from '../../../shared/services/search-services';
 import { Toast } from '../../../shared/services/toast/toast';
 import { paginate } from '../../../shared/utils/paginate';
+import { Permissions } from '../../../shared/services/permissions';
 
 @Component({
   selector: 'app-comic-list',
@@ -22,6 +23,7 @@ export class ComicList {
   private readonly search = inject(SearchServices);
   private readonly confirm = inject(Confirm);
   private readonly toast = inject(Toast);
+  private readonly permissions = inject(Permissions);
 
   protected readonly deletingId = signal<string | null>(null);
 
@@ -30,9 +32,12 @@ export class ComicList {
     computation: () => 1,
   });
 
-  protected readonly view = computed(() =>
-    paginate(this.search.apply(this.store.comics()), this.page()),
+  /** "Mis cómics": un publicador solo ve los suyos; un admin ve todos. */
+  protected readonly mine = computed(() =>
+    this.store.comics().filter((comic) => this.permissions.canManageComic(comic)),
   );
+
+  protected readonly view = computed(() => paginate(this.search.apply(this.mine()), this.page()));
 
   constructor() {
     this.store.load();
