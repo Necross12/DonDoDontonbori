@@ -15,6 +15,8 @@ export class Comic {
     public readonly involved: readonly Involved[],
     public readonly chapters: readonly Chapter[],
     public readonly status: ComicStatus = 'ongoing',
+    /** id del usuario que lo creó (lo manda el backend). Sirve para permisos sobre sus archivos. */
+    public readonly ownerId?: string,
   ) {}
 
   get statusLabel(): string {
