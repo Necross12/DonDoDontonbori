@@ -2,14 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, firstValueFrom, of } from 'rxjs';
 import { ApiError } from '../../../shared/api/api-error';
+import { ComicDto } from '../../../shared/api/comic.dto';
+import { toComic } from '../../../shared/api/comic.mapper';
 import { DataState } from '../../../shared/components/data-state/data-state';
 import { Chapter } from '../../../shared/models/chapter';
 import type { ChapterType } from '../../../shared/models/chapter-type';
@@ -17,7 +21,12 @@ import { Comic } from '../../../shared/models/comic';
 import { ChapterRepository } from '../../../shared/repositories/chapter-repository';
 import { ComicRepository } from '../../../shared/repositories/comic-repository';
 import { Confirm } from '../../../shared/services/confirm/confirm';
+import { FileService } from '../../../shared/services/files/file-service';
+import { Permissions } from '../../../shared/services/permissions';
+import { Realtime } from '../../../shared/services/realtime/realtime';
 import { Toast } from '../../../shared/services/toast/toast';
+import { fileNameFromUrl } from '../../../shared/utils/file-name';
+import { formatBytes } from '../../../shared/utils/format-bytes';
 import { loadResource } from '../../../shared/utils/load-resource';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -34,6 +43,9 @@ export class ChapterManager {
   private readonly route = inject(ActivatedRoute);
   private readonly comicRepository = inject(ComicRepository);
   private readonly chapterRepository = inject(ChapterRepository);
+  private readonly fileService = inject(FileService);
+  private readonly permissions = inject(Permissions);
+  private readonly realtime = inject(Realtime);
   private readonly confirm = inject(Confirm);
   private readonly toast = inject(Toast);
   private readonly destroyRef = inject(DestroyRef);
@@ -47,15 +59,25 @@ export class ChapterManager {
   protected readonly loading = this.resource.loading;
   protected readonly error = this.resource.error;
 
+  /** Solo el dueño del cómic o un admin pueden subir, descargar desde el panel, reordenar o eliminar. */
+  protected readonly canManage = computed(() => {
+    const comic = this.comic();
+    return !!comic && this.permissions.canManageComic(comic);
+  });
+
   protected readonly type = signal<ChapterType>('images');
   protected readonly number = signal<number | null>(null);
   protected readonly title = signal('');
   protected readonly files = signal<File[]>([]);
   protected readonly previews = signal<string[]>([]);
   protected readonly fileError = signal<string | null>(null);
+  protected readonly dragging = signal(false);
   protected readonly uploading = signal(false);
   protected readonly progress = signal(0);
   protected readonly busyNumber = signal<number | null>(null);
+  protected readonly downloadingNumber = signal<number | null>(null);
+
+  protected readonly formatBytes = formatBytes;
 
   private upload$?: Subscription;
 
@@ -65,18 +87,49 @@ export class ChapterManager {
       if (data) this.comic.set(data);
     });
 
+    // Tiempo real: otro usuario cambió este cómic (capítulos nuevos, reorden, etc.)
+    this.realtime
+      .on<{ comic?: ComicDto }>('comic:updated')
+      .pipe(takeUntilDestroyed())
+      .subscribe((payload) => {
+        if (payload?.comic?.id === this.comicId) this.comic.set(toComic(payload.comic));
+      });
+
+    // Al reconectar se resincroniza en silencio (sin parpadeo de "cargando")
+    this.realtime.reconnected$.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
+
     this.destroyRef.onDestroy(() => {
       this.releasePreviews();
       this.upload$?.unsubscribe();
     });
   }
 
+  private async refresh(): Promise<void> {
+    try {
+      this.comic.set(await firstValueFrom(this.comicRepository.getById(this.comicId)));
+    } catch {
+      // se conserva lo que ya se tenía
+    }
+  }
+
+  // ---- Selección de archivos (input y drag & drop) ----
+
   protected onFilesSelected(fileList: FileList | null): void {
     this.setFiles(fileList ? Array.from(fileList) : []);
   }
 
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  protected onDragLeave(): void {
+    this.dragging.set(false);
+  }
+
   protected onDrop(event: DragEvent): void {
     event.preventDefault();
+    this.dragging.set(false);
     this.setFiles(event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : []);
   }
 
@@ -133,12 +186,16 @@ export class ChapterManager {
     this.fileError.set(null);
   }
 
+  // ---- Subida con progreso y cancelación ----
+
   protected async submit(): Promise<void> {
     const comic = this.comic();
     const number = this.number();
     const title = this.title().trim();
     const files = this.files();
     if (!comic || !number || !title || files.length === 0 || this.uploading()) return;
+    if (!this.canManage()) return;
+    if (!this.realtime.ensureConnected('subir el capítulo')) return;
 
     this.uploading.set(true);
     this.progress.set(0);
@@ -183,6 +240,40 @@ export class ChapterManager {
     this.title.set('');
   }
 
+  // ---- Descargar ----
+
+  protected async download(chapter: Chapter): Promise<void> {
+    const comic = this.comic();
+    if (!comic || this.downloadingNumber() !== null) return;
+
+    const files =
+      chapter.type === 'pdf' && chapter.pdfUrl
+        ? [{ url: chapter.pdfUrl, fileName: chapter.displayName }]
+        : (chapter.imageUrls ?? []).map((url, index) => ({
+            url,
+            fileName: `${comic.id}-cap-${chapter.number}-${index + 1}-${fileNameFromUrl(url, 'pagina.jpg')}`,
+          }));
+
+    if (files.length === 0) {
+      this.toast.show('Este capítulo no tiene archivos para descargar.', 'error');
+      return;
+    }
+
+    this.downloadingNumber.set(chapter.number);
+    try {
+      await firstValueFrom(this.fileService.downloadAll(files));
+    } catch (error) {
+      this.toast.show(
+        error instanceof ApiError ? error.message : 'No se pudo descargar el archivo.',
+        'error',
+      );
+    } finally {
+      this.downloadingNumber.set(null);
+    }
+  }
+
+  // ---- Reordenar y eliminar (con confirmación) ----
+
   protected moveUp(chapter: Chapter): Promise<void> {
     return this.move(chapter, -1);
   }
@@ -193,12 +284,13 @@ export class ChapterManager {
 
   private async move(chapter: Chapter, delta: number): Promise<void> {
     const comic = this.comic();
-    if (!comic) return;
+    if (!comic || !this.canManage()) return;
 
     const order = comic.chapters.map((c) => c.number);
     const index = order.indexOf(chapter.number);
     const target = index + delta;
     if (target < 0 || target >= order.length) return;
+    if (!this.realtime.ensureConnected('reordenar los capítulos')) return;
 
     [order[index], order[target]] = [order[target], order[index]];
 
@@ -215,7 +307,8 @@ export class ChapterManager {
 
   protected async remove(chapter: Chapter): Promise<void> {
     const comic = this.comic();
-    if (!comic) return;
+    if (!comic || !this.canManage()) return;
+    if (!this.realtime.ensureConnected('eliminar el capítulo')) return;
 
     const ok = await this.confirm.ask(
       `¿Deseas eliminar "${chapter.title}"? Esta acción no se puede deshacer.`,
