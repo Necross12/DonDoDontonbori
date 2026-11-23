@@ -11,6 +11,7 @@ import tagRoutes from './routes/tags';
 import userRoutes from './routes/users';
 import { connectDB } from './dataBase/mongodb';
 import { setIO } from './core/soket';
+import { socketAuth } from './core/socketAuth';
 
 const app = express();
 const httpServer = createServer(app);
@@ -21,6 +22,10 @@ const io = new SocketServer(httpServer, {
   },
 });
 setIO(io);
+
+io.use((socket, next) => {
+  void socketAuth(socket, next);
+});
 
 io.on('connection', (socket) => {
   socket.on('comic:join', (comicId: unknown) => {
