@@ -1,7 +1,6 @@
-import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { io, Socket } from 'socket.io-client';
-import { environment } from '../../../environments/environment';
+import { Injectable, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Realtime } from './realtime/realtime';
 
 // Extrae el conteo de un payload de socket; separado para poder probarlo sin mockear sockets
 export function parseViewerCount(payload: unknown): number | null {
@@ -16,55 +15,58 @@ export function parseViewerCount(payload: unknown): number | null {
   return Number.isInteger(payload.count) && payload.count >= 0 ? payload.count : null;
 }
 
+/** Sala de un cómic (presencia + aviso de capítulos nuevos). Usa la conexión única de Realtime. */
 @Injectable({ providedIn: 'root' })
 export class Room {
-  private readonly platformId = inject(PLATFORM_ID);
+  private readonly realtime = inject(Realtime);
+
+  private readonly currentComicId = signal<string | null>(null);
   private readonly _viewerCount = signal<number | null>(null);
   private readonly _chapterAdded = signal<{ title: string } | null>(null);
 
-  // null = sin dato / socket no activo; el template decide si lo muestra
   readonly viewerCount = this._viewerCount.asReadonly();
   readonly chapterAdded = this._chapterAdded.asReadonly();
 
-  private socket?: Socket;
-  private roomId: string | null = null;
+  constructor() {
+    // Un solo listener por evento para toda la vida de la app (no se duplica al navegar).
+    this.realtime
+      .on('comic:viewers')
+      .pipe(takeUntilDestroyed())
+      .subscribe((payload) => {
+        const count = parseViewerCount(payload);
+        if (count !== null) this._viewerCount.set(count);
+      });
 
-  // Une al usuario a la sala del cómic. Si ya está en esa sala, no hace nada
-  join(comicId: string): void {
-    if (!isPlatformBrowser(this.platformId) || !comicId) return;
+    this.realtime
+      .on<{ chapter?: { title?: string } }>('comic:chapter-added')
+      .pipe(takeUntilDestroyed())
+      .subscribe((payload) => {
+        const title = payload?.chapter?.title;
+        if (title) this._chapterAdded.set({ title });
+      });
 
-    const roomId = `comic:${comicId}`;
-    if (this.roomId === roomId) return;
-
-    this.leave();
-    this.roomId = roomId;
-    const socket = io(environment.realtimeUrl);
-    this.socket = socket;
-
-    socket.on('connect', () => socket.emit('comic:join', comicId));
-    socket.on('disconnect', () => this._viewerCount.set(null));
-    socket.on('comic:viewers', (payload: unknown) => {
-      const count = parseViewerCount(payload);
-      if (count !== null) this._viewerCount.set(count);
-    });
-
-    socket.on('comic:chapter-added', (payload: unknown) => {
-      if (payload && typeof payload === 'object' && 'chapter' in payload) {
-        const chapter = (payload as { chapter?: { title?: string } }).chapter;
-        if (chapter?.title) this._chapterAdded.set({ title: chapter.title });
+    // Entra a la sala cada vez que hay conexión (incluye reconexiones: el servidor pierde las salas).
+    effect(() => {
+      const id = this.currentComicId();
+      if (this.realtime.status() === 'connected') {
+        if (id) this.realtime.emit('comic:join', id);
+      } else {
+        this._viewerCount.set(null);
       }
     });
   }
 
-  // Sale de la sala actual y limpia el contador
+  join(comicId: string): void {
+    if (!comicId || this.currentComicId() === comicId) return;
+    this.leave();
+    this.currentComicId.set(comicId);
+  }
+
   leave(): void {
-    if (this.socket && this.roomId) {
-      this.socket.emit('comic:leave', this.roomId.replace('comic:', ''));
-      this.socket.disconnect();
-    }
+    const id = this.currentComicId();
+    if (id) this.realtime.emit('comic:leave', id);
+    this.currentComicId.set(null);
     this._chapterAdded.set(null);
-    this.socket = undefined;
-    this.roomId = null;
     this._viewerCount.set(null);
   }
 }
