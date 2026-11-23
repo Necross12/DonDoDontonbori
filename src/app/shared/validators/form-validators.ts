@@ -1,6 +1,6 @@
 import { AsyncValidatorFn, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
-import { ComicRepository } from '../repositories/comic-repository';
+import { ComicReader } from '../repositories/comic-repository';
 import { slugify } from '../utils/slugify';
 
 export const TAMAÑO_MAXIMO = 5 * 1024 * 1024;
@@ -43,7 +43,7 @@ export const coverFile: ValidatorFn = (control): ValidationErrors | null => {
   return file.size > TAMAÑO_MAXIMO ? { coverSize: true } : null;
 };
 
-/** "Ana, Luis" -> ['Ana', 'Luis'] */
+// convertit "Ana, Luis" a ['Ana', 'Luis']
 export function parseNames(text: string): string[] {
   return text
     .split(',')
@@ -51,7 +51,7 @@ export function parseNames(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Lista separada por comas: debe haber al menos un nombre y cada uno de 2+ caracteres. */
+// Lista separada por comas minimo un nombre
 export const namesList: ValidatorFn = (control): ValidationErrors | null => {
   const text = String(control.value ?? '');
   if (!text.trim()) return null; // required / notBlank se encargan
@@ -59,8 +59,8 @@ export const namesList: ValidatorFn = (control): ValidationErrors | null => {
   return names.length > 0 && names.every((name) => name.length >= 2) ? null : { names: true };
 };
 
-/** Asíncrono: el id (slug del título) no debe existir ya en la API. */
-export function uniqueComicId(repository: ComicRepository): AsyncValidatorFn {
+// desincornicacion
+export function uniqueComicId(repository: Pick<ComicReader, 'exists'>): AsyncValidatorFn {
   return (control) => {
     const id = slugify(String(control.value ?? ''));
     if (!id) return of(null);
