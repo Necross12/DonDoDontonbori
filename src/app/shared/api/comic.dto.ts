@@ -17,6 +17,7 @@ export interface ComicDto {
   status: ComicStatus;
   involved: InvolvedDto[];
   chapters: ChapterDto[];
+  ownerId?: string;
 }
 
 export interface ChapterDto {
@@ -25,7 +26,9 @@ export interface ChapterDto {
   type: ChapterType;
   pdfUrl?: string;
   imageUrls?: string[];
+  fileName?: string;
+  size?: number;
 }
 
 // Lo que el formulario puede escribir y lo que el backend puede recibir, sin id ni capítulos.
-export type ComicInput = Omit<ComicDto, 'id' | 'chapters'>;
+export type ComicInput = Omit<ComicDto, 'id' | 'chapters' | 'ownerId'>;
