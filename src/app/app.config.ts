@@ -18,6 +18,7 @@ import { ChapterRepository } from './shared/repositories/chapter-repository';
 import { HttpChapterRepository } from './shared/repositories/http-chapter-repository';
 import { HttpTagRepository } from './shared/repositories/http-tag-repository';
 import { TagRepository } from './shared/repositories/tag-repository';
+import { Realtime } from './shared/services/realtime/realtime';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,5 +32,8 @@ export const appConfig: ApplicationConfig = {
 
     // Recupera la sesión del usuario al iniciar la aplicación
     provideAppInitializer(() => inject(Auth).restoreSession()),
+    provideAppInitializer(() => {
+      inject(Realtime); // Inicia la conexión de tiempo real si hay sesión
+    }),
   ],
 };
