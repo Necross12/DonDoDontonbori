@@ -1,5 +1,4 @@
 import { Component, DestroyRef, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ChapterItem } from '../../../shared/components/chapter-item/chapter-item';
@@ -10,6 +9,8 @@ import { Room } from '../../../shared/services/room';
 import { Toast } from '../../../shared/services/toast/toast';
 import { loadResource } from '../../../shared/utils/load-resource';
 import { Viewers } from '../../../shared/components/viewers/viewers';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Realtime } from '../../../shared/services/realtime/realtime';
 
 @Component({
   selector: 'app-detail',
@@ -21,6 +22,7 @@ export class Detail {
   private readonly route = inject(ActivatedRoute);
   private readonly repository = inject(ComicRepository);
   private readonly room = inject(Room);
+  private readonly realtime = inject(Realtime);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(Toast);
 
@@ -50,6 +52,8 @@ export class Detail {
       }
     });
 
+    // Al recuperar la conexión se vuelve a pedir el cómic para no quedarse con datos viejos
+    this.realtime.reconnected$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
     this.destroyRef.onDestroy(() => this.room.leave());
   }
 
