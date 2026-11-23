@@ -1,147 +1,211 @@
 @if (loading()) {
   <app-data-state kind="loading" message="Cargando cómic…" />
-
 } @else if (error(); as err) {
   <app-data-state kind="error" [message]="err.message" [retryable]="true" />
-
 } @else if (comic(); as c) {
-  <section class="page">
-    <div class="page-header">
-      <h1>Capítulos de "{{ c.title }}"</h1>
+  @if (!canManage()) {
+    <app-data-state
+      kind="error"
+      message="No tienes permiso para administrar los capítulos de este cómic."
+    >
       <a class="btn" routerLink="/panel/comics">Volver a mis cómics</a>
-    </div>
-
-    <div class="card">
-      <h2>Capítulos existentes</h2>
-      @if (c.chapters.length === 0) {
-        <p class="muted">Este cómic todavía no tiene capítulos.</p>
-
-      } @else {
-        <ol class="chapter-order">
-          @for (chapter of c.chapters; track chapter.number; let first = $first; let last = $last) {
-            <li>
-              <span class="label">{{ chapter.label }}</span>
-              <span class="title">{{ chapter.title }}</span>
-              <span class="badge">{{ chapter.type === 'images' ? 'Imágenes' : 'PDF' }}</span>
-              <span class="row">
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="first || busyNumber() === chapter.number"
-                  (click)="moveUp(chapter)"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="last || busyNumber() === chapter.number"
-                  (click)="moveDown(chapter)"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-danger"
-                  [disabled]="busyNumber() === chapter.number"
-                  (click)="remove(chapter)"
-                >
-                  {{ busyNumber() === chapter.number ? 'Eliminando…' : 'Eliminar' }}
-                </button>
-              </span>
-            </li>
-          }
-        </ol>
-      }
-    </div>
-
-    <div class="card">
-      <h2>Agregar capítulo</h2>
-
-      <div class="row type-toggle">
-        <label class="check">
-          <input
-            type="radio"
-            name="type"
-            value="images"
-            [checked]="type() === 'images'"
-            (change)="type.set('images'); clearFiles()"
-          />
-          Imágenes (PNG/JPG)
-        </label>
-        <label class="check">
-          <input
-            type="radio"
-            name="type"
-            value="pdf"
-            [checked]="type() === 'pdf'"
-            (change)="type.set('pdf'); clearFiles()"
-          />
-          PDF
-        </label>
+    </app-data-state>
+  } @else {
+    <section class="page">
+      <div class="page-header">
+        <h1>Capítulos de "{{ c.title }}"</h1>
+        <a class="btn" routerLink="/panel/comics">Volver a mis cómics</a>
       </div>
 
-      <div class="row">
-        <input
-          type="number"
-          min="1"
-          placeholder="Número"
-          [ngModel]="number()"
-          (ngModelChange)="number.set($event)"
-        />
-        <input
-          type="text"
-          placeholder="Título del capítulo"
-          [ngModel]="title()"
-          (ngModelChange)="title.set($event)"
-        />
+      <div class="card">
+        <h2>Capítulos existentes</h2>
+        @if (c.chapters.length === 0) {
+          <p class="muted">Este cómic todavía no tiene capítulos.</p>
+        } @else {
+          <ol class="chapter-order">
+            @for (
+              chapter of c.chapters;
+              track chapter.number;
+              let first = $first;
+              let last = $last
+            ) {
+              <li>
+                @if (chapter.thumbnail; as thumb) {
+                  <img
+                    class="thumb"
+                    [src]="thumb"
+                    [alt]="'Miniatura de ' + chapter.label"
+                    loading="lazy"
+                  />
+                } @else {
+                  <span class="thumb thumb-file" aria-hidden="true">PDF</span>
+                }
+
+                <div class="info">
+                  <span class="label">{{ chapter.label }}</span>
+                  <span class="title">{{ chapter.title }}</span>
+                  <span class="meta">
+                    {{ chapter.typeLabel }}
+                    @if (chapter.type === 'images') {
+                      · {{ chapter.pageCount }} {{ chapter.pageCount === 1 ? 'página' : 'páginas' }}
+                    } @else {
+                      · {{ chapter.displayName }}
+                    }
+                    · {{ formatBytes(chapter.size) }}
+                  </span>
+                </div>
+
+                <span class="row">
+                  <a class="btn" [routerLink]="['/comics', c.id, 'leer', chapter.number]">Abrir</a>
+                  <button
+                    type="button"
+                    class="btn"
+                    [disabled]="downloadingNumber() !== null"
+                    (click)="download(chapter)"
+                  >
+                    {{ downloadingNumber() === chapter.number ? 'Descargando…' : 'Descargar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn"
+                    aria-label="Subir de posición"
+                    [disabled]="first || busyNumber() === chapter.number"
+                    (click)="moveUp(chapter)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="btn"
+                    aria-label="Bajar de posición"
+                    [disabled]="last || busyNumber() === chapter.number"
+                    (click)="moveDown(chapter)"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="busyNumber() === chapter.number"
+                    (click)="remove(chapter)"
+                  >
+                    {{ busyNumber() === chapter.number ? 'Eliminando…' : 'Eliminar' }}
+                  </button>
+                </span>
+              </li>
+            }
+          </ol>
+        }
       </div>
 
-      <div class="dropzone" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
-        <p class="muted">Arrastra {{ type() === 'images' ? 'las imágenes' : 'el PDF' }} aquí, o</p>
-        <label class="btn">
-          Elegir {{ type() === 'images' ? 'imágenes' : 'archivo' }}
-          <input
-            type="file"
-            hidden
-            [multiple]="type() === 'images'"
-            [accept]="type() === 'images' ? 'image/png,image/jpeg' : 'application/pdf'"
-            (change)="onFilesSelected($any($event.target).files)"
-          />
-        </label>
-      </div>
+      <div class="card">
+        <h2>Agregar capítulo</h2>
 
-      @if (fileError(); as msg) {
-        <p class="error">{{ msg }}</p>
-      }
-
-      @if (previews().length > 0) {
-        <div class="preview-grid">
-          @for (url of previews(); track url; let i = $index) {
-            <img [src]="url" [alt]="'Página ' + (i + 1)" />
-          }
+        <div class="row type-toggle">
+          <label class="check">
+            <input
+              type="radio"
+              name="type"
+              value="images"
+              [checked]="type() === 'images'"
+              [disabled]="uploading()"
+              (change)="type.set('images'); clearFiles()"
+            />
+            Imágenes (PNG/JPG, máx. 10 MB c/u)
+          </label>
+          <label class="check">
+            <input
+              type="radio"
+              name="type"
+              value="pdf"
+              [checked]="type() === 'pdf'"
+              [disabled]="uploading()"
+              (change)="type.set('pdf'); clearFiles()"
+            />
+            PDF (máx. 50 MB)
+          </label>
         </div>
 
-      } @else if (files().length > 0) {
-        <p class="muted">{{ files()[0].name }}</p>
-      }
-
-      @if (uploading()) {
-        <div class="progress">
-          <div class="progress-bar" [style.width.%]="progress()"></div>
+        <div class="row">
+          <input
+            type="number"
+            min="1"
+            placeholder="Número"
+            [ngModel]="number()"
+            (ngModelChange)="number.set($event)"
+          />
+          <input
+            type="text"
+            placeholder="Título del capítulo"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+          />
         </div>
-        <button type="button" class="btn" (click)="cancelUpload()">Cancelar subida</button>
 
-      } @else {
-        <button
-          type="button"
-          class="btn btn-primary"
-          [disabled]="!number() || !title().trim() || files().length === 0"
-          (click)="submit()"
+        <div
+          class="dropzone"
+          [class.dragging]="dragging()"
+          [class.invalid]="fileError()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
         >
-          Subir capítulo
-        </button>
-      }
-    </div>
-  </section>
+          <p class="muted">
+            {{
+              dragging()
+                ? 'Suelta los archivos aquí'
+                : 'Arrastra ' + (type() === 'images' ? 'las imágenes' : 'el PDF') + ' aquí, o'
+            }}
+          </p>
+          <label class="btn">
+            Elegir {{ type() === 'images' ? 'imágenes' : 'archivo' }}
+            <input
+              type="file"
+              hidden
+              [multiple]="type() === 'images'"
+              [accept]="type() === 'images' ? 'image/png,image/jpeg' : 'application/pdf'"
+              (change)="onFilesSelected($any($event.target).files)"
+            />
+          </label>
+        </div>
+
+        @if (fileError(); as msg) {
+          <p class="error" role="alert">{{ msg }}</p>
+        }
+
+        @if (previews().length > 0) {
+          <div class="preview-grid">
+            @for (url of previews(); track url; let i = $index) {
+              <img [src]="url" [alt]="'Página ' + (i + 1)" />
+            }
+          </div>
+        } @else if (files().length > 0) {
+          <p class="muted">{{ files()[0].name }} · {{ formatBytes(files()[0].size) }}</p>
+        }
+
+        @if (uploading()) {
+          <div
+            class="progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="progress()"
+          >
+            <div class="progress-bar" [style.width.%]="progress()"></div>
+          </div>
+          <p class="muted">Subiendo… {{ progress() }}%</p>
+          <button type="button" class="btn" (click)="cancelUpload()">Cancelar subida</button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!number() || !title().trim() || files().length === 0"
+            (click)="submit()"
+          >
+            Subir capítulo
+          </button>
+        }
+      </div>
+    </section>
+  }
 }
