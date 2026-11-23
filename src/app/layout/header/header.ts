@@ -7,10 +7,11 @@ import { SearchServices } from '../../shared/services/search-services';
 import { Session } from '../../shared/services/session';
 import { Toast } from '../../shared/services/toast/toast';
 import { Auth } from '../../shared/services/auth/auth';
+import { ConnectionStatus } from '../../shared/components/connection-status/connection-status';
 
 @Component({
   selector: 'app-header',
-  imports: [FormsModule, RouterLink, RouterLinkActive, HasRole],
+  imports: [FormsModule, RouterLink, RouterLinkActive, HasRole, ConnectionStatus],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
