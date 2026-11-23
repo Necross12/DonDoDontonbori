@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { emitToAll } from '../core/soket';
 import Comic from '../models/comic';
 import type { ComicInput } from '../validators/schemas';
 import { slugify } from '../utils/slugify';
@@ -32,6 +33,7 @@ export const createComic = async (req: Request, res: Response): Promise<void> =>
   }
 
   const comic = await Comic.create({ ...input, _id: id, chapters: [], owner: req.Usuario?.id });
+  emitToAll('comic:created', { comic: comic.toJSON() });
   res.status(201).json(comic);
 };
 
@@ -51,6 +53,7 @@ export const updateComic = async (req: Request, res: Response): Promise<void> =>
 
   comic.set(req.body as Partial<ComicInput>);
   await comic.save();
+  emitToAll('comic:updated', { comic: comic.toJSON() });
   res.status(200).json(comic);
 };
 
@@ -58,5 +61,6 @@ export const updateComic = async (req: Request, res: Response): Promise<void> =>
 export const deleteComic = async (req: Request, res: Response): Promise<void> => {
   const comic = await Comic.findByIdAndDelete(idParam(req));
   if (!comic) return notFound(res);
+  emitToAll('comic:deleted', { id: comic.id });
   res.status(200).json({});
 };

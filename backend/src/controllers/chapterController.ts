@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { IChapter } from '../models/comic';
 import Comic from '../models/comic';
 import { deleteObject, uploadObject } from '../config/s3';
-import { emitToComic } from '../core/soket';
+import { emitToAll, emitToComic } from '../core/soket';
 
 const idParam = (req: Request): string => String(req.params.id);
 
@@ -66,11 +66,13 @@ export const addImageChapter = async (req: Request, res: Response): Promise<void
     }),
   );
 
-  const chapter: IChapter = { number, title, type: 'images', imageUrls };
+  const size = files.reduce((total, file) => total + file.size, 0);
+  const chapter: IChapter = { number, title, type: 'images', imageUrls, size };
   comic.chapters.push(chapter);
   await comic.save();
 
   emitToComic(comic.id, 'comic:chapter-added', { comicId: comic.id, chapter });
+  emitToAll('comic:updated', { comic: comic.toJSON() });
   res.status(201).json(comic);
 };
 
@@ -95,11 +97,19 @@ export const addPdfChapter = async (req: Request, res: Response): Promise<void> 
   const key = `${chapterKeyBase(comic.id, number)}/capitulo.pdf`;
   const pdfUrl = await uploadObject(key, file.buffer, file.mimetype);
 
-  const chapter: IChapter = { number, title, type: 'pdf', pdfUrl };
+  const chapter: IChapter = {
+    number,
+    title,
+    type: 'pdf',
+    pdfUrl,
+    fileName: file.originalname,
+    size: file.size,
+  };
   comic.chapters.push(chapter);
   await comic.save();
 
   emitToComic(comic.id, 'comic:chapter-added', { comicId: comic.id, chapter });
+  emitToAll('comic:updated', { comic: comic.toJSON() });
   res.status(201).json(comic);
 };
 
@@ -120,18 +130,17 @@ export const reorderChapters = async (req: Request, res: Response): Promise<void
     current.length === requested.length && current.every((n, i) => n === requested[i]);
 
   if (!sameSet) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: 'El nuevo orden no coincide con los capítulos existentes.',
-      });
+    res.status(400).json({
+      success: false,
+      message: 'El nuevo orden no coincide con los capítulos existentes.',
+    });
     return;
   }
 
   const byNumber = new Map(comic.chapters.map((c) => [c.number, c]));
   comic.chapters = order.map((number) => byNumber.get(number)!) as typeof comic.chapters;
   await comic.save();
+  emitToAll('comic:updated', { comic: comic.toJSON() });
 
   res.status(200).json(comic);
 };
@@ -152,6 +161,7 @@ export const removeChapter = async (req: Request, res: Response): Promise<void> 
 
   comic.chapters = comic.chapters.filter((c) => c.number !== number) as typeof comic.chapters;
   await comic.save();
+  emitToAll('comic:updated', { comic: comic.toJSON() });
 
   res.status(200).json(comic);
 };

@@ -14,3 +14,8 @@ export function setIO(instance: SocketServer): void {
 export function emitToComic(comicId: string, event: string, payload: unknown): void {
   io?.to(`comic:${comicId}`).emit(event, payload);
 }
+
+/** Para eventos que le interesan a todos los conectados (catálogo, "Mis cómics"). */
+export function emitToAll(event: string, payload: unknown): void {
+  io?.emit(event, payload);
+}

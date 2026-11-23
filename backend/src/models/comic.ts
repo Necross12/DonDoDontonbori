@@ -15,6 +15,8 @@ export interface IChapter {
   type: ChapterType;
   pdfUrl?: string;
   imageUrls?: string[];
+  fileName?: string; // nombre original del PDF
+  size?: number; // bytes (PDF, o suma de las imágenes)
 }
 
 export interface IComic {
@@ -39,6 +41,8 @@ const chapterSchema = new Schema<IChapter>(
     type: { type: String, enum: CHAPTER_TYPES.map((t) => t.value), default: 'pdf' },
     pdfUrl: String,
     imageUrls: { type: [String], default: undefined },
+    fileName: String,
+    size: Number,
   },
   { _id: false },
 );
@@ -70,7 +74,10 @@ const comicSchema = new Schema<IComic>(
         out['id'] = out['_id'];
         delete out['_id'];
         delete out['__v'];
-        if (out['owner']) out['owner'] = String(out['owner']);
+        if (out['owner']) {
+          out['owner'] = String(out['owner']);
+          out['ownerId'] = out['owner']; // nombre que espera el frontend
+        }
         return out;
       },
     },
