@@ -29,8 +29,10 @@ import { fileNameFromUrl } from '../../../shared/utils/file-name';
 import { formatBytes } from '../../../shared/utils/format-bytes';
 import { loadResource } from '../../../shared/utils/load-resource';
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_PDF_BYTES = 50 * 1024 * 1024;
+// Mismos límites que backend/src/config/multer.ts
+const MAX_IMAGE_BYTES = 8_000_000; // 8 MB por página
+const MAX_PDF_BYTES = 50_000_000; // 50 MB por PDF
+const MAX_IMAGES_PER_CHAPTER = 80;
 
 @Component({
   selector: 'app-chapter-manager',
@@ -164,10 +166,15 @@ export class ChapterManager {
       return;
     }
 
+    if (images.length > MAX_IMAGES_PER_CHAPTER) {
+      this.fileError.set(`Un capítulo admite máximo ${MAX_IMAGES_PER_CHAPTER} imágenes.`);
+      return;
+    }
+
     const oversized = images.find((f) => f.size > MAX_IMAGE_BYTES);
 
     if (oversized) {
-      this.fileError.set(`"${oversized.name}" pesa más de 10 MB.`);
+      this.fileError.set(`"${oversized.name}" pesa más de 8 MB.`);
       return;
     }
 
