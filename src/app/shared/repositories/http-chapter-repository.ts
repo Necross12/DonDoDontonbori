@@ -62,7 +62,8 @@ export class HttpChapterRepository extends ChapterRepository {
           return { progress: 100, comic: toComic(event.body as ComicDto) };
         }
         const total = event.total ?? 1;
-        return { progress: Math.round((event.loaded / total) * 100) };
+        // Tope de 99: el 100 llega cuando el servidor termina de guardarlo (evento Response)
+        return { progress: Math.min(99, Math.round((event.loaded / total) * 100)) };
       }),
     );
   }
