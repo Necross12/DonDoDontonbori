@@ -1,0 +1,64 @@
+{
+  "_nota": "Solo datos de prueba. Dominio reservado .test. Estas contraseñas no se usan en ninguna cuenta real ni en la base de datos de producción.",
+  "seed": [
+    {
+      "name": "Admin Prueba",
+      "email": "admin@dondo.test",
+      "password": "Admin12345",
+      "role": "admin",
+      "status": "active"
+    },
+    {
+      "name": "Publicador Prueba",
+      "email": "publicador@dondo.test",
+      "password": "Publisher12345",
+      "role": "publisher",
+      "status": "active"
+    },
+    {
+      "name": "Lector Prueba",
+      "email": "lector@dondo.test",
+      "password": "Reader12345",
+      "role": "reader",
+      "status": "active"
+    }
+  ],
+  "extra": [
+    {
+      "name": "Publicador Dos",
+      "email": "publicador2@dondo.test",
+      "password": "Publisher2345",
+      "role": "publisher",
+      "status": "active",
+      "uso": "PAN-02 y UP-05: publicador que no es dueño del cómic"
+    },
+    {
+      "name": "Lector Suspendido",
+      "email": "suspendido@dondo.test",
+      "password": "Banned12345",
+      "role": "reader",
+      "status": "banned",
+      "uso": "USR-03: cuenta suspendida"
+    }
+  ],
+  "login_invalido": [
+    {
+      "caso": "AUTH-08",
+      "email": "lector@dondo.test",
+      "password": "Incorrecta123",
+      "expected_status": 401
+    },
+    {
+      "caso": "AUTH-08",
+      "email": "noexiste@dondo.test",
+      "password": "Reader12345",
+      "expected_status": 401
+    },
+    {
+      "caso": "USR-03",
+      "email": "suspendido@dondo.test",
+      "password": "Banned12345",
+      "expected_status": 403
+    }
+  ]
+}

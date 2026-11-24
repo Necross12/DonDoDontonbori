@@ -1,0 +1,8 @@
+caso,name,email,password,expected_status,expected_message
+AUTH-02,Lector Siete,limite7@dondo.test,Abc1234,400,La contraseña debe tener al menos 8 caracteres.
+AUTH-05,Lector Setenta y Tres,limite73@dondo.test,AbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghi,400,La contraseña no puede pasar de 72 caracteres.
+AUTH-06,Correo Sin Arroba,lector.dondo.test,ValidPass123,400,Escribe un correo válido.
+AUTH-06,Correo Vacio,,ValidPass123,400,Escribe un correo válido.
+AUTH-07,Lector Prueba,lector@dondo.test,Reader12345,409,Ya existe una cuenta con ese correo.
+AUTH-14,,nombre0@dondo.test,ValidPass123,400,El nombre es obligatorio.
+AUTH-14,Nombre de prueba con sesenta caracteres exactos para el BVAxy,nombre61@dondo.test,ValidPass123,400,
