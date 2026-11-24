@@ -229,12 +229,16 @@ npm run dev       # json-server :3000 + API :3001 + Angular :4200
 
 ### Fuentes elegidas y justificación
 
-| Parte       | Fuente                                                                 | Justificación                                                                               |
-| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Archivos    | Nuestra API (Express + MongoDB, archivos en S3)                        | Ya manejaba capítulos en imágenes y PDF; reutiliza el token y los permisos de la Entrega 3. |
-| Tiempo real | Socket.IO en el mismo servidor de la API (`REALTIME_URL`, puerto 3000) | Ya existía el canal de presencia; compartir servidor evita una segunda autenticación.       |
+| Parte       | Fuente                                                                     | Justificación                                                                                      |
+| ----------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Archivos    | Nuestra API (Express + MongoDB) con almacenamiento en **Amazon S3**        | La API ya manejaba capítulos en imágenes y PDF; reutiliza el token y los permisos de la Entrega 3. |
+| Tiempo real | **Socket.IO** en el mismo servidor de la API (`REALTIME_URL`, puerto 3000) | Ya existía el canal de presencia; compartir servidor evita una segunda autenticación.              |
 
-No usamos BaaS ni servidor de prueba: el backend real ya expone ambas cosas.
+No usamos BaaS ni servidor de prueba, porque el backend real ya expone ambas cosas.
+
+**Dónde vive cada dato:** los datos del cómic (título, géneros, estado, dueño y la lista de capítulos con sus
+URLs) están en **MongoDB**; la portada se guarda en MongoDB como imagen en base64; las páginas y los PDF de los
+capítulos están en **S3**, y en MongoDB solo queda su URL pública.
 
 ### Cómo levantarlo
 
@@ -244,17 +248,22 @@ cp .env.example .env     # completar los valores
 npm run dev              # backend (3000) + Angular (4200)
 ```
 
-Por separado: `npm run api:auth` (backend) y `npm start` (Angular). `npm start` y `npm run build`
-generan `src/environments/*.ts` a partir del `.env` con `scripts/set-env.mjs`.
-`npm run api` (json-server, puerto 3001) ya no se necesita para esta entrega.
+Por separado: `npm run api:auth` (backend) y `npm start` (Angular). `npm start` y `npm run build` generan
+`src/environments/*.ts` a partir del `.env` con `scripts/set-env.mjs`. `npm run api` (json-server, puerto 3001)
+ya no se necesita para esta entrega.
 
-Para probar solo el socket con un token real (se copia de Local Storage tras iniciar sesión):
+Scripts de verificación:
 
 ```bash
-node scripts/check-realtime.mjs http://localhost:3000 <token>
+node scripts/check-s3.mjs                              # prueba escritura, lectura y borrado en S3
+node scripts/check-realtime.mjs http://localhost:3000 <token>   # prueba el socket con un JWT
 ```
 
-### Variables de entorno (cliente)
+El token se copia de Local Storage tras iniciar sesión.
+
+### Variables de entorno
+
+Cliente (las convierte `scripts/set-env.mjs` en `src/environments/*.ts`):
 
 | Variable           | Descripción                            |
 | ------------------ | -------------------------------------- |
@@ -263,32 +272,43 @@ node scripts/check-realtime.mjs http://localhost:3000 <token>
 | `REALTIME_URL`     | Servidor Socket.IO                     |
 | `GOOGLE_CLIENT_ID` | Inicio de sesión con Google            |
 
-El backend tiene su propio `.env` (`MONGO_URI`, `JWT_SECRET`, `CORS_ORIGIN`, etc.).
+Backend (solo en `.env`, nunca en el repo): `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGIN`, `AWS_REGION`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_BUCKET_NAME`.
+
+### Configuración de S3
+
+- Bucket `dondodontonbori-bucket` en `us-east-1`, con ACLs deshabilitadas.
+- **Lectura pública** solo de la carpeta `comics/` mediante política de bucket (`s3:GetObject`), para que las
+  miniaturas y el lector carguen con la URL directa.
+- **CORS** para el origen del front (`GET`, `HEAD`), necesario para el botón Descargar.
+- El backend usa un usuario IAM con permisos mínimos (`s3:PutObject` y `s3:DeleteObject` sobre `comics/*`).
+- Las llaves van solo en el `.env` local; `.env` está en `.gitignore`.
 
 ### Archivos (entidad: Cómic y sus Capítulos)
 
 - **Subida** en `/panel/comics/:id/capitulos`: input `type="file"` y arrastrar y soltar. Imágenes PNG/JPG
-  (máx. 10 MB c/u) o un PDF (máx. 50 MB). Se valida tipo y tamaño antes de enviar y se muestra el motivo.
-- **Vista previa** de las imágenes, **barra y porcentaje de progreso** (`reportProgress`), **cancelación**
-  y mensaje de éxito o error.
+  (máx. **8 MB** c/u, hasta **80** por capítulo) o un PDF (máx. **50 MB**). Estos límites coinciden con los del
+  backend (`multer.ts`). Se valida tipo y tamaño antes de enviar y se muestra el motivo del rechazo.
+- **Vista previa** de las imágenes, **barra y porcentaje de progreso** (`HttpClient` con `reportProgress`; se usa
+  XHR porque `fetch` no reporta el progreso de subida), **cancelación** y mensaje de éxito o error.
 - **Visualización**: miniatura (primera página) si es de imágenes; si es PDF, nombre, tipo y tamaño.
 - **Abrir** (lector) y **Descargar** (el PDF, o todas las páginas del capítulo).
-- **Eliminar** pide confirmación. Solo el **dueño del cómic o un admin** pueden subir, reordenar o eliminar:
-  el cliente lo oculta (`Permissions`) y el backend lo exige (responde 403).
-- Todas las peticiones están en la capa de servicios (`HttpChapterRepository`, `FileService`) y llevan el token
-  por `authInterceptor`.
+- **Eliminar** pide confirmación y borra también los objetos de S3. Solo el **dueño del cómic o un admin** pueden
+  subir, reordenar o eliminar: el cliente lo oculta (`Permissions`) y el backend lo exige (responde 403).
+- Todas las peticiones están en la capa de servicios (`HttpChapterRepository`, `FileService`) y llevan el token por
+  `authInterceptor`.
 
 ### Tiempo real
 
 Una **única conexión** para toda la app (`src/app/shared/services/realtime/realtime.ts`):
 
-- Se abre al iniciar sesión enviando el JWT en `handshake.auth.token` y se cierra al cerrar sesión.
-  El servidor valida el token (`backend/src/core/socketAuth.ts`) y rechaza conexiones sin token válido.
-- **Reconexión automática** (1 s a 5 s, sin límite de intentos). Al reconectar emite `reconnected$` y cada vista
-  se resincroniza (lista de cómics, detalle, gestor de capítulos) y vuelve a unirse a la sala del cómic.
+- Se abre al iniciar sesión enviando el JWT en `handshake.auth.token` y se cierra al cerrar sesión. El servidor
+  valida el token (`backend/src/core/socketAuth.ts`) y rechaza las conexiones sin token válido.
+- **Reconexión automática** (1 s a 5 s, sin límite de intentos). Al reconectar emite `reconnected$` y cada vista se
+  resincroniza (lista de cómics, detalle, gestor de capítulos) y vuelve a unirse a la sala del cómic.
 - **Indicador** en el header: Conectado, Reconectando o Desconectado (con botón Reintentar).
-- Los componentes no usan `socket.io` directamente: usan `realtime.on(evento)` con `takeUntilDestroyed()`.
-  Los listeners viven una sola vez en servicios raíz, así que no se duplican al navegar.
+- Los componentes no usan `socket.io` directamente: usan `realtime.on(evento)` con `takeUntilDestroyed()`. Los
+  listeners viven una sola vez en servicios raíz, así que no se duplican al navegar.
 - Sin conexión, las acciones que la necesitan (subir, reordenar y eliminar capítulos) muestran un aviso.
 
 Funcionalidades en vivo: el catálogo y "Mis cómics" se actualizan cuando otro usuario crea, edita o elimina un
@@ -323,10 +343,10 @@ interfaz muestra "—".
 
 ### Limitaciones conocidas
 
-- La conexión solo se abre con sesión: los visitantes no ven el contador de lectores ni actualizaciones en vivo.
+- La conexión solo se abre con sesión: los visitantes no ven el contador de lectores ni las actualizaciones en vivo.
 - Los cómics antiguos sin `owner` no traen `ownerId`: el cliente los deja pasar y el servidor decide.
 - La descarga de capítulos en imágenes baja una página a la vez.
-- Descargar requiere CORS habilitado en el bucket de S3 para el origen del front.
+- El CORS del bucket solo incluye el origen de desarrollo; al desplegar hay que agregar el dominio del front.
 
 ### Usuarios de prueba
 
@@ -334,5 +354,5 @@ interfaz muestra "—".
 
 ### Flujo de trabajo
 
-La rama `feat/socket` se integró a `main` por Pull Request revisado por otro integrante. El commit evaluado
-está etiquetado como `entrega-4`.
+La rama `feat/socket` se integró a `main` por Pull Request revisado por otro integrante. El commit evaluado está
+etiquetado como `entrega-4`.
