@@ -79,4 +79,110 @@ describe('Notificaciones guardadas (RF-09)', () => {
       expect(notifications[0]!.createdAt).toBeInstanceOf(Date);
     });
   });
+
+  describe('API (RNF-06)', () => {
+    const list = (user: TestUser) =>
+      request(app.url)
+        .get('/notifications')
+        .set(...bearer(user));
+    const read = (user: TestUser, id: string) =>
+      request(app.url)
+        .patch(`/notifications/${id}/read`)
+        .set(...bearer(user));
+    const readAll = (user: TestUser) =>
+      request(app.url)
+        .patch('/notifications/read-all')
+        .set(...bearer(user));
+
+    /** Crea un aviso fechado en el minuto indicado. */
+    const create = (user: TestUser, minute: number) =>
+      Notification.create({
+        userId: user.id,
+        type: 'new_chapter',
+        payload: { comicId: COMIC, chapterTitle: `Capítulo ${minute}` },
+        createdAt: new Date(Date.UTC(2026, 10, 25, 0, minute)),
+      });
+
+    const unread = (user: TestUser) =>
+      Notification.countDocuments({ userId: user.id, readAt: null });
+
+    it.each([
+      ['get', '/notifications'],
+      ['patch', '/notifications/read-all'],
+      ['patch', '/notifications/6745a1b2c3d4e5f6a7b8c9d0/read'],
+    ] as const)('%s %s sin sesión responde 401', async (method, url) => {
+      const response = await request(app.url)[method](url);
+
+      expect(response.status).toBe(401);
+    });
+
+    it('lista solo las propias, de la más reciente a la más antigua', async () => {
+      await create(follower, 1);
+      await create(publisher, 2);
+      await create(follower, 3);
+
+      const response = await list(follower);
+
+      expect(response.status).toBe(200);
+      expect(
+        (response.body as { payload: { chapterTitle: string } }[]).map(
+          (item) => item.payload.chapterTitle,
+        ),
+      ).toEqual(['Capítulo 3', 'Capítulo 1']);
+      expect(response.body[0]).toMatchObject({ id: expect.any(String), readAt: null });
+      expect(response.body[0]).not.toHaveProperty('userId');
+    });
+
+    it.each([
+      [100, 100],
+      [101, 100],
+    ])('con %i avisos regresa %i', async (total, expected) => {
+      await Promise.all(Array.from({ length: total }, (_, minute) => create(follower, minute)));
+
+      const response = await list(follower);
+
+      expect(response.body).toHaveLength(expected);
+    });
+
+    it('marca una como leída y conserva la primera fecha de lectura', async () => {
+      const { id } = await create(follower, 1);
+
+      const first = await read(follower, id as string);
+      const second = await read(follower, id as string);
+
+      expect(first.status).toBe(200);
+      expect(first.body.readAt).toEqual(expect.any(String));
+      expect(second.body.readAt).toBe(first.body.readAt);
+    });
+
+    it('no deja marcar la de otra persona', async () => {
+      const { id } = await create(publisher, 1);
+
+      const response = await read(follower, id as string);
+
+      expect(response.status).toBe(404);
+      expect(await unread(publisher)).toBe(1);
+    });
+
+    it.each([
+      ['6745a1b2c3d4e5f6a7b8c9d0', 404],
+      ['no-es-un-id', 400],
+    ])('marcar el id %s responde %i', async (id, status) => {
+      const response = await read(follower, id);
+
+      expect(response.status).toBe(status);
+    });
+
+    it('marca todas las propias y no las ajenas', async () => {
+      await create(follower, 1);
+      await create(follower, 2);
+      await create(publisher, 3);
+
+      const response = await readAll(follower);
+
+      expect(response.status).toBe(200);
+      expect(await unread(follower)).toBe(0);
+      expect(await unread(publisher)).toBe(1);
+    });
+  });
 });
