@@ -53,13 +53,17 @@ describe('NotificationsBell', () => {
     expect(find('.badge')?.textContent?.trim()).toBe(text);
   });
 
-  it('abre el modal con las recientes y el enlace para ver todas', async () => {
+  it('abre un panel con las recientes en compacto y el enlace "Ver más"', async () => {
     expect(dialog()).toBeNull();
 
     await open();
 
     expect(dialog()!.querySelectorAll('app-notification-item').length).toBe(2);
-    expect(dialog()!.querySelector('.see-all')!.getAttribute('href')).toBe('/notificaciones');
+    expect(dialog()!.querySelectorAll('.item.compact').length).toBe(2);
+    const link = dialog()!.querySelector('.see-all')!;
+    expect(link.getAttribute('href')).toBe('/notificaciones');
+    expect(link.textContent?.trim()).toBe('Ver más →');
+    expect(link.classList.contains('btn')).toBe(false);
   });
 
   it('avisa cuando no hay ninguna', async () => {
@@ -70,7 +74,32 @@ describe('NotificationsBell', () => {
     expect(dialog()!.textContent).toContain('No tienes notificaciones.');
   });
 
-  it.each(['.backdrop', '.item', '.see-all'])('se cierra al pulsar %s', async (selector) => {
+  it('no oscurece la pantalla ni se anuncia como modal', async () => {
+    await open();
+
+    expect(find('.backdrop')).toBeNull();
+    expect(dialog()!.getAttribute('aria-modal')).toBeNull();
+  });
+
+  it('sigue abierto al hacer clic dentro del panel', async () => {
+    await open();
+
+    dialog()!.click();
+    await fixture.whenStable();
+
+    expect(dialog()).toBeTruthy();
+  });
+
+  it('se cierra al hacer clic fuera', async () => {
+    await open();
+
+    document.body.click();
+    await fixture.whenStable();
+
+    expect(dialog()).toBeNull();
+  });
+
+  it.each(['.bell', '.item', '.see-all'])('se cierra al pulsar %s', async (selector) => {
     await open();
 
     find(selector)!.click();
