@@ -185,4 +185,37 @@ describe('Notificaciones guardadas (RF-09)', () => {
       expect(await unread(publisher)).toBe(1);
     });
   });
+
+  describe('al borrar', () => {
+    const create = (userId: string, comicId: string) =>
+      Notification.create({ userId, type: 'new_chapter', payload: { comicId } });
+
+    it('un cómic, se borran sus avisos y no los de otros', async () => {
+      const admin = await createUser('admin@dondo.test');
+      await create(follower.id, COMIC);
+      await create(follower.id, 'initial-d');
+
+      const response = await request(app.url)
+        .delete(`/comics/${COMIC}`)
+        .set(...bearer(admin));
+
+      expect(response.status).toBe(200);
+      const left = await Notification.find().lean();
+      expect(left.map((item) => item.payload.comicId)).toEqual(['initial-d']);
+    });
+
+    it('un usuario, se borran sus avisos y no los de otros', async () => {
+      const admin = await createUser('admin@dondo.test');
+      await create(follower.id, COMIC);
+      await create(publisher.id, COMIC);
+
+      const response = await request(app.url)
+        .delete(`/users/${follower.id}`)
+        .set(...bearer(admin));
+
+      expect(response.status).toBe(200);
+      const left = await Notification.find().lean();
+      expect(left.map((item) => String(item.userId))).toEqual([publisher.id]);
+    });
+  });
 });
