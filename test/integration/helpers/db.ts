@@ -1,5 +1,6 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
+import os from 'node:os';
 
 let server: MongoMemoryServer;
 
@@ -8,7 +9,8 @@ export async function startDb(): Promise<void> {
   server = await MongoMemoryServer.create();
   mongoose.set('sanitizeFilter', true);
   mongoose.set('strictQuery', true);
-  await mongoose.connect(server.getUri());
+  // El driver carga `os` con import() dinámico, que Jest no permite: se le pasa ya cargado
+  await mongoose.connect(server.getUri(), { runtimeAdapters: { os } });
   // Sin esto los índices únicos podrían no existir todavía en la primera prueba
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }

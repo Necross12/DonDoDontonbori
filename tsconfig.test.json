@@ -9,5 +9,5 @@
     "resolveJsonModule": true,
     "types": ["jest", "node"]
   },
-  "include": ["test/**/*.ts", "backend/src/**/*.ts"]
+  "include": ["test/**/*.ts"]
 }
