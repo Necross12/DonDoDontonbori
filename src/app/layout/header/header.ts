@@ -8,10 +8,18 @@ import { Session } from '../../shared/services/session';
 import { Toast } from '../../shared/services/toast/toast';
 import { Auth } from '../../shared/services/auth/auth';
 import { ConnectionStatus } from '../../shared/components/connection-status/connection-status';
+import { NotificationsBell } from '../../shared/components/notifications-bell/notifications-bell';
 
 @Component({
   selector: 'app-header',
-  imports: [FormsModule, RouterLink, RouterLinkActive, HasRole, ConnectionStatus],
+  imports: [
+    FormsModule,
+    RouterLink,
+    RouterLinkActive,
+    HasRole,
+    ConnectionStatus,
+    NotificationsBell,
+  ],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
