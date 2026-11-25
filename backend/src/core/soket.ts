@@ -15,6 +15,11 @@ export function emitToComic(comicId: string, event: string, payload: unknown): v
   io?.to(`comic:${comicId}`).emit(event, payload);
 }
 
+/** Llega a todas las pestañas y dispositivos que ese usuario tenga conectados. */
+export function emitToUser(userId: string, event: string, payload: unknown): void {
+  io?.to(`user:${userId}`).emit(event, payload);
+}
+
 /** Para eventos que le interesan a todos los conectados (catálogo, "Mis cómics"). */
 export function emitToAll(event: string, payload: unknown): void {
   io?.emit(event, payload);

@@ -29,6 +29,9 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
+  // sala propia para los avisos dirigidos a este usuario (el id lo puso socketAuth)
+  void socket.join(`user:${String(socket.data.userId)}`);
+
   socket.on('comic:join', (comicId: unknown) => {
     if (typeof comicId !== 'string' || comicId.trim() === '') return;
 

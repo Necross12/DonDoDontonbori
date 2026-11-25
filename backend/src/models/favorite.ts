@@ -14,5 +14,7 @@ const favoriteSchema = new Schema<IFavorite>({
 
 // Una sola entrada por usuario y cómic
 favoriteSchema.index({ userId: 1, comicId: 1 }, { unique: true });
+// Para saber a quién avisar cuando un cómic recibe un capítulo
+favoriteSchema.index({ comicId: 1 });
 
 export default mongoose.model<IFavorite>('Favorite', favoriteSchema);

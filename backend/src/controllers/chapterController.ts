@@ -3,6 +3,7 @@ import type { IChapter } from '../models/comic';
 import Comic from '../models/comic';
 import { deleteObject, uploadObject } from '../config/s3';
 import { emitToAll, emitToComic } from '../core/soket';
+import { notifyNewChapter } from '../core/notifications';
 
 const idParam = (req: Request): string => String(req.params.id);
 
@@ -73,6 +74,7 @@ export const addImageChapter = async (req: Request, res: Response): Promise<void
 
   emitToComic(comic.id, 'comic:chapter-added', { comicId: comic.id, chapter });
   emitToAll('comic:updated', { comic: comic.toJSON() });
+  void notifyNewChapter(comic, chapter, req.Usuario?.id);
   res.status(201).json(comic);
 };
 
@@ -110,6 +112,7 @@ export const addPdfChapter = async (req: Request, res: Response): Promise<void> 
 
   emitToComic(comic.id, 'comic:chapter-added', { comicId: comic.id, chapter });
   emitToAll('comic:updated', { comic: comic.toJSON() });
+  void notifyNewChapter(comic, chapter, req.Usuario?.id);
   res.status(201).json(comic);
 };
 
