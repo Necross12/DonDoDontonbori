@@ -316,15 +316,19 @@ cómic; aviso al agregarse un capítulo; contador de personas leyendo.
 
 #### Contrato de eventos
 
-| Evento                | Lo envía             | Payload                 | Efecto en la interfaz                  |
-| --------------------- | -------------------- | ----------------------- | -------------------------------------- |
-| `comic:join`          | Cliente              | `string` (id del cómic) | Entra a la sala `comic:<id>`.          |
-| `comic:leave`         | Cliente              | `string` (id del cómic) | Sale de la sala.                       |
-| `comic:viewers`       | Servidor             | `{ count: number }`     | Actualiza "N leyendo ahora".           |
-| `comic:chapter-added` | Servidor (a la sala) | `{ comicId, chapter }`  | Toast y recarga del detalle.           |
-| `comic:created`       | Servidor (a todos)   | `{ comic }`             | Agrega el cómic a las listas.          |
-| `comic:updated`       | Servidor (a todos)   | `{ comic }`             | Reemplaza el cómic en listas y gestor. |
-| `comic:deleted`       | Servidor (a todos)   | `{ id }`                | Quita el cómic de las listas.          |
+| Evento                | Lo envía              | Payload                                                                     | Efecto en la interfaz                    |
+| --------------------- | --------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
+| `comic:join`          | Cliente               | `string` (id del cómic)                                                     | Entra a la sala `comic:<id>`.            |
+| `comic:leave`         | Cliente               | `string` (id del cómic)                                                     | Sale de la sala.                         |
+| `comic:viewers`       | Servidor              | `{ count: number }`                                                         | Actualiza "N leyendo ahora".             |
+| `comic:chapter-added` | Servidor (a la sala)  | `{ comicId, chapter }`                                                      | Toast y recarga del detalle.             |
+| `notification:new`    | Servidor (al usuario) | `{ type: 'new_chapter', comicId, comicTitle, chapterNumber, chapterTitle }` | Toast, salvo en el detalle de ese cómic. |
+| `comic:created`       | Servidor (a todos)    | `{ comic }`                                                                 | Agrega el cómic a las listas.            |
+| `comic:updated`       | Servidor (a todos)    | `{ comic }`                                                                 | Reemplaza el cómic en listas y gestor.   |
+| `comic:deleted`       | Servidor (a todos)    | `{ id }`                                                                    | Quita el cómic de las listas.            |
+
+`notification:new` llega solo a quien tiene el cómic en favoritos, menos a quien publicó el capítulo: cada conexión
+entra a la sala `user:<id>`. Si la persona no está conectada, por ahora el aviso se pierde.
 
 `comic` es el JSON del cómic (`id`, `title`, `chapters`, `ownerId`, ...). `comic:updated` también se emite al
 subir, reordenar o eliminar capítulos.
