@@ -1,0 +1,7 @@
+caso,total_favoritos,expected_paginas,expected_en_ultima_pagina
+FAV-05,0,1,0
+FAV-05,1,1,1
+FAV-10,4,1,4
+FAV-10,5,2,1
+FAV-10,8,2,4
+FAV-10,9,3,1

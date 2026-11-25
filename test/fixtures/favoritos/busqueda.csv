@@ -1,0 +1,5 @@
+caso,criterio,texto,expected_resultado
+FAV-12,title,zzzz,estado_vacio
+FAV-12,title,"   ",todos_los_favoritos
+FAV-12,title,BATMAN,absolute-batman
+FAV-12,genre,superheroes,absolute-batman

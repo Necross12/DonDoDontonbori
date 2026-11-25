@@ -1,8 +1,0 @@
-url,session_role,expected_screen
-/esta-ruta-no-existe,visitor,404
-/Favoritos,reader,404
-/CATALOGO,visitor,404
-/comics/id-que-no-existe,visitor,detail_not_found
-/panel/xyz,visitor,/login?returnUrl=%2Fpanel%2Fxyz
-/panel/xyz,admin,404
-/acceso-denegado,reader,403

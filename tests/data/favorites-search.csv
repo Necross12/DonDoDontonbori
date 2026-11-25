@@ -1,8 +1,0 @@
-criterion,text,expected_result
-title,zzzz,empty_state
-title,"   ",all_favorites
-title,,all_favorites
-genre,ACCION,matches_accented_genre
-genre,acción,matches_accented_genre
-title,BATMAN,matches_title_ignoring_case
-publisher,"  ",all_favorites

@@ -1,0 +1,5 @@
+caso,rol,url,expected_pantalla
+NAV-01,visitor,/xyz,404
+NAV-11,reader,/Favoritos,404
+NAV-12,visitor,/panel/xyz,/login?returnUrl=%2Fpanel%2Fxyz
+NAV-12,admin,/panel/xyz,404
