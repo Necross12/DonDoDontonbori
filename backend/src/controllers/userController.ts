@@ -1,6 +1,7 @@
 // Imports
 import type { Request, Response } from 'express';
 import type { IUser, Role, UserStatus } from '../models/user';
+import Favorite from '../models/favorite';
 import User, { toPublicUser } from '../models/user';
 
 const getStringParam = (param: string | string[] | undefined): string | null => {
@@ -98,6 +99,7 @@ export const deleteUserById = async (req: Request, res: Response): Promise<void>
 
   const user = await User.findByIdAndDelete(idStr);
   if (!user) return notFound(res);
+  await Favorite.deleteMany({ userId: user._id });
 
   res.status(200).json({ success: true, message: 'User eliminado correctamente' });
 };

@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFound } from '../../../backend/src/middleware/errorHandler';
 import comicRoutes from '../../../backend/src/routes/comics';
+import favoriteRoutes from '../../../backend/src/routes/favorites';
 import userRoutes from '../../../backend/src/routes/users';
 
 /**
@@ -12,6 +13,7 @@ export function buildApp(): express.Express {
   app.use(express.json());
   app.use('/users', userRoutes);
   app.use('/comics', comicRoutes);
+  app.use('/favorites', favoriteRoutes);
   app.use(notFound);
   app.use(errorHandler);
   return app;
