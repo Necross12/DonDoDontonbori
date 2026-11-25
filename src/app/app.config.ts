@@ -19,6 +19,7 @@ import { HttpChapterRepository } from './shared/repositories/http-chapter-reposi
 import { HttpTagRepository } from './shared/repositories/http-tag-repository';
 import { TagRepository } from './shared/repositories/tag-repository';
 import { Realtime } from './shared/services/realtime/realtime';
+import { NotificationsServices } from './shared/services/notifications-services';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(Auth).restoreSession()),
     provideAppInitializer(() => {
       inject(Realtime); // Inicia la conexión de tiempo real si hay sesión
+      inject(NotificationsServices); // Escucha los avisos en cualquier pantalla
     }),
   ],
 };
