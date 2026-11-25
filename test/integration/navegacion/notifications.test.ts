@@ -1,5 +1,6 @@
 import '../helpers/env';
 import request from 'supertest';
+import { io, type Socket } from 'socket.io-client';
 import Comic from '../../../backend/src/models/comic';
 import Favorite from '../../../backend/src/models/favorite';
 import Notification from '../../../backend/src/models/notification';
@@ -216,6 +217,63 @@ describe('Notificaciones guardadas (RF-09)', () => {
       expect(response.status).toBe(200);
       const left = await Notification.find().lean();
       expect(left.map((item) => String(item.userId))).toEqual([publisher.id]);
+    });
+  });
+
+  describe('cambios en la cuenta', () => {
+    let admin: TestUser;
+    let socket: Socket;
+    let live: { type: string }[];
+
+    beforeEach(async () => {
+      admin = await createUser('admin@dondo.test');
+      live = [];
+      socket = io(app.url, { auth: { token: follower.token }, reconnection: false });
+      socket.on('notification:new', (item: { type: string }) => live.push(item));
+      await new Promise<void>((done) => socket.once('connect', () => done()));
+    });
+
+    afterEach(() => {
+      socket.disconnect();
+    });
+
+    const change = async (field: 'role' | 'status', value: string) => {
+      const response = await request(app.url)
+        .patch(`/users/${follower.id}/${field}`)
+        .set(...bearer(admin))
+        .send({ [field]: value });
+      expect(response.status).toBe(200);
+      await new Promise((done) => setTimeout(done, 200));
+    };
+
+    const stored = () => Notification.find({ userId: follower.id }).lean();
+
+    it('un cambio de rol se guarda y llega en vivo', async () => {
+      await change('role', 'publisher');
+
+      expect(await stored()).toMatchObject([
+        { type: 'role_changed', payload: { role: 'publisher' }, readAt: null },
+      ]);
+      expect(live).toMatchObject([{ type: 'role_changed' }]);
+    });
+
+    it('una suspensión se avisa y después se corta la conexión', async () => {
+      await change('status', 'banned');
+
+      expect(await stored()).toMatchObject([{ type: 'account_suspended' }]);
+      expect(live).toMatchObject([{ type: 'account_suspended' }]);
+      expect(socket.connected).toBe(false);
+    });
+
+    it.each([
+      ['role', 'reader'],
+      ['status', 'active'],
+    ] as const)('si %s no cambia (%s) no se avisa', async (field, value) => {
+      await change(field, value);
+
+      expect(await stored()).toEqual([]);
+      expect(live).toEqual([]);
+      expect(socket.connected).toBe(true);
     });
   });
 });
