@@ -72,7 +72,7 @@ Los usuarios y cómics salen de `test/fixtures/usuarios.json` y `comics.json`, q
 ### Resultados y hallazgos
 
 - Los casos están **diseñados**, ninguno ejecutado.
-- Posibles defectos al leer el código: la ruta `**` comentada (KAN-27, NAV-01), `Heart` no revisa la sesión (FAV-02) y `FavoritesServices.add("")` acepta un id vacío (FAV-09).
+- Posibles defectos al leer el código: la ruta `**` comentada (KAN-27, NAV-01), `Heart` no revisa la sesión (FAV-02) y `FavoritesServices.add("")` no valida el id (FAV-09). Lo de `Heart` se corrigió al implementar RF-07; con ello FAV-04 y FAV-06 ya no están bloqueados.
 
 ### Fuentes
 
@@ -86,6 +86,27 @@ Los usuarios y cómics salen de `test/fixtures/usuarios.json` y `comics.json`, q
 - Avisar a quien lleva KAN-64 de los casos cortos nuevos, por si van a la matriz.
 - Confirmar la numeración de requisitos frente al SSR.
 - Mover KAN-81 en Jira cuando el PR se mergee.
+
+---
+
+## RF-07: favoritos guardados en la cuenta (desarrollo previo a las pruebas)
+
+**Estado**: Hecho en la rama `Rro0O`, falta PR y revisión. No es una de mis tareas de pruebas (en Jira es KAN-13), pero FAV-04, FAV-06, KAN-91 y KAN-92 dependían de él.
+
+**Qué se hizo**
+
+- API: `GET /favorites`, `POST /favorites/:comicId` y `DELETE /favorites/:comicId`, todas con sesión. Nuevo: 201; repetido: 200; cómic inexistente: 404; sin token: 401.
+- Colección `Favorite` (`userId`, `comicId`, `addedAt`), única por usuario y cómic; se limpia al borrar un cómic o un usuario.
+- Angular: los favoritos se cargan, guardan y quitan contra la API y se vacían al cerrar sesión. Sin sesión, el corazón invita a iniciarla.
+
+**Pasos** (TDD: `milestone-5-tdd.md` y `06-test-driven-development/theory/02-red-green-refactor.md`)
+
+1. Configurar Jest, `ts-jest`, Supertest y `mongodb-memory-server`.
+2. Rojo: 17 pruebas de integración en `test/integration/favoritos/favorites.test.ts`. El primer commit de esta fase no era un rojo válido (fallaba la conexión a la base, no la función); se corrigió y se comprobó que las 17 fallaban con 404 antes de subir el código.
+3. Verde: modelo, controlador, rutas y limpieza.
+4. Rojo y verde en Angular (`favorites-services.spec.ts` y `heart.spec.ts`, Vitest).
+
+**Comprobación**: 17/17 de integración (`npm run test:integration`) y 84/84 de Angular. A mano en el navegador, con una base temporal en memoria: el visitante recibe el aviso y el corazón no cambia; el favorito sigue tras recargar y tras cerrar y abrir sesión. No se probó contra la base real ni con Selenium.
 
 ---
 
@@ -103,7 +124,7 @@ Los usuarios y cómics salen de `test/fixtures/usuarios.json` y `comics.json`, q
 
 **Estado**: Pendiente.
 
-**Nota**: la parte de `/favorites` depende de la API de favoritos (KAN-13), que aún no existe. Las rutas protegidas (`checkToken`, `requireRole`) ya se pueden probar.
+**Nota**: la API de favoritos ya existe en la rama y tiene 17 pruebas de integración (ver RF-07). Faltan las de rutas protegidas (`checkToken`, `requireRole`).
 
 **Procedimiento previsto**: `milestone-4-white-box.md` (Integration Tests).
 

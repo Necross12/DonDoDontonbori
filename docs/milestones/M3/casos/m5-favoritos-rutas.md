@@ -48,7 +48,7 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 ```text
 [No favorito] --agregar--> [Favorito] --quitar--> [No favorito]
 [Favorito]    --agregar otra vez--> [Favorito]        (una sola entrada)
-[Favorito]    --recargar o cerrar y abrir sesión--> [Favorito]   (RF-07; hoy bloqueado por KAN-13)
+[Favorito]    --recargar o cerrar y abrir sesión--> [Favorito]   (RF-07)
 ```
 
 ## Casos detallados
@@ -136,7 +136,7 @@ Archivo de datos: `test/fixtures/comics.json`
 **Estado:** No ejecutado
 **Ejecutado por / fecha / entorno:** — / — / —
 **Evidencia:** `docs/evidencia/FAV-02.png`
-**Defecto:** — (posible: el componente `Heart` no revisa la sesión; confirmar al ejecutar)
+**Defecto:** — (`Heart` no revisaba la sesión; corregido al implementar RF-07)
 
 ### FAV-03: Agregar el mismo cómic dos veces
 
@@ -219,7 +219,7 @@ Archivo de datos: `test/fixtures/usuarios.json`
 - Los favoritos se conservan en la cuenta.
 
 **Resultado obtenido:** _(se llena al ejecutar)_
-**Estado:** Bloqueado (KAN-13: hoy los favoritos viven solo en memoria)
+**Estado:** No ejecutado
 **Ejecutado por / fecha / entorno:** — / — / —
 **Evidencia:** `docs/evidencia/FAV-04.png`
 **Defecto:** —
@@ -300,7 +300,7 @@ Archivo de datos: `test/fixtures/favoritos/paginacion.csv`
 - 401 y ningún dato de favoritos.
 
 **Resultado obtenido:** _(se llena al ejecutar)_
-**Estado:** Bloqueado (KAN-13: la ruta no existe)
+**Estado:** No ejecutado
 **Ejecutado por / fecha / entorno:** — / — / —
 **Evidencia:** `docs/evidencia/FAV-06.txt`
 **Defecto:** —
@@ -516,25 +516,25 @@ Archivo de datos: `test/fixtures/favoritos/rutas-por-rol.csv`
 
 No están en la matriz de KAN-64. Amplían los límites y las rutas de error; todos están **No ejecutados**.
 
-| ID     | Caso de prueba (técnica)                  | Entrada                                              | Resultado esperado                                                 |
-| ------ | ----------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| FAV-07 | Quitar un favorito (ST)                   | Cómic que ya es favorito                             | Corazón apagado y sale de `/favoritos`                             |
-| FAV-08 | Quitar un cómic que no es favorito (EP)   | `absolute-batman`, lista con `initial-d`             | Sin error; la lista no cambia                                      |
-| FAV-09 | Agregar un id vacío (EP)                  | `""`                                                 | Se rechaza. Hoy `FavoritesServices.add` no valida: posible defecto |
-| FAV-10 | Paginación (BVA)                          | 1, 4, 5, 8 y 9 favoritos                             | 1, 1, 2, 2 y 3 páginas (`favoritos/paginacion.csv`)                |
-| FAV-11 | Quitar el último de la última página (ST) | 5 favoritos, en la página 2                          | La vista vuelve a la página 1                                      |
-| FAV-12 | Búsqueda en favoritos (EP)                | Sin coincidencias, solo espacios, sin acentos        | Ver `favoritos/busqueda.csv`                                       |
-| FAV-13 | Cambiar el criterio de búsqueda (ST)      | En la página 3                                       | Vuelve a la página 1                                               |
-| FAV-14 | Falla al cargar el catálogo (Error)       | API apagada                                          | Mensaje de error y botón para reintentar                           |
-| NAV-06 | Resto de la tabla de decisión (DT)        | Visitante, `publisher` y `admin` en rutas protegidas | Ver `favoritos/rutas-por-rol.csv`                                  |
-| NAV-07 | `returnUrl` con ruta anidada (EP)         | Visitante en `/panel/comics/nuevo`                   | `/login?returnUrl=%2Fpanel%2Fcomics%2Fnuevo`                       |
-| NAV-08 | Ruta protegida con `roles: []` (BVA)      | Con y sin sesión                                     | Con sesión entra; sin sesión va al login                           |
-| NAV-09 | Rol sin token (BVA)                       | `role = reader`, `token = ""`                        | Redirige al login                                                  |
-| NAV-10 | `pendingChangesGuard` (EP)                | Formulario sin cambios y con cambios                 | Sale sin preguntar / pide confirmación (E2E en PAN-08, M4)         |
-| NAV-11 | Mayúsculas distintas (EP)                 | `/Favoritos`                                         | Página 404                                                         |
-| NAV-12 | Ruta inexistente dentro del panel (DT)    | `/panel/xyz` sin sesión y como `admin`               | Login con `returnUrl` / página 404                                 |
-| NAV-13 | Enlaces de las páginas de error (EP)      | "Volver al catálogo" en 403 y 404                    | Navega a `/catalogo`                                               |
-| NAV-14 | Rutas públicas sin sesión (EP)            | `/`, `/catalogo`, detalle y lector                   | Se muestran sin redirigir                                          |
+| ID     | Caso de prueba (técnica)                  | Entrada                                              | Resultado esperado                                         |
+| ------ | ----------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| FAV-07 | Quitar un favorito (ST)                   | Cómic que ya es favorito                             | Corazón apagado y sale de `/favoritos`                     |
+| FAV-08 | Quitar un cómic que no es favorito (EP)   | `absolute-batman`, lista con `initial-d`             | Sin error; la lista no cambia                              |
+| FAV-09 | Agregar un id vacío o inexistente (EP)    | `""`, `no-existe`                                    | Se rechaza: la API responde 404 y no se guarda             |
+| FAV-10 | Paginación (BVA)                          | 1, 4, 5, 8 y 9 favoritos                             | 1, 1, 2, 2 y 3 páginas (`favoritos/paginacion.csv`)        |
+| FAV-11 | Quitar el último de la última página (ST) | 5 favoritos, en la página 2                          | La vista vuelve a la página 1                              |
+| FAV-12 | Búsqueda en favoritos (EP)                | Sin coincidencias, solo espacios, sin acentos        | Ver `favoritos/busqueda.csv`                               |
+| FAV-13 | Cambiar el criterio de búsqueda (ST)      | En la página 3                                       | Vuelve a la página 1                                       |
+| FAV-14 | Falla al cargar el catálogo (Error)       | API apagada                                          | Mensaje de error y botón para reintentar                   |
+| NAV-06 | Resto de la tabla de decisión (DT)        | Visitante, `publisher` y `admin` en rutas protegidas | Ver `favoritos/rutas-por-rol.csv`                          |
+| NAV-07 | `returnUrl` con ruta anidada (EP)         | Visitante en `/panel/comics/nuevo`                   | `/login?returnUrl=%2Fpanel%2Fcomics%2Fnuevo`               |
+| NAV-08 | Ruta protegida con `roles: []` (BVA)      | Con y sin sesión                                     | Con sesión entra; sin sesión va al login                   |
+| NAV-09 | Rol sin token (BVA)                       | `role = reader`, `token = ""`                        | Redirige al login                                          |
+| NAV-10 | `pendingChangesGuard` (EP)                | Formulario sin cambios y con cambios                 | Sale sin preguntar / pide confirmación (E2E en PAN-08, M4) |
+| NAV-11 | Mayúsculas distintas (EP)                 | `/Favoritos`                                         | Página 404                                                 |
+| NAV-12 | Ruta inexistente dentro del panel (DT)    | `/panel/xyz` sin sesión y como `admin`               | Login con `returnUrl` / página 404                         |
+| NAV-13 | Enlaces de las páginas de error (EP)      | "Volver al catálogo" en 403 y 404                    | Navega a `/catalogo`                                       |
+| NAV-14 | Rutas públicas sin sesión (EP)            | `/`, `/catalogo`, detalle y lector                   | Se muestran sin redirigir                                  |
 
 El caso del cómic inexistente es DET-02 (M3).
 
@@ -543,7 +543,7 @@ El caso del cómic inexistente es DET-02 (M3).
 | Defecto                                                                                        | Caso   | Severidad propuesta |
 | ---------------------------------------------------------------------------------------------- | ------ | ------------------- |
 | La ruta `**` está comentada: una URL inexistente no muestra el 404 (ya registrado como KAN-27) | NAV-01 | Alta                |
-| `Heart` no revisa la sesión: el visitante puede marcar favoritos                               | FAV-02 | Media               |
-| `FavoritesServices.add("")` acepta un id vacío                                                 | FAV-09 | Baja                |
+| `Heart` no revisaba la sesión (corregido en RF-07)                                             | FAV-02 | Media               |
+| `FavoritesServices.add("")` no valida en el cliente; depende de que la API lo rechace          | FAV-09 | Baja                |
 
 Salen de leer el código; ninguno se ha ejecutado todavía.
