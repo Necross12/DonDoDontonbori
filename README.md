@@ -316,22 +316,43 @@ cómic; aviso al agregarse un capítulo; contador de personas leyendo.
 
 #### Contrato de eventos
 
-| Evento                | Lo envía              | Payload                                                                     | Efecto en la interfaz                    |
-| --------------------- | --------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
-| `comic:join`          | Cliente               | `string` (id del cómic)                                                     | Entra a la sala `comic:<id>`.            |
-| `comic:leave`         | Cliente               | `string` (id del cómic)                                                     | Sale de la sala.                         |
-| `comic:viewers`       | Servidor              | `{ count: number }`                                                         | Actualiza "N leyendo ahora".             |
-| `comic:chapter-added` | Servidor (a la sala)  | `{ comicId, chapter }`                                                      | Toast y recarga del detalle.             |
-| `notification:new`    | Servidor (al usuario) | `{ type: 'new_chapter', comicId, comicTitle, chapterNumber, chapterTitle }` | Toast, salvo en el detalle de ese cómic. |
-| `comic:created`       | Servidor (a todos)    | `{ comic }`                                                                 | Agrega el cómic a las listas.            |
-| `comic:updated`       | Servidor (a todos)    | `{ comic }`                                                                 | Reemplaza el cómic en listas y gestor.   |
-| `comic:deleted`       | Servidor (a todos)    | `{ id }`                                                                    | Quita el cómic de las listas.            |
+| Evento                | Lo envía              | Payload                                    | Efecto en la interfaz                      |
+| --------------------- | --------------------- | ------------------------------------------ | ------------------------------------------ |
+| `comic:join`          | Cliente               | `string` (id del cómic)                    | Entra a la sala `comic:<id>`.              |
+| `comic:leave`         | Cliente               | `string` (id del cómic)                    | Sale de la sala.                           |
+| `comic:viewers`       | Servidor              | `{ count: number }`                        | Actualiza "N leyendo ahora".               |
+| `comic:chapter-added` | Servidor (a la sala)  | `{ comicId, chapter }`                     | Toast y recarga del detalle.               |
+| `notification:new`    | Servidor (al usuario) | `{ id, type, payload, readAt, createdAt }` | Toast, contador y lista de notificaciones. |
+| `comic:created`       | Servidor (a todos)    | `{ comic }`                                | Agrega el cómic a las listas.              |
+| `comic:updated`       | Servidor (a todos)    | `{ comic }`                                | Reemplaza el cómic en listas y gestor.     |
+| `comic:deleted`       | Servidor (a todos)    | `{ id }`                                   | Quita el cómic de las listas.              |
 
-`notification:new` llega solo a quien tiene el cómic en favoritos, menos a quien publicó el capítulo: cada conexión
-entra a la sala `user:<id>`. Si la persona no está conectada, por ahora el aviso se pierde.
+`notification:new` llega solo a quien le corresponde, porque cada conexión entra a la sala `user:<id>`:
+
+| `type`              | Quién la recibe                                                     | `payload`                                              |
+| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+| `new_chapter`       | Quien tiene el cómic en favoritos, menos quien publicó el capítulo. | `{ comicId, comicTitle, chapterNumber, chapterTitle }` |
+| `role_changed`      | La persona a la que se le cambió el rol.                            | `{ role }`                                             |
+| `account_suspended` | La persona suspendida; después se cierran sus conexiones.           | `{}`                                                   |
+
+Todas se guardan en la colección `notifications`: quien no está conectado las ve al volver. Si se está en el detalle
+del cómic, no se repite el toast de capítulo nuevo.
 
 `comic` es el JSON del cómic (`id`, `title`, `chapters`, `ownerId`, ...). `comic:updated` también se emite al
 subir, reordenar o eliminar capítulos.
+
+### Notificaciones
+
+La campanita del encabezado muestra las no leídas y abre las 6 más recientes; "Ver todas" lleva a `/notificaciones`.
+Pasar el cursor (o enfocar, o hacer clic) marca como leída y el clic en un capítulo nuevo abre el cómic.
+
+| Método y ruta                   | Respuesta                                             |
+| ------------------------------- | ----------------------------------------------------- |
+| `GET /notifications`            | Las 100 más recientes de la cuenta                    |
+| `PATCH /notifications/:id/read` | La notificación leída (404 si no es de quien la pide) |
+| `PATCH /notifications/read-all` | `{}`                                                  |
+
+Todas requieren sesión (401). Se borran al eliminar el cómic o el usuario.
 
 ### Contrato REST de archivos
 
