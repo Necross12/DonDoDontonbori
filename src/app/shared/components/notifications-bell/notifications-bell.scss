@@ -44,7 +44,6 @@
   width: min(420px, 92vw);
   max-height: 85vh;
   padding: 1.25rem;
-  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -54,6 +53,19 @@
     margin: 0;
     font-size: 1.15rem;
   }
+}
+
+// solo la lista se desplaza: el título y "Ver todas" quedan siempre a la vista
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.list app-notification-item {
+  flex-shrink: 0;
 }
 
 .see-all {

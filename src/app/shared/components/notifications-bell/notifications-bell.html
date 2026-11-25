@@ -24,22 +24,24 @@
   <div class="dialog" role="dialog" aria-modal="true" aria-label="Notificaciones">
     <h2>Notificaciones</h2>
 
-    @for (item of notifications.recent(); track item.id) {
-      <app-notification-item [notification]="item" (opened)="close()" />
-    } @empty {
-      @if (notifications.status() === 'loading') {
-        <app-data-state kind="loading" message="Cargando notificaciones…" />
-      } @else if (notifications.status() === 'error') {
-        <app-data-state
-          kind="error"
-          message="No se pudieron cargar las notificaciones."
-          [retryable]="true"
-          (retry)="notifications.load()"
-        />
-      } @else {
-        <app-data-state kind="empty" message="No tienes notificaciones." />
+    <div class="list">
+      @for (item of notifications.recent(); track item.id) {
+        <app-notification-item [notification]="item" (opened)="close()" />
+      } @empty {
+        @if (notifications.status() === 'loading') {
+          <app-data-state kind="loading" message="Cargando notificaciones…" />
+        } @else if (notifications.status() === 'error') {
+          <app-data-state
+            kind="error"
+            message="No se pudieron cargar las notificaciones."
+            [retryable]="true"
+            (retry)="notifications.load()"
+          />
+        } @else {
+          <app-data-state kind="empty" message="No tienes notificaciones." />
+        }
       }
-    }
+    </div>
 
     <a class="btn see-all" routerLink="/notificaciones" (click)="close()">Ver todas</a>
   </div>
