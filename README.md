@@ -343,7 +343,8 @@ subir, reordenar o eliminar capítulos.
 
 ### Notificaciones
 
-La campanita del encabezado muestra las no leídas y abre las 6 más recientes; "Ver todas" lleva a `/notificaciones`.
+La campanita del encabezado muestra las no leídas y abre un panel con las 6 más recientes; "Ver más" lleva a
+`/notificaciones`.
 Pasar el cursor (o enfocar, o hacer clic) marca como leída y el clic en un capítulo nuevo abre el cómic.
 
 | Método y ruta                   | Respuesta                                             |

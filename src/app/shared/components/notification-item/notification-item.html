@@ -1,6 +1,8 @@
 @if (comicLink(); as link) {
   <a
-    class="card item"
+    class="item"
+    [class.card]="!compact()"
+    [class.compact]="compact()"
     [class.unread]="!notification().readAt"
     [routerLink]="link"
     (mouseenter)="read()"
@@ -12,7 +14,9 @@
 } @else {
   <button
     type="button"
-    class="card item"
+    class="item"
+    [class.card]="!compact()"
+    [class.compact]="compact()"
     [class.unread]="!notification().readAt"
     (mouseenter)="read()"
     (focus)="read()"

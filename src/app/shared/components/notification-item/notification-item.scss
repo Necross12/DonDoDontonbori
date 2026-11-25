@@ -23,3 +23,25 @@
     border-color: var(--accent);
   }
 }
+
+.item.compact {
+  gap: 0.15rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.82rem;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+
+  small {
+    font-size: 0.72rem;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &.unread {
+    border-left-color: var(--accent);
+  }
+}

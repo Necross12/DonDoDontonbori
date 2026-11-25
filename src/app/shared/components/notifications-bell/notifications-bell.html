@@ -15,34 +15,26 @@
 </button>
 
 @if (isOpen()) {
-  <button
-    type="button"
-    class="backdrop"
-    aria-label="Cerrar notificaciones"
-    (click)="close()"
-  ></button>
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Notificaciones">
+  <div class="panel" role="dialog" aria-label="Notificaciones">
     <h2>Notificaciones</h2>
 
     <div class="list">
       @for (item of notifications.recent(); track item.id) {
-        <app-notification-item [notification]="item" (opened)="close()" />
+        <app-notification-item [notification]="item" [compact]="true" (opened)="close()" />
       } @empty {
         @if (notifications.status() === 'loading') {
-          <app-data-state kind="loading" message="Cargando notificaciones…" />
+          <p class="note" role="status">Cargando…</p>
         } @else if (notifications.status() === 'error') {
-          <app-data-state
-            kind="error"
-            message="No se pudieron cargar las notificaciones."
-            [retryable]="true"
-            (retry)="notifications.load()"
-          />
+          <p class="note" role="alert">
+            No se pudieron cargar.
+            <button type="button" class="retry" (click)="notifications.load()">Reintentar</button>
+          </p>
         } @else {
-          <app-data-state kind="empty" message="No tienes notificaciones." />
+          <p class="note" role="status">No tienes notificaciones.</p>
         }
       }
     </div>
 
-    <a class="btn see-all" routerLink="/notificaciones" (click)="close()">Ver todas</a>
+    <a class="see-all" routerLink="/notificaciones" (click)="close()">Ver más →</a>
   </div>
 }

@@ -18,6 +18,8 @@ export class NotificationItem {
   private readonly notifications = inject(NotificationsServices);
 
   readonly notification = input.required<AppNotification>();
+  /** Versión pequeña, sin tarjeta, para el panel de la campanita. */
+  readonly compact = input(false);
   /** Se eligió un aviso que lleva a un cómic. */
   readonly opened = output<void>();
 
