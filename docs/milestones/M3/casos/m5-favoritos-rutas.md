@@ -7,7 +7,7 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 ## Casos planeados
 
 - [x] **FAV-01** (EP, Alta; RF-07): Con sesión, agregar un cómic a favoritos → aparece en la lista en 1 s o menos
-- [ ] **FAV-02** (EP, Alta; RF-07): Sin sesión, agregar a favoritos → invita a iniciar sesión y no cambia nada
+- [x] **FAV-02** (EP, Alta; RF-07): Sin sesión, agregar a favoritos → invita a iniciar sesión y no cambia nada
 - [ ] **FAV-03** (EP, Media; RF-07): Agregar el mismo cómic dos veces → una sola entrada
 - [ ] **FAV-04** (ST, Alta; RF-07): Los favoritos se mantienen al recargar y al cerrar y abrir sesión
 - [x] **FAV-05** (BVA, Media; RF-07): Lista con 0 favoritos → estado vacío; quitar el único favorito → vuelve al estado vacío
@@ -16,7 +16,7 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 - [ ] **FAV-08** (EP, Baja; RF-07): Quitar un cómic que no es favorito → sin error y la lista no cambia
 - [ ] **FAV-09** (EP, Baja; RF-07): Agregar un id vacío o un cómic que no existe → se rechaza y no se guarda
 - [x] **NAV-01** (EP, Media; KAN-27): Ruta inexistente `/xyz` → página 404
-- [ ] **NAV-02** (DT, Alta; RNF-06): Lector entra a `/panel` → se redirige a `/acceso-denegado`
+- [x] **NAV-02** (DT, Alta; RNF-06): Lector entra a `/panel` → se redirige a `/acceso-denegado`
 - [x] **NAV-03** (EP, Alta; RF-07, RNF-06): Sin sesión entra a `/favoritos` → `/login?returnUrl=/favoritos`; al iniciar sesión vuelve a `/favoritos`
 - [ ] **NAV-04** (EP, Baja; RF-01): Con sesión entra a `/login` o `/registro` → se redirige (guestGuard)
 - [ ] **NAV-05** (DT, Media; RNF-06): Directiva `hasRole`: muestra u oculta cada acción según el rol
@@ -41,14 +41,14 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 
 ### FAV-01: Agregar un cómic a favoritos con sesión
 
-| Campo                | Valor                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| Requerimiento        | RF-07 (desarrollo: KAN-13)                                                              |
-| Módulo / responsable | M5 – Rogelio Sosa                                                                       |
-| Técnica              | EP                                                                                      |
-| Nivel                | Unitaria, E2E                                                                           |
-| Prioridad            | Alta                                                                                    |
-| Archivo de prueba    | `test/unit/favoritos/favorites-service.test.ts`, `test/e2e/favoritos/favoritos.feature` |
+| Campo                | Valor                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| Requerimiento        | RF-07 (desarrollo: KAN-13)                                                                 |
+| Módulo / responsable | M5 – Rogelio Sosa                                                                          |
+| Técnica              | EP                                                                                         |
+| Nivel                | Unitaria, E2E                                                                              |
+| Prioridad            | Alta                                                                                       |
+| Archivo de prueba    | `test/unit/navegacion/favorites-service.test.ts`, `test/e2e/navegacion/navegacion.feature` |
 
 **Precondiciones**
 
@@ -82,16 +82,58 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 **Evidencia:** `docs/evidencia/FAV-01.png`
 **Defecto:** —
 
+### FAV-02: Un visitante intenta agregar un favorito
+
+| Campo                | Valor                                    |
+| -------------------- | ---------------------------------------- |
+| Requerimiento        | RF-07 (desarrollo: KAN-13)               |
+| Módulo / responsable | M5 – Rogelio Sosa                        |
+| Técnica              | EP                                       |
+| Nivel                | E2E                                      |
+| Prioridad            | Alta                                     |
+| Archivo de prueba    | `test/e2e/navegacion/navegacion.feature` |
+
+**Precondiciones**
+
+- Sin sesión (sin token guardado).
+
+**Datos de prueba**
+
+| Campo   | Valor       | Por qué (clase o límite)                        |
+| ------- | ----------- | ----------------------------------------------- |
+| Usuario | visitante   | Clase inválida: anónimo                         |
+| Cómic   | `initial-d` | Cómic existente, para aislar la falta de sesión |
+
+Archivo de datos: `test/fixtures/comics.json`
+
+**Pasos**
+
+| #   | Acción                         | Resultado esperado del paso           |
+| --- | ------------------------------ | ------------------------------------- |
+| 1   | Abrir `/catalogo`              | Se muestran las tarjetas              |
+| 2   | Pulsar el corazón de Initial D | La aplicación invita a iniciar sesión |
+| 3   | Revisar el corazón             | Sigue apagado                         |
+
+**Resultado esperado**
+
+- Invita a iniciar sesión y no cambia nada.
+
+**Resultado obtenido:** _(se llena al ejecutar)_
+**Estado:** No ejecutado
+**Ejecutado por / fecha / entorno:** — / — / —
+**Evidencia:** `docs/evidencia/FAV-02.png`
+**Defecto:** — (posible: el componente `Heart` no revisa la sesión; confirmar al ejecutar)
+
 ### FAV-05: Lista con 0 favoritos y al quitar el único favorito
 
-| Campo                | Valor                                        |
-| -------------------- | -------------------------------------------- |
-| Requerimiento        | RF-07 (desarrollo: KAN-13)                   |
-| Módulo / responsable | M5 – Rogelio Sosa                            |
-| Técnica              | BVA                                          |
-| Nivel                | Unitaria                                     |
-| Prioridad            | Media                                        |
-| Archivo de prueba    | `test/unit/favoritos/favorites-view.test.ts` |
+| Campo                | Valor                                         |
+| -------------------- | --------------------------------------------- |
+| Requerimiento        | RF-07 (desarrollo: KAN-13)                    |
+| Módulo / responsable | M5 – Rogelio Sosa                             |
+| Técnica              | BVA                                           |
+| Nivel                | Unitaria                                      |
+| Prioridad            | Media                                         |
+| Archivo de prueba    | `test/unit/navegacion/favorites-view.test.ts` |
 
 **Precondiciones**
 
@@ -103,6 +145,8 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 | --------- | ----- | ------------------------ |
 | Favoritos | 0     | Límite inferior          |
 | Favoritos | 1     | Límite inferior + 1      |
+
+Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 
 **Pasos**
 
@@ -124,14 +168,14 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 
 ### NAV-01: Una ruta inexistente muestra la página 404
 
-| Campo                | Valor                                   |
-| -------------------- | --------------------------------------- |
-| Requerimiento        | — (desarrollo: KAN-27)                  |
-| Módulo / responsable | M5 – Rogelio Sosa                       |
-| Técnica              | EP                                      |
-| Nivel                | E2E                                     |
-| Prioridad            | Media                                   |
-| Archivo de prueba    | `test/e2e/favoritos/navegacion.feature` |
+| Campo                | Valor                                    |
+| -------------------- | ---------------------------------------- |
+| Requerimiento        | — (desarrollo: KAN-27)                   |
+| Módulo / responsable | M5 – Rogelio Sosa                        |
+| Técnica              | EP                                       |
+| Nivel                | E2E                                      |
+| Prioridad            | Media                                    |
+| Archivo de prueba    | `test/e2e/navegacion/navegacion.feature` |
 
 **Precondiciones**
 
@@ -142,6 +186,8 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 | Campo | Valor  | Por qué (clase o límite)          |
 | ----- | ------ | --------------------------------- |
 | URL   | `/xyz` | Clase inválida: ruta no declarada |
+
+Archivo de datos: no aplica (la URL está en la tabla)
 
 **Pasos**
 
@@ -160,16 +206,58 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 **Evidencia:** `docs/evidencia/NAV-01.png`
 **Defecto:** KAN-27 (la ruta `**` está comentada en `app.routes.ts`; se espera que falle)
 
+### NAV-02: Un lector entra a `/panel`
+
+| Campo                | Valor                                           |
+| -------------------- | ----------------------------------------------- |
+| Requerimiento        | RNF-06                                          |
+| Módulo / responsable | M5 – Rogelio Sosa                               |
+| Técnica              | DT                                              |
+| Nivel                | Unitaria, E2E                                   |
+| Prioridad            | Alta                                            |
+| Archivo de prueba    | `test/unit/navegacion/permission-guard.test.ts` |
+
+**Precondiciones**
+
+- Sesión iniciada como lector.
+
+**Datos de prueba**
+
+| Campo | Valor    | Por qué (clase o límite)                 |
+| ----- | -------- | ---------------------------------------- |
+| Rol   | `reader` | Registrado sin permiso                   |
+| Ruta  | `/panel` | Ruta restringida a `publisher` y `admin` |
+
+Archivo de datos: `test/fixtures/usuarios.json`
+
+**Pasos**
+
+| #   | Acción              | Resultado esperado del paso           |
+| --- | ------------------- | ------------------------------------- |
+| 1   | Navegar a `/panel`  | El guard evalúa el rol                |
+| 2   | Revisar la URL      | `/acceso-denegado`                    |
+| 3   | Revisar la pantalla | Se ve el 403 con "Volver al catálogo" |
+
+**Resultado esperado**
+
+- El lector no entra al panel.
+
+**Resultado obtenido:** _(se llena al ejecutar)_
+**Estado:** No ejecutado
+**Ejecutado por / fecha / entorno:** — / — / —
+**Evidencia:** `docs/evidencia/NAV-02.png`
+**Defecto:** —
+
 ### NAV-03: Un visitante entra a `/favoritos` y vuelve tras iniciar sesión
 
-| Campo                | Valor                                   |
-| -------------------- | --------------------------------------- |
-| Requerimiento        | RF-07, RNF-06                           |
-| Módulo / responsable | M5 – Rogelio Sosa                       |
-| Técnica              | EP                                      |
-| Nivel                | E2E                                     |
-| Prioridad            | Alta                                    |
-| Archivo de prueba    | `test/e2e/favoritos/navegacion.feature` |
+| Campo                | Valor                                    |
+| -------------------- | ---------------------------------------- |
+| Requerimiento        | RF-07, RNF-06                            |
+| Módulo / responsable | M5 – Rogelio Sosa                        |
+| Técnica              | EP                                       |
+| Nivel                | E2E                                      |
+| Prioridad            | Alta                                     |
+| Archivo de prueba    | `test/e2e/navegacion/navegacion.feature` |
 
 **Precondiciones**
 
