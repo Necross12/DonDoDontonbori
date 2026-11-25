@@ -111,13 +111,17 @@ describe('Aviso de capítulo nuevo en tiempo real (RF-09)', () => {
       await wait(300);
 
       expect(response.status).toBe(201);
-      const notice = {
+      const notice = expect.objectContaining({
+        id: expect.any(String),
         type: 'new_chapter',
-        comicId: COMIC,
-        comicTitle: 'Absolute Batman',
-        chapterNumber: 99,
-        chapterTitle: 'El regreso',
-      };
+        readAt: null,
+        payload: {
+          comicId: COMIC,
+          comicTitle: 'Absolute Batman',
+          chapterNumber: 99,
+          chapterTitle: 'El regreso',
+        },
+      });
       expect(followerTabs.map((tab) => tab.notices)).toEqual([[notice], [notice]]);
       expect(publisherTab.notices).toEqual([]);
       expect(otherTab.notices).toEqual([]);
