@@ -1,6 +1,27 @@
+import type { HydratedDocument } from 'mongoose';
 import type { IChapter, IComic } from '../models/comic';
 import Favorite from '../models/favorite';
+import Notification, { type INotification } from '../models/notification';
 import { emitToUser } from './soket';
+
+/** Forma en que una notificación sale del servidor, igual por REST que por socket. */
+export const toPublicNotification = (notification: HydratedDocument<INotification>) => ({
+  id: String(notification._id),
+  type: notification.type,
+  payload: notification.toObject().payload,
+  readAt: notification.readAt,
+  createdAt: notification.createdAt,
+});
+
+type NewNotification = Pick<INotification, 'userId' | 'type' | 'payload'>;
+
+/** Guarda los avisos (para quien no esté conectado) y los envía a quien sí lo esté. */
+async function deliver(notifications: NewNotification[]): Promise<void> {
+  const saved = await Notification.insertMany(notifications);
+  for (const notification of saved) {
+    emitToUser(String(notification.userId), 'notification:new', toPublicNotification(notification));
+  }
+}
 
 /**
  * Avisa del capítulo nuevo solo a quien tiene el cómic en favoritos, menos a quien lo publicó.
@@ -13,18 +34,18 @@ export async function notifyNewChapter(
 ): Promise<void> {
   try {
     const favorites = await Favorite.find({ comicId: comic.id }).select('userId');
-    const notice = {
-      type: 'new_chapter',
+    const payload = {
       comicId: comic.id,
       comicTitle: comic.title,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
     };
 
-    for (const favorite of favorites) {
-      const userId = String(favorite.userId);
-      if (userId !== publisherId) emitToUser(userId, 'notification:new', notice);
-    }
+    await deliver(
+      favorites
+        .filter((favorite) => String(favorite.userId) !== publisherId)
+        .map(({ userId }) => ({ userId, type: 'new_chapter', payload })),
+    );
   } catch (error) {
     console.error('No se pudo avisar del capítulo nuevo:', error);
   }
