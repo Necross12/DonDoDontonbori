@@ -7,6 +7,7 @@ import { env } from './config/env';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
 import comicRoutes from './routes/comics';
+import favoriteRoutes from './routes/favorites';
 import tagRoutes from './routes/tags';
 import userRoutes from './routes/users';
 import { connectDB } from './dataBase/mongodb';
@@ -81,6 +82,7 @@ app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
 app.use('/tags', tagRoutes);
 app.use('/comics', comicRoutes);
+app.use('/favorites', favoriteRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
