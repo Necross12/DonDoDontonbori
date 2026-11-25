@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
 import comicRoutes from './routes/comics';
 import favoriteRoutes from './routes/favorites';
+import notificationRoutes from './routes/notifications';
 import tagRoutes from './routes/tags';
 import userRoutes from './routes/users';
 import { connectDB } from './dataBase/mongodb';
@@ -86,6 +87,7 @@ app.use('/users', userRoutes);
 app.use('/tags', tagRoutes);
 app.use('/comics', comicRoutes);
 app.use('/favorites', favoriteRoutes);
+app.use('/notifications', notificationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
