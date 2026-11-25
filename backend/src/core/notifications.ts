@@ -50,3 +50,16 @@ export async function notifyNewChapter(
     console.error('No se pudo avisar del capítulo nuevo:', error);
   }
 }
+
+/** Avisa de un cambio en la cuenta. Un fallo aquí no debe afectar el cambio, ya guardado. */
+export async function notifyAccount(
+  userId: INotification['userId'],
+  type: 'role_changed' | 'account_suspended',
+  payload: INotification['payload'] = {},
+): Promise<void> {
+  try {
+    await deliver([{ userId, type, payload }]);
+  } catch (error) {
+    console.error('No se pudo avisar del cambio en la cuenta:', error);
+  }
+}

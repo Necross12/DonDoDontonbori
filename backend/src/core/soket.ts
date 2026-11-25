@@ -20,6 +20,11 @@ export function emitToUser(userId: string, event: string, payload: unknown): voi
   io?.to(`user:${userId}`).emit(event, payload);
 }
 
+/** Cierra todas las conexiones de un usuario (cuenta suspendida). */
+export function disconnectUser(userId: string): void {
+  io?.in(`user:${userId}`).disconnectSockets(true);
+}
+
 /** Para eventos que le interesan a todos los conectados (catálogo, "Mis cómics"). */
 export function emitToAll(event: string, payload: unknown): void {
   io?.emit(event, payload);
