@@ -1,9 +1,32 @@
 {
   "testEnvironment": "node",
-  "collectCoverageFrom": ["src/app/shared/directives/has-role/has-role.ts"],
+  "collectCoverageFrom": [
+    "src/app/shared/directives/has-role/has-role.ts",
+    "src/app/shared/guards/permission-guard.ts",
+    "src/app/shared/guards/guest-guard.ts",
+    "src/app/shared/guards/pending-changes-guard.ts"
+  ],
   "coverageDirectory": "coverage/unit",
   "coverageThreshold": {
     "./src/app/shared/directives/has-role/has-role.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/shared/guards/permission-guard.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/shared/guards/guest-guard.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/shared/guards/pending-changes-guard.ts": {
       "lines": 80,
       "branches": 80,
       "functions": 80,
@@ -19,8 +42,12 @@
       "ts-jest",
       {
         "tsconfig": "<rootDir>/tsconfig.unit.json",
-        "diagnostics": { "ignoreCodes": [151002] },
-        "astTransformers": { "before": ["<rootDir>/test/unit/config/angular-jit.cts"] }
+        "diagnostics": {
+          "ignoreCodes": [151002]
+        },
+        "astTransformers": {
+          "before": ["<rootDir>/test/unit/config/angular-jit.cts"]
+        }
       }
     ]
   },
