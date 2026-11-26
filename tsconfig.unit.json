@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": true
+  },
+  "include": ["test/unit/**/*.ts"]
+}
