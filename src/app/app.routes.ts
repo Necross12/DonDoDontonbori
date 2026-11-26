@@ -4,6 +4,7 @@ import { ComicList } from './pages/admin/comic-list/comic-list';
 import { UserList } from './pages/admin/user-list/user-list';
 import { Detail } from './pages/comics/detail/detail';
 import { Favorites } from './pages/comics/favorites/favorites';
+import { Notifications } from './pages/notifications/notifications';
 import { Home } from './pages/comics/home/home';
 import { Reader } from './pages/comics/reader/reader';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -28,6 +29,13 @@ export const routes: Routes = [
     path: 'favoritos',
     component: Favorites,
     title: 'Mis favoritos',
+    canActivate: [permissionGuard],
+    data: { roles: ['reader', 'publisher', 'admin'] },
+  },
+  {
+    path: 'notificaciones',
+    component: Notifications,
+    title: 'Notificaciones',
     canActivate: [permissionGuard],
     data: { roles: ['reader', 'publisher', 'admin'] },
   },

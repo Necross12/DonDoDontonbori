@@ -1,7 +1,12 @@
 // Imports
 import type { Request, Response } from 'express';
+import type { Types } from 'mongoose';
 import type { IUser, Role, UserStatus } from '../models/user';
+import Favorite from '../models/favorite';
+import Notification from '../models/notification';
 import User, { toPublicUser } from '../models/user';
+import { notifyAccount } from '../core/notifications';
+import { disconnectUser } from '../core/soket';
 
 const getStringParam = (param: string | string[] | undefined): string | null => {
   if (!param) return null;
@@ -57,8 +62,12 @@ export const updateRole = async (req: Request, res: Response): Promise<void> => 
   const user = await User.findById(idStr);
   if (!user) return notFound(res);
 
+  const previous = user.role;
   user.role = (req.body as { role: Role }).role;
   await user.save();
+  if (user.role !== previous) {
+    await notifyAccount(user._id as Types.ObjectId, 'role_changed', { role: user.role });
+  }
   res.status(200).json({ success: true, data: toAdminUser(user) });
 };
 
@@ -77,10 +86,18 @@ export const updateStatus = async (req: Request, res: Response): Promise<void> =
   const user = await User.findById(idStr).select('+tokenVersion');
   if (!user) return notFound(res);
 
+  const previous = user.status;
   const status = (req.body as { status: UserStatus }).status;
   user.status = status;
   if (status === 'banned') user.tokenVersion += 1;
   await user.save();
+  if (status === 'banned') {
+    // El aviso se envía antes de cortar: con la sesión cerrada ya no podría recibirlo
+    if (previous !== 'banned') {
+      await notifyAccount(user._id as Types.ObjectId, 'account_suspended');
+    }
+    disconnectUser(idStr);
+  }
   res.status(200).json({ success: true, data: toAdminUser(user) });
 };
 
@@ -98,6 +115,8 @@ export const deleteUserById = async (req: Request, res: Response): Promise<void>
 
   const user = await User.findByIdAndDelete(idStr);
   if (!user) return notFound(res);
+  await Favorite.deleteMany({ userId: user._id });
+  await Notification.deleteMany({ userId: user._id });
 
   res.status(200).json({ success: true, message: 'User eliminado correctamente' });
 };

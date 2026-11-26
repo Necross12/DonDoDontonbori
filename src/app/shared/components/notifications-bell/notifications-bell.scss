@@ -1,0 +1,111 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.bell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--accent);
+    background: rgb(255 194 71 / 9%);
+  }
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: 70vh;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  h2 {
+    margin: 0;
+    padding: 0.2rem 0.75rem 0.4rem;
+    font-size: 0.85rem;
+  }
+}
+
+// solo la lista se desplaza: el título y "Ver más" quedan siempre a la vista
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.list app-notification-item {
+  flex-shrink: 0;
+}
+
+.note {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.retry,
+.see-all {
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.retry {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.see-all {
+  align-self: flex-end;
+  padding: 0.45rem 0.75rem 0.15rem;
+  font-size: 0.82rem;
+}
+
+// En pantallas angostas el panel se alinea al borde del encabezado para no salirse;
+// con `top: auto` sigue apareciendo justo debajo del botón.
+@media (max-width: 760px) {
+  :host {
+    position: static;
+  }
+
+  .panel {
+    top: auto;
+    right: 0.75rem;
+    width: min(300px, calc(100% - 1.5rem));
+    margin-top: 0.4rem;
+  }
+}

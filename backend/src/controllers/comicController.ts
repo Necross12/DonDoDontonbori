@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import { emitToAll } from '../core/soket';
 import Comic from '../models/comic';
+import Favorite from '../models/favorite';
+import Notification from '../models/notification';
 import type { ComicInput } from '../validators/schemas';
 import { slugify } from '../utils/slugify';
 
@@ -61,6 +63,8 @@ export const updateComic = async (req: Request, res: Response): Promise<void> =>
 export const deleteComic = async (req: Request, res: Response): Promise<void> => {
   const comic = await Comic.findByIdAndDelete(idParam(req));
   if (!comic) return notFound(res);
+  await Favorite.deleteMany({ comicId: comic.id });
+  await Notification.deleteMany({ 'payload.comicId': comic.id });
   emitToAll('comic:deleted', { id: comic.id });
   res.status(200).json({});
 };

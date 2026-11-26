@@ -1,0 +1,32 @@
+@if (comicLink(); as link) {
+  <a
+    class="item"
+    [class.card]="!compact()"
+    [class.compact]="compact()"
+    [class.unread]="!notification().readAt"
+    [routerLink]="link"
+    (mouseenter)="read()"
+    (focus)="read()"
+    (click)="open()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button
+    type="button"
+    class="item"
+    [class.card]="!compact()"
+    [class.compact]="compact()"
+    [class.unread]="!notification().readAt"
+    (mouseenter)="read()"
+    (focus)="read()"
+    (click)="read()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}
+
+<ng-template #content>
+  <span>{{ message() }}</span>
+  <small class="muted">{{ notification().createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+</ng-template>

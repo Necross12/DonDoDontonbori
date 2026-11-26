@@ -46,6 +46,7 @@
     </li>
     @if (session.isLoggedIn()) {
       <!-- <li class="user" [attr.title]="session.user()?.email">{{ session.userName() }}</li> -->
+      <li><app-notifications-bell /></li>
       <li><app-connection-status /></li>
       <li><button type="button" class="btn btn-logout" (click)="logout()">Salir</button></li>
     } @else {
