@@ -48,7 +48,7 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 | Técnica              | EP                                                                                         |
 | Nivel                | Unitaria, E2E                                                                              |
 | Prioridad            | Alta                                                                                       |
-| Archivo de prueba    | `test/unit/navegacion/favorites-service.test.ts`, `test/e2e/navegacion/navegacion.feature` |
+| Archivo de prueba    | `test/unit/navegacion/favorites-service.unit.ts`, `test/e2e/navegacion/navegacion.feature` |
 
 **Precondiciones**
 
@@ -133,7 +133,7 @@ Archivo de datos: `test/fixtures/comics.json`
 | Técnica              | BVA                                           |
 | Nivel                | Unitaria                                      |
 | Prioridad            | Media                                         |
-| Archivo de prueba    | `test/unit/navegacion/favorites-view.test.ts` |
+| Archivo de prueba    | `test/unit/navegacion/favorites-view.unit.ts` |
 
 **Precondiciones**
 
@@ -215,7 +215,7 @@ Archivo de datos: no aplica (la URL está en la tabla)
 | Técnica              | DT                                              |
 | Nivel                | Unitaria, E2E                                   |
 | Prioridad            | Alta                                            |
-| Archivo de prueba    | `test/unit/navegacion/permission-guard.test.ts` |
+| Archivo de prueba    | `test/unit/navegacion/permission-guard.unit.ts` |
 
 **Precondiciones**
 
