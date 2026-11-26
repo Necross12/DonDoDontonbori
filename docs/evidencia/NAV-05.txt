@@ -1,0 +1,19 @@
+Caso: NAV-05
+Resultado: Pasa
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, Node 24.19.0, Jest 30.5.2)
+Código probado: test/KAN-82-unitarias-favoritos, commit ffa3b6d
+
+$ npx jest -c jest.unit.config.json --reporters=default --verbose --colors=false has-role
+PASS test/unit/navegacion/has-role.unit.ts
+  Directiva appHasRole (NAV-05)
+    ✓ muestra el elemento a un rol permitido (31 ms)
+    ✓ oculta el elemento a un rol no permitido (3 ms)
+    ✓ actualiza el elemento cuando cambia el rol (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.022 s, estimated 2 s
+Ran all test suites matching has-role.

@@ -1,0 +1,20 @@
+Caso: NAV-04
+Resultado: Pasa
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, Node 24.19.0, Jest 30.5.2)
+Código probado: test/KAN-82-unitarias-favoritos, commit ffa3b6d
+
+$ npx jest -c jest.unit.config.json --reporters=default --verbose --colors=false guest-guard
+PASS test/unit/navegacion/guest-guard.unit.ts
+  guestGuard (NAV-04)
+    ✓ NAV-04: visitor en /login → permitido (7 ms)
+    ✓ NAV-04: reader en /login → /catalogo (4 ms)
+    ✓ NAV-04: publisher en /registro → /panel (2 ms)
+    ✓ NAV-04: admin en /login → /panel (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        1.259 s, estimated 4 s
+Ran all test suites matching guest-guard.

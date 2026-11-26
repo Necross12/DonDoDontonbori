@@ -37,6 +37,15 @@ Detalla aquí por lo menos 4 de estos casos con la plantilla de [`test-case-temp
 | Ruta               | Pública                                     | Privada, restringida e inexistente                       | NAV-14, NAV-03, NAV-02, NAV-01 |
 | Tamaño de la lista | 0 y 1 (límite inferior)                     | —                                                        | FAV-05                         |
 
+## Resultados de ejecución
+
+Pruebas Jest ejecutadas en local sobre `test/KAN-82-unitarias-favoritos` (commit `ffa3b6d`); el entorno de CI (KAN-63) aún no las corre. La matriz de trazabilidad queda pendiente de actualizar.
+
+| Caso   | Estado | Ejecutado por / fecha / entorno   | Evidencia                   |
+| ------ | ------ | --------------------------------- | --------------------------- |
+| NAV-04 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/NAV-04.txt` |
+| NAV-05 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/NAV-05.txt` |
+
 ## Casos detallados
 
 ### FAV-01: Agregar un cómic a favoritos con sesión
@@ -76,7 +85,7 @@ Archivo de datos: `test/fixtures/usuarios.json`, `test/fixtures/comics.json`
 
 - El cómic aparece en la lista en 1 s o menos.
 
-**Resultado obtenido:** _(se llena al ejecutar)_
+**Resultado obtenido:** la parte unitaria pasa (2026-11-26, local, commit `ffa3b6d`). Falta la E2E y medir el límite de 1 s.
 **Estado:** No ejecutado
 **Ejecutado por / fecha / entorno:** — / — / —
 **Evidencia:** `docs/evidencia/FAV-01.png`
@@ -242,7 +251,7 @@ Archivo de datos: `test/fixtures/usuarios.json`
 
 - El lector no entra al panel.
 
-**Resultado obtenido:** _(se llena al ejecutar)_
+**Resultado obtenido:** la parte unitaria pasa: un lector en `/panel` va a `/acceso-denegado` (2026-11-26, local, commit `ffa3b6d`). Falta la E2E.
 **Estado:** No ejecutado
 **Ejecutado por / fecha / entorno:** — / — / —
 **Evidencia:** `docs/evidencia/NAV-02.png`
