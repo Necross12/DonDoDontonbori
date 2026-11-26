@@ -1,0 +1,28 @@
+{
+  "testEnvironment": "node",
+  "collectCoverageFrom": ["src/app/shared/directives/has-role/has-role.ts"],
+  "coverageDirectory": "coverage/unit",
+  "coverageThreshold": {
+    "./src/app/shared/directives/has-role/has-role.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    }
+  },
+  "roots": ["<rootDir>/test/unit"],
+  "testMatch": ["**/*.unit.ts"],
+  "setupFilesAfterEnv": ["<rootDir>/test/unit/config/setup.ts"],
+  "moduleFileExtensions": ["ts", "mjs", "js", "json", "node"],
+  "transform": {
+    "^.+\\.(ts|mjs)$": [
+      "ts-jest",
+      {
+        "tsconfig": "<rootDir>/tsconfig.unit.json",
+        "diagnostics": { "ignoreCodes": [151002] },
+        "astTransformers": { "before": ["<rootDir>/test/unit/config/angular-jit.cts"] }
+      }
+    ]
+  },
+  "transformIgnorePatterns": ["/node_modules/(?!.*\\.mjs$)"]
+}

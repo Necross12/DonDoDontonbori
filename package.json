@@ -30,7 +30,8 @@
     "sonar": "dotenv -e .env -- sonar-scanner-npm",
     "calidad": "npm run lint && npm run test:coverage && npm run sonar",
     "test:docs": "jest --coverage --coverageReporters=html",
-    "test:integration": "jest --runInBand test/integration"
+    "test:integration": "jest --runInBand test/integration",
+    "test:unit": "jest -c jest.unit.config.json --coverage"
   },
   "private": true,
   "packageManager": "npm@10.9.3",
