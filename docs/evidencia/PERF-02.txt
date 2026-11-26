@@ -1,0 +1,18 @@
+Caso: PERF-02
+Resultado: Pasa (en local)
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, Node 24.19.0), MongoDB en memoria, subida a S3 sustituida
+Código probado: test/KAN-71-rendimiento (test/performance/aviso-capitulo.ts)
+
+Criterio (RNF-02): el aviso de capítulo nuevo llega en menos de 500 ms.
+Condiciones: 1 seguidor conectado por socket, PDF mínimo, sin otra carga sobre la API.
+El tiempo va desde que se envía la publicación hasta que llega el aviso.
+No incluye la subida real a S3 ni la red.
+
+$ npx tsx test/performance/aviso-capitulo.ts
+Avisos medidos: 20
+Promedio: 5.0 ms
+P95: 5.8 ms
+Mínimo: 3.8 ms  Máximo: 11.7 ms
+RNF-02 (menos de 500 ms): CUMPLE en local

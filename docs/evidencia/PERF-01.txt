@@ -1,0 +1,29 @@
+Caso: PERF-01
+Resultado: Falla
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, ng serve en :4200, API de pruebas en :3000), sin red ni S3
+Navegador: integrado de la aplicación de escritorio de Claude (Chrome 156.0.8078.100), con su visor de PDF
+Código probado: test/KAN-71-rendimiento, commit 11457a0
+
+Criterio (RNF-01): la primera página del capítulo se ve en 1.5 s o menos.
+Ruta: /comics/absolute-batman/leer/1
+Archivo: Absolute_Batman_1.pdf, 32.1 MB, 44 páginas, sin linealizar
+
+Medición por capturas de pantalla (aproximada, no es un cronómetro): cada captura se tomó
+al menos el tiempo indicado después de abrir la ruta desde /catalogo.
+
+Corrida | primera página visible a 1.5 s | visible a 4.5 s
+1       | no                             | no (a los 8.5 s solo se veían miniaturas)
+2       | no                             | sí
+3       | no                             | sí
+4       | no                             | no
+5       | no                             | no
+
+En 5 de 5 corridas la primera página no estaba visible a los 1.5 s.
+
+Observaciones:
+- El PDF ya estaba en la caché del navegador, lo que favorece a la aplicación.
+- Descargarlo completo del servidor local tardó 0.04 s (curl): en local la espera no es la red.
+- Ninguno de los 26 PDF de public/comics está linealizado; pesan de 18.0 a 68.5 MB (mediana 51.7 MB).
+- No se midió en otros navegadores, en un teléfono ni con archivos servidos desde S3.
