@@ -43,6 +43,20 @@ function desactivarLimiteDeLogin(): void {
   } as unknown as NodeJS.Module;
 }
 
+/** Publicar un capítulo sube el archivo a S3; aquí se sustituye por una subida que no sale a la red. */
+function sustituirSubidaAS3(): void {
+  const id = require.resolve('../../backend/src/config/s3');
+  require.cache[id] = {
+    id,
+    filename: id,
+    loaded: true,
+    exports: {
+      uploadObject: async (key: string) => `https://rendimiento-local.invalid/${key}`,
+      deleteObject: async () => undefined,
+    },
+  } as unknown as NodeJS.Module;
+}
+
 const leerFixture = (nombre: string) =>
   JSON.parse(readFileSync(join(__dirname, '../fixtures', nombre), 'utf8'));
 
@@ -81,6 +95,7 @@ async function main(): Promise<void> {
   process.env['MONGO_URI'] = mongo.getUri('dondo_rendimiento');
 
   desactivarLimiteDeLogin();
+  sustituirSubidaAS3();
   await import('../../backend/src/app');
   await mongoose.connection.asPromise();
   if (mongoose.connection.host !== '127.0.0.1') {
