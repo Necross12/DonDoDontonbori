@@ -43,8 +43,11 @@ Pruebas Jest ejecutadas en local sobre `test/KAN-82-unitarias-favoritos` (commit
 
 | Caso   | Estado | Ejecutado por / fecha / entorno   | Evidencia                   |
 | ------ | ------ | --------------------------------- | --------------------------- |
+| FAV-03 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/FAV-03.txt` |
+| FAV-06 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/FAV-06.txt` |
 | NAV-04 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/NAV-04.txt` |
 | NAV-05 | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/NAV-05.txt` |
+| RT-05  | Pasa   | Rogelio Sosa / 2026-11-26 / Local | `docs/evidencia/RT-05.txt`  |
 
 ## Casos detallados
 

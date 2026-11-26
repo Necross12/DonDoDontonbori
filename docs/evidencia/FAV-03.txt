@@ -1,0 +1,55 @@
+Caso: FAV-03
+Resultado: Pasa
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, Node 24.19.0, Jest 30.5.2, mongodb-memory-server)
+Código probado: test/KAN-82-unitarias-favoritos, commit ffa3b6d
+
+$ npx jest -c jest.unit.config.json --reporters=default --verbose --colors=false favorites-service -t FAV-03
+PASS test/unit/navegacion/favorites-service.unit.ts
+  FavoritesServices
+    ✓ FAV-03: no duplica un favorito que ya está (10 ms)
+    ○ skipped FAV-04: carga los favoritos de la cuenta al iniciar sesión
+    ○ skipped FAV-04: vacía la lista al cerrar sesión
+    ○ skipped FAV-01: agrega el favorito y lo guarda en la API
+    ○ skipped FAV-07: quita el favorito y conserva los demás
+    ○ skipped FAV-08: quitar un cómic que no es favorito no cambia nada
+    ○ skipped toggle agrega, quita y devuelve el nuevo estado
+    ○ skipped avisa si no se pueden cargar los favoritos
+    ○ skipped deshace el cambio y avisa si la API no guarda el favorito
+    ○ skipped deshace el cambio y avisa si la API no quita el favorito
+
+Test Suites: 1 passed, 1 total
+Tests:       9 skipped, 1 passed, 10 total
+Snapshots:   0 total
+Time:        1.009 s, estimated 2 s
+Ran all test suites matching favorites-service with tests matching "FAV-03".
+$ npx jest --runInBand --reporters=default --verbose --colors=false test/integration/navegacion/favorites -t FAV-03
+PASS test/integration/navegacion/favorites.test.ts
+  API de favoritos (RF-07, RNF-06)
+    sin una sesión válida
+      ○ skipped FAV-06 get /favorites sin token responde 401
+      ○ skipped FAV-06 post /favorites/initial-d sin token responde 401
+      ○ skipped FAV-06 delete /favorites/initial-d sin token responde 401
+      ○ skipped FAV-06 con un token alterado responde 401
+      ○ skipped FAV-06 una cuenta suspendida responde 401
+    con sesión
+      ✓ FAV-03 agregar el mismo cómic dos veces deja una sola entrada (44 ms)
+      ○ skipped FAV-01 lector@dondo.test puede agregar un cómic y verlo en su lista
+      ○ skipped FAV-01 publicador@dondo.test puede agregar un cómic y verlo en su lista
+      ○ skipped FAV-01 admin@dondo.test puede agregar un cómic y verlo en su lista
+      ○ skipped FAV-04 los favoritos siguen ahí al cerrar y abrir sesión
+      ○ skipped FAV-05 sin favoritos la lista está vacía y vuelve a estarlo al quitar el único
+      ○ skipped FAV-07 quitar un favorito conserva los demás
+      ○ skipped FAV-08 quitar un cómic que no es favorito no da error ni cambia la lista
+      ○ skipped FAV-09 agregar un cómic que no existe responde 404 y no guarda nada
+      ○ skipped RNF-06 cada usuario solo ve y quita sus propios favoritos
+    limpieza al borrar
+      ○ skipped al eliminar un cómic desaparece de los favoritos
+      ○ skipped al eliminar un usuario se borran sus favoritos
+
+Test Suites: 1 passed, 1 total
+Tests:       16 skipped, 1 passed, 17 total
+Snapshots:   0 total
+Time:        2.21 s
+Ran all test suites matching test/integration/navegacion/favorites with tests matching "FAV-03".

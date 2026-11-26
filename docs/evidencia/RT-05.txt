@@ -1,0 +1,21 @@
+Caso: RT-05
+Resultado: Pasa
+Ejecutado por: Rogelio Sosa
+Fecha: 2026-11-26
+Entorno: Local (macOS 27.0, Node 24.19.0, Jest 30.5.2, mongodb-memory-server)
+Código probado: test/KAN-82-unitarias-favoritos, commit ffa3b6d
+
+$ npx jest --runInBand --reporters=default --verbose --colors=false test/integration/navegacion/realtime -t RT-05
+PASS test/integration/navegacion/realtime.test.ts
+  Aviso de capítulo nuevo en tiempo real (RF-09)
+    ✓ RT-05 capítulo de pdf: avisa solo a quien lo tiene en favoritos y no publicó (393 ms)
+    ✓ RT-05 capítulo de imagenes: avisa solo a quien lo tiene en favoritos y no publicó (364 ms)
+    ✓ RT-05 si el aviso falla, el capítulo se publica igual (135 ms)
+    ○ skipped RT-04 sin token se rechaza la conexión
+    ○ skipped RT-04 con un token inválido se rechaza la conexión
+
+Test Suites: 1 passed, 1 total
+Tests:       2 skipped, 3 passed, 5 total
+Snapshots:   0 total
+Time:        2.817 s, estimated 6 s
+Ran all test suites matching test/integration/navegacion/realtime with tests matching "RT-05".
