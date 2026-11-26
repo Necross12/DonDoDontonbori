@@ -81,3 +81,8 @@ Then(
     await new FavoritesPage(this.driver).esperarTarjeta(titulo, segundos * 1000);
   },
 );
+
+// Al recargar se pierde lo que había en memoria: la tarjeta solo puede venir de la API.
+Then('{string} sigue en mis favoritos', async function (this: Mundo, titulo: string) {
+  await new FavoritesPage(this.driver).esperarTarjeta(titulo, ESPERA_MS);
+});

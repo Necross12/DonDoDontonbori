@@ -6,6 +6,10 @@ When('abro la ruta {string}', async function (this: Mundo, ruta: string) {
   await this.driver.get(`${WEB}${ruta}`);
 });
 
+When('recargo la página', async function (this: Mundo) {
+  await this.driver.navigate().refresh();
+});
+
 Then('estoy en la ruta {string}', async function (this: Mundo, ruta: string) {
   await this.driver
     .wait(async () => (await rutaActual(this.driver)) === ruta, ESPERA_MS)

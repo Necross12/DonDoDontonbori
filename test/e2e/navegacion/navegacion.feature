@@ -26,4 +26,6 @@ Característica: Navegación entre favoritos y rutas protegidas
     Entonces el corazón de "Absolute Batman" está encendido
     Cuando entro a Favoritos desde el menú
     Entonces "Absolute Batman" aparece en mis favoritos en 1 segundo o menos
+    Cuando recargo la página
+    Entonces "Absolute Batman" sigue en mis favoritos
     Y guardo la captura "FAV-01"
