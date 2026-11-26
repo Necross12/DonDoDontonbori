@@ -22,6 +22,13 @@ Object.assign(process.env, {
   AWS_ACCESS_KEY_ID: 'sin-credenciales',
   AWS_SECRET_ACCESS_KEY: 'sin-credenciales',
   AWS_BUCKET_NAME: 'rendimiento-local',
+  // El resto de lo que trae .env se deja vacío para que dotenv no lo cargue.
+  PORT_API: '',
+  GOOGLE_CLIENT_SECRET: '',
+  GOOGLE_APPLICATION_CREDENTIALS: '',
+  API_URL: '',
+  AUTH_URL: '',
+  REALTIME_URL: '',
 });
 
 /** El login admite 20 intentos cada 15 min por IP; aquí se desactiva para poder medirlo. */
