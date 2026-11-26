@@ -5,7 +5,10 @@
     "src/app/shared/guards/permission-guard.ts",
     "src/app/shared/guards/guest-guard.ts",
     "src/app/shared/guards/pending-changes-guard.ts",
-    "src/app/shared/services/favorites-services.ts"
+    "src/app/shared/services/favorites-services.ts",
+    "src/app/pages/comics/favorites/favorites.ts",
+    "src/app/pages/not-found/not-found.ts",
+    "src/app/pages/forbidden/forbidden/forbidden.ts"
   ],
   "coverageDirectory": "coverage/unit",
   "coverageThreshold": {
@@ -34,6 +37,24 @@
       "statements": 80
     },
     "./src/app/shared/services/favorites-services.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/pages/comics/favorites/favorites.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/pages/not-found/not-found.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/pages/forbidden/forbidden/forbidden.ts": {
       "lines": 80,
       "branches": 80,
       "functions": 80,
