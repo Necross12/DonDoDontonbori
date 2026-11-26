@@ -1,0 +1,4 @@
+caso,email,password
+PERF-03,admin@dondo.test,Admin12345
+PERF-03,publicador@dondo.test,Publisher12345
+PERF-03,lector@dondo.test,Reader12345
