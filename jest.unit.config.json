@@ -4,7 +4,8 @@
     "src/app/shared/directives/has-role/has-role.ts",
     "src/app/shared/guards/permission-guard.ts",
     "src/app/shared/guards/guest-guard.ts",
-    "src/app/shared/guards/pending-changes-guard.ts"
+    "src/app/shared/guards/pending-changes-guard.ts",
+    "src/app/shared/services/favorites-services.ts"
   ],
   "coverageDirectory": "coverage/unit",
   "coverageThreshold": {
@@ -27,6 +28,12 @@
       "statements": 80
     },
     "./src/app/shared/guards/pending-changes-guard.ts": {
+      "lines": 80,
+      "branches": 80,
+      "functions": 80,
+      "statements": 80
+    },
+    "./src/app/shared/services/favorites-services.ts": {
       "lines": 80,
       "branches": 80,
       "functions": 80,
