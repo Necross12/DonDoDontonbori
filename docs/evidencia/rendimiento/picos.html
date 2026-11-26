@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Prueba de picos</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 16px;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #999;
+        padding: 4px 8px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Prueba de picos</h1>
+    <p>Tablas del reporte HTML de Apache JMeter 5.6.3.</p>
+    <h2>Información de la prueba</h2>
+    <table>
+      <tbody>
+        <tr>
+          <td>Source file</td>
+          <td>"picos.jtl"</td>
+        </tr>
+        <tr>
+          <td>Start Time</td>
+          <td>"11/26/26, 11:04 AM"</td>
+        </tr>
+        <tr>
+          <td>End Time</td>
+          <td>"11/26/26, 11:09 AM"</td>
+        </tr>
+        <tr>
+          <td>Filter for display</td>
+          <td>""</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Statistics</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th colspan="1"><div>Requests</div></th>
+          <th colspan="3"><div>Executions</div></th>
+          <th colspan="7"><div>Response Times (ms)</div></th>
+          <th colspan="1"><div>Throughput</div></th>
+          <th colspan="2"><div>Network (KB/sec)</div></th>
+        </tr>
+        <tr>
+          <th><div>Label</div></th>
+          <th><div>#Samples</div></th>
+          <th><div>FAIL</div></th>
+          <th><div>Error %</div></th>
+          <th><div>Average</div></th>
+          <th><div>Min</div></th>
+          <th><div>Max</div></th>
+          <th><div>Median</div></th>
+          <th><div>90th pct</div></th>
+          <th><div>95th pct</div></th>
+          <th><div>99th pct</div></th>
+          <th><div>Transactions/s</div></th>
+          <th><div>Received</div></th>
+          <th><div>Sent</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total</td>
+          <td>5993</td>
+          <td>2970</td>
+          <td>49.56%</td>
+          <td>1300.76</td>
+          <td>0</td>
+          <td>10003</td>
+          <td>167.00</td>
+          <td>3687.20</td>
+          <td>10001.00</td>
+          <td>10002.06</td>
+          <td>20.14</td>
+          <td>587.02</td>
+          <td>1.81</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>GET /comics</td>
+          <td>2106</td>
+          <td>1012</td>
+          <td>48.05%</td>
+          <td>1189.40</td>
+          <td>0</td>
+          <td>10003</td>
+          <td>35.50</td>
+          <td>2976.20</td>
+          <td>6716.20</td>
+          <td>10002.93</td>
+          <td>7.08</td>
+          <td>558.75</td>
+          <td>0.56</td>
+        </tr>
+        <tr>
+          <td>GET /comics/:id</td>
+          <td>1990</td>
+          <td>902</td>
+          <td>45.33%</td>
+          <td>619.07</td>
+          <td>0</td>
+          <td>10003</td>
+          <td>14.50</td>
+          <td>1462.60</td>
+          <td>2252.75</td>
+          <td>10002.00</td>
+          <td>6.78</td>
+          <td>16.40</td>
+          <td>0.60</td>
+        </tr>
+        <tr>
+          <td>POST /auth/login</td>
+          <td>1897</td>
+          <td>1056</td>
+          <td>55.67%</td>
+          <td>2139.52</td>
+          <td>0</td>
+          <td>10003</td>
+          <td>762.00</td>
+          <td>10000.00</td>
+          <td>10002.00</td>
+          <td>10003.00</td>
+          <td>6.52</td>
+          <td>12.76</td>
+          <td>0.67</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Errors</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Type of error</div></th>
+          <th><div>Number of errors</div></th>
+          <th><div>% in errors</div></th>
+          <th><div>% in all samples</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>2448</td>
+          <td>82.42%</td>
+          <td>40.85%</td>
+        </tr>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketTimeoutException/Non HTTP response message: Read
+            timed out
+          </td>
+          <td>315</td>
+          <td>10.61%</td>
+          <td>5.26%</td>
+        </tr>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Broken pipe
+          </td>
+          <td>130</td>
+          <td>4.38%</td>
+          <td>2.17%</td>
+        </tr>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer (connect failed)
+          </td>
+          <td>50</td>
+          <td>1.68%</td>
+          <td>0.83%</td>
+        </tr>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer
+          </td>
+          <td>27</td>
+          <td>0.91%</td>
+          <td>0.45%</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Top 5 Errors by sampler</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Sample</div></th>
+          <th><div>#Samples</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total</td>
+          <td>5993</td>
+          <td>2970</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>2448</td>
+          <td>
+            Non HTTP response code: java.net.SocketTimeoutException/Non HTTP response message: Read
+            timed out
+          </td>
+          <td>315</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Broken pipe
+          </td>
+          <td>130</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer (connect failed)
+          </td>
+          <td>50</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer
+          </td>
+          <td>27</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>GET /comics</td>
+          <td>2106</td>
+          <td>1012</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>832</td>
+          <td>
+            Non HTTP response code: java.net.SocketTimeoutException/Non HTTP response message: Read
+            timed out
+          </td>
+          <td>95</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Broken pipe
+          </td>
+          <td>55</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer (connect failed)
+          </td>
+          <td>20</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer
+          </td>
+          <td>10</td>
+        </tr>
+        <tr>
+          <td>GET /comics/:id</td>
+          <td>1990</td>
+          <td>902</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>813</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Broken pipe
+          </td>
+          <td>39</td>
+          <td>
+            Non HTTP response code: java.net.SocketTimeoutException/Non HTTP response message: Read
+            timed out
+          </td>
+          <td>27</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer (connect failed)
+          </td>
+          <td>17</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer
+          </td>
+          <td>6</td>
+        </tr>
+        <tr>
+          <td>POST /auth/login</td>
+          <td>1897</td>
+          <td>1056</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>803</td>
+          <td>
+            Non HTTP response code: java.net.SocketTimeoutException/Non HTTP response message: Read
+            timed out
+          </td>
+          <td>193</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Broken pipe
+          </td>
+          <td>36</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer (connect failed)
+          </td>
+          <td>13</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset by peer
+          </td>
+          <td>11</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>APDEX</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Apdex</div></th>
+          <th><div>T (Toleration threshold)</div></th>
+          <th><div>F (Frustration threshold)</div></th>
+          <th><div>Label</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0.249</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>Total</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>0.115</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>POST /auth/login</td>
+        </tr>
+        <tr>
+          <td>0.240</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>GET /comics</td>
+        </tr>
+        <tr>
+          <td>0.385</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>GET /comics/:id</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

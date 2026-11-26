@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Carga con 100 usuarios</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 16px;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #999;
+        padding: 4px 8px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Carga con 100 usuarios</h1>
+    <p>Tablas del reporte HTML de Apache JMeter 5.6.3.</p>
+    <h2>Información de la prueba</h2>
+    <table>
+      <tbody>
+        <tr>
+          <td>Source file</td>
+          <td>"carga-100.jtl"</td>
+        </tr>
+        <tr>
+          <td>Start Time</td>
+          <td>"11/26/26, 10:40 AM"</td>
+        </tr>
+        <tr>
+          <td>End Time</td>
+          <td>"11/26/26, 10:45 AM"</td>
+        </tr>
+        <tr>
+          <td>Filter for display</td>
+          <td>""</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Statistics</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th colspan="1"><div>Requests</div></th>
+          <th colspan="3"><div>Executions</div></th>
+          <th colspan="7"><div>Response Times (ms)</div></th>
+          <th colspan="1"><div>Throughput</div></th>
+          <th colspan="2"><div>Network (KB/sec)</div></th>
+        </tr>
+        <tr>
+          <th><div>Label</div></th>
+          <th><div>#Samples</div></th>
+          <th><div>FAIL</div></th>
+          <th><div>Error %</div></th>
+          <th><div>Average</div></th>
+          <th><div>Min</div></th>
+          <th><div>Max</div></th>
+          <th><div>Median</div></th>
+          <th><div>90th pct</div></th>
+          <th><div>95th pct</div></th>
+          <th><div>99th pct</div></th>
+          <th><div>Transactions/s</div></th>
+          <th><div>Received</div></th>
+          <th><div>Sent</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total</td>
+          <td>3462</td>
+          <td>60</td>
+          <td>1.73%</td>
+          <td>4772.29</td>
+          <td>1</td>
+          <td>38729</td>
+          <td>2722.00</td>
+          <td>13044.50</td>
+          <td>19131.00</td>
+          <td>30344.57</td>
+          <td>11.45</td>
+          <td>588.48</td>
+          <td>2.05</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>GET /comics</td>
+          <td>1179</td>
+          <td>16</td>
+          <td>1.36%</td>
+          <td>5177.78</td>
+          <td>6</td>
+          <td>38221</td>
+          <td>2894.00</td>
+          <td>14794.00</td>
+          <td>21192.00</td>
+          <td>31816.60</td>
+          <td>3.90</td>
+          <td>576.07</td>
+          <td>0.59</td>
+        </tr>
+        <tr>
+          <td>GET /comics/:id</td>
+          <td>1153</td>
+          <td>27</td>
+          <td>2.34%</td>
+          <td>3600.37</td>
+          <td>1</td>
+          <td>36979</td>
+          <td>1729.00</td>
+          <td>12132.00</td>
+          <td>18360.90</td>
+          <td>29719.18</td>
+          <td>3.86</td>
+          <td>8.95</td>
+          <td>0.61</td>
+        </tr>
+        <tr>
+          <td>POST /auth/login</td>
+          <td>1130</td>
+          <td>17</td>
+          <td>1.50%</td>
+          <td>5545.00</td>
+          <td>260</td>
+          <td>38729</td>
+          <td>4414.00</td>
+          <td>9403.20</td>
+          <td>16542.05</td>
+          <td>29721.26</td>
+          <td>3.81</td>
+          <td>4.66</td>
+          <td>0.87</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Errors</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Type of error</div></th>
+          <th><div>Number of errors</div></th>
+          <th><div>% in errors</div></th>
+          <th><div>% in all samples</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>60</td>
+          <td>100.00%</td>
+          <td>1.73%</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Top 5 Errors by sampler</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Sample</div></th>
+          <th><div>#Samples</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+          <th><div>Error</div></th>
+          <th><div>#Errors</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total</td>
+          <td>3462</td>
+          <td>60</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>60</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>GET /comics</td>
+          <td>1179</td>
+          <td>16</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>16</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>GET /comics/:id</td>
+          <td>1153</td>
+          <td>27</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>27</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>POST /auth/login</td>
+          <td>1130</td>
+          <td>17</td>
+          <td>
+            Non HTTP response code: java.net.SocketException/Non HTTP response message: Connection
+            reset
+          </td>
+          <td>17</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>APDEX</h2>
+    <table>
+      <colgroup></colgroup>
+      <thead>
+        <tr>
+          <th><div>Apdex</div></th>
+          <th><div>T (Toleration threshold)</div></th>
+          <th><div>F (Frustration threshold)</div></th>
+          <th><div>Label</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0.155</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>Total</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <td>0.046</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>POST /auth/login</td>
+        </tr>
+        <tr>
+          <td>0.165</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>GET /comics</td>
+        </tr>
+        <tr>
+          <td>0.252</td>
+          <td>500 ms</td>
+          <td>1 sec 500 ms</td>
+          <td>GET /comics/:id</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
