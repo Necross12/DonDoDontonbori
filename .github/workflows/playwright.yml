@@ -1,0 +1,38 @@
+name: Playwright Tests
+
+# Pruebas de aceptación (test/aceptacion). Playwright levanta el frontend y la API de pruebas
+# con MongoDB en memoria; el reporte HTML y las capturas quedan como artefacto del workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: npm run test:playwright
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            test/docs/playwright/
+            test/docs/capturas/
+          retention-days: 30
+          if-no-files-found: ignore
