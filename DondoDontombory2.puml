@@ -1,0 +1,375 @@
+@startuml DonDoDontonbori_Entrega2
+' Diagrama de Entrega 2: mismos elementos originales y las refactorizaciones.
+left to right direction
+skinparam nodesep 28
+skinparam ranksep 38
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classFontStyle plain
+skinparam classBackgroundColor #FFFFFF
+skinparam interfaceBackgroundColor #FFFFFF
+skinparam packageStyle rectangle
+
+legend bottom
+  |= Color |= Significado |
+  |<#FFFFFF> Blanco | Elemento conceptual conservado o soporte existente |
+  |<#FFF0D2> Naranja | Cambio respecto al modelo conceptual de Entrega 1 |
+  |<#E7F1FC> Azul claro | H-01: ComicForm y manejo de portadas (RF-10) |
+  |<#E4F3EB> Verde menta | H-02: Auth (RF-01, RF-02) |
+  |<#FBEAE6> Rosa | H-03: verificacion del token (RF-01) |
+  |<#F1EBFC> Violeta | H-04: gestion de tags (RF-14) |
+  |<#E8EFFC> Azul grisaceo | H-05: segregacion de contratos del repositorio (RF-03, RF-04, RF-10) |
+  |<#E7F5E3> Verde claro | H-06: administracion de usuarios (RF-15) |
+endlegend
+
+
+' Enumeraciones de acuerdo con los valores de la aplicación
+' visitor representa un visitante anónimo; los usuarios registrados guardan reader/publisher/admin.
+enum RolUsuario #FFF0D2 {
+    visitor
+    reader
+    publisher
+    admin
+}
+
+enum EstadoCuenta #FFF0D2 {
+    active
+    banned
+}
+
+enum EstadoComic #FFF0D2 {
+    ongoing
+    paused
+    completed
+}
+
+enum RolColaborador #FFF0D2 {
+    writer
+    artist
+}
+
+interface IAutenticable {
+    + loginGoogle(googleID: String): void
+    + cerrarSesion(): void
+}
+
+interface IGestionableFavoritos {
+    + agregarComicFavorito(comicId: UUID): void
+    + eliminarComicFavorito(comicId: UUID): void
+}
+
+interface ILectorCapitulos {
+    + leerCapitulo(capituloId: UUID): void
+}
+
+interface ISeguimientoLectura {
+    + marcarComoLeido(capituloId: UUID): void
+}
+
+interface IPublicableContenido {
+    + crearComic(data: ComicDTO): void
+    + subirCapitulo(comicId: UUID, files: File[]): void
+}
+
+interface IModeradorComentarios {
+    + eliminarComentario(comentarioId: UUID): void
+}
+
+interface IGestionTags {
+    + gestionarTags(tagId: UUID): void
+}
+
+interface IGestionUsuarios {
+    + cambiarRolUsuario(userId: UUID, nuevoRol: RolUsuario): void
+    + banearUsuario(userId: UUID, razon: String): void
+}
+
+interface IAlmacenamientoImagenes {
+    + subirImagen(archivo: File): String
+}
+
+class S3Imagenes <<external>> #FFF0D2 {
+    + subirImagen(archivo: File): String
+}
+
+class ServicioPublicacion {
+    + crearComic(data: ComicDTO): void
+    + subirCapitulo(comicId: UUID, files: File[]): void
+}
+
+class Usuario #FFF0D2 {
+    # id: UUID
+    # nombre: String
+    # correo: String
+    # googleToken: String
+    # preferencias: Object
+    # fechaRegistro: Date
+    # rol: RolUsuario
+    # estado: EstadoCuenta
+    + iniciarSesion(idToken: String): void
+    + cerrarSesion(): void
+    + alternarFavorito(listaFavoritos: ListaFavoritos): Boolean
+}
+
+class LectorAnonimo {
+    + leerCapitulo(capituloId: UUID): void
+}
+
+class LectorRegistrado {
+    # googleID: String
+    # tokenJWT: String
+    + loginGoogle(googleID: String): void
+    + cerrarSesion(): void
+    + agregarComicFavorito(comicId: UUID): void
+    + eliminarComicFavorito(comicId: UUID): void
+    + leerCapitulo(capituloId: UUID): void
+    + marcarComoLeido(capituloId: UUID): void
+}
+
+class Publicador {
+    + crearComic(data: ComicDTO): void
+    + subirCapitulo(comicId: UUID, files: File[]): void
+    + editarComicPropio(comicId: UUID): void
+}
+
+class Administrador {
+    + eliminarComentario(comentarioId: UUID): void
+    + gestionarTags(tagId: UUID): void
+    + cambiarRolUsuario(userId: UUID, nuevoRol: RolUsuario): void
+    + banearUsuario(userId: UUID, razon: String): void
+}
+
+class Comic #FFF0D2 {
+    - id: String
+    - title: String
+    - description: String
+    - cover: String
+    - publisher: String
+    - genres: List<String>
+    - involved: List<Colaborador>
+    - status: EstadoComic
+    - chapters: List<Capitulo>
+    + editarDescripcion(descripcion: String): void
+    + subirCapitulo(): void
+}
+
+class Colaborador #FFF0D2 {
+    - name: String
+    - role: RolColaborador
+}
+
+class Capitulo #FFF0D2 {
+    - id: UUID
+    - comicId: UUID
+    - number: Int
+    - title: String
+    - fechaCreacion: Date
+    - leido: Boolean
+    - paginaActual: Int
+    - numeroPaginas: Int
+    - pdfUrl: String
+    + borrarCapitulo(id: UUID): void
+}
+
+class Tag {
+    - id: UUID
+    - name: String
+    - color: String
+    + agregarTag(nombre: String): void
+    + eliminarTag(tagId: UUID): void
+}
+
+class Reaccion {
+    # id: UUID
+    # nombre: String
+    # imagenKey: String
+    + publicar(usuario: Usuario, capitulo: Capitulo, imagen: ImagenReaccion): void
+    + borrar(id: UUID): void
+}
+
+class ReaccionPersonalizada {
+    - usuarioId: UUID
+    - idImagen: UUID
+    - tag: Reaccion
+    + vincularImagen(imagen: String, tag: Reaccion): void
+}
+
+class Notificacion {
+    - id: UUID
+    - remitente: UUID
+    - destinatario: UUID
+    - fecha: Date
+    - leido: Boolean
+    + marcarComoLeida(): void
+    + generar(usuario: Usuario, capitulo: Capitulo): void
+    + enviar(): Boolean
+}
+
+class ListaFavoritos {
+    - id: UUID
+    - userId: UUID
+    - comics: List<Comic>
+    + agregarComic(id: UUID): void
+    + eliminarComic(id: UUID): void
+}
+
+' Realizacion de contratos
+S3Imagenes ..|> IAlmacenamientoImagenes
+ServicioPublicacion ..|> IPublicableContenido
+LectorAnonimo --|> Usuario
+LectorAnonimo ..|> ILectorCapitulos
+LectorRegistrado --|> Usuario
+LectorRegistrado ..|> IAutenticable
+LectorRegistrado ..|> IGestionableFavoritos
+LectorRegistrado ..|> ILectorCapitulos
+LectorRegistrado ..|> ISeguimientoLectura
+Publicador --|> LectorRegistrado
+Publicador ..|> IPublicableContenido
+Administrador --|> LectorRegistrado
+Administrador ..|> IModeradorComentarios
+Administrador ..|> IGestionTags
+Administrador ..|> IGestionUsuarios
+ReaccionPersonalizada --|> Reaccion
+
+' Relaciones del diagrama conceptual de Entrega 1
+ServicioPublicacion ..> IAlmacenamientoImagenes : usa
+Usuario "1" *-- "1" ListaFavoritos : posee
+ListaFavoritos "1" o-- "0..*" Comic : contiene
+Comic "1" *-- "0..*" Capitulo : contiene
+Comic "1" *-- "0..*" Colaborador : involved
+Comic "0..*" -- "0..*" Tag : clasificado con
+Capitulo "1" o-- "0..*" Reaccion : recibe
+Usuario "1" -- "0..*" Notificacion : recibe
+Usuario "1" -- "0..*" Comic : publica
+Usuario "1" -- "0..*" Reaccion : reacciona
+
+
+
+' Nuevas clases y módulos realmente presentes en el código refactorizado.
+' Los archivos marcados <<módulo>> representan funciones TS, no clases.
+package "H-01: Formulario y portada" {
+  class ComicForm #E7F1FC {
+    - coverPreview: CoverPreview
+    # onCoverChange(event: Event): void
+    # onCoverError(): void
+    # submit(): Promise<void>
+    - isReadyToSubmit(): boolean
+    - buildInput(): Promise<ComicInput>
+    - save(input: ComicInput): Promise<Comic>
+    - fillForm(comic: Comic): void
+    - onSaveSuccess(): Promise<void>
+    - onSaveError(error: unknown): void
+  }
+  class CoverPreview #E7F1FC {
+    - saved: string
+    - objectUrl: string | null
+    + src: Signal<string>
+    + savedCover: string
+    + setSaved(url: string): void
+    + show(file: File | null, isValid: boolean): void
+    + fallbackToDefault(): void
+    + release(): void
+  }
+  interface ComicFormValue #E7F1FC {
+    + title: string
+    + synopsis: string
+    + publisher: string
+    + writers: string
+    + artists: string
+    + status: ComicStatus
+    + genres: string[]
+  }
+  class "comic-form.mapper.ts" as ComicMapper <<módulo>> #E7F1FC {
+    + toComicInput(value: ComicFormValue, cover: string): ComicInput
+    + toFormValue(comic: Comic): ComicFormValue
+  }
+  class "comic-form.rules.ts" as ComicRules <<módulo>> #E7F1FC {
+    + TITLE_MIN_LENGTH: number
+    + SYNOPSIS_MIN_LENGTH: number
+    + MESSAGES: object
+  }
+}
+class Auth #E4F3EB {
+  + login(payload: {email: string, password: string}): Observable<AuthUserDto>
+  + loginWithGoogle(idToken: string): Observable<AuthUserDto>
+  + logout(): Promise<boolean>
+  + goAfterAuth(user: AuthUserDto, returnUrl: string | null): Promise<boolean>
+  + restoreSession(): Promise<void>
+  - applySession(response: AuthLoginResponse): AuthUserDto
+  - resolveRedirectUrl(user: AuthUserDto, returnUrl: string | null): string
+  - navigateHome(): Promise<boolean>
+}
+class Session #FFFFFF {
+  + setSession(token: string, user: SessionUser): void
+  + logout(): void
+}
+class "authController.ts" as AuthController <<módulo>> #FBEAE6 {
+  + googleLogin(req: Request, res: Response): Promise<void>
+  - verifyGoogleIdToken(idToken: string): Promise<IGoogleIdentity | null>
+}
+interface IGoogleIdentity #FBEAE6 {
+  + sub: string
+  + email: string
+  + name?: string
+  + picture?: string
+}
+class OAuth2Client <<externo>> #FFFFFF {
+  + verifyIdToken(options: VerifyIdTokenOptions): Promise<LoginTicket>
+}
+class "tagController.ts" as TagController <<módulo>> #F1EBFC {
+  + renameTag(req: Request, res: Response): Promise<void>
+  + deleteTag(req: Request, res: Response): Promise<void>
+  - renameGenreInComics(previousName: string, nextName: string): Promise<void>
+  - removeGenreFromComics(genreName: string): Promise<void>
+}
+abstract class ComicReader #E8EFFC {
+  + {abstract} getAll(): Observable<Comic[]>
+  + {abstract} getById(id: string): Observable<Comic>
+  + {abstract} exists(id: string): Observable<boolean>
+}
+abstract class ComicWriter #E8EFFC {
+  + {abstract} create(id: string, input: ComicInput): Observable<Comic>
+  + {abstract} update(id: string, input: ComicInput): Observable<Comic>
+  + {abstract} remove(id: string): Observable<void>
+}
+abstract class ComicRepository #E8EFFC {
+  + {abstract} getAll(): Observable<Comic[]>
+  + {abstract} getById(id: string): Observable<Comic>
+  + {abstract} exists(id: string): Observable<boolean>
+  + {abstract} create(id: string, input: ComicInput): Observable<Comic>
+  + {abstract} update(id: string, input: ComicInput): Observable<Comic>
+  + {abstract} remove(id: string): Observable<void>
+}
+class "userController.ts" as UserController <<módulo>> #E7F5E3 {
+  + getUserById(req: Request, res: Response): Promise<void>
+  + updateRole(req: Request, res: Response): Promise<void>
+  + updateStatus(req: Request, res: Response): Promise<void>
+  + deleteUserById(req: Request, res: Response): Promise<void>
+  - requireIdParam(req: Request, res: Response): string | null
+  - requireOtherUserId(req: Request, res: Response, selfMessage: string): string | null
+  - sendAdminUser(res: Response, user: IUser): void
+  - applyStatus(user: IUser, status: UserStatus): void
+}
+
+' Relaciones del código refactorizado con el modelo original.
+ComicForm *-- CoverPreview : contiene
+ComicForm ..> ComicMapper : transforma datos
+ComicForm ..> ComicRules
+ComicForm ..> ComicRepository
+ComicForm ..> Comic : fillForm
+ComicMapper ..> ComicFormValue
+ComicMapper ..> Comic
+Auth ..> Session
+Auth ..> Usuario
+AuthController ..> IGoogleIdentity
+AuthController ..> OAuth2Client : dependencia directa
+AuthController ..> Usuario
+TagController ..> Tag
+TagController ..> Comic
+ComicRepository ..|> ComicReader
+ComicRepository ..|> ComicWriter
+ComicRepository ..> Comic
+UserController ..> Usuario
+
+@enduml
