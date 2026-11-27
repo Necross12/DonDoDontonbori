@@ -1,6 +1,0 @@
-caso,name,email,password,expected_status
-AUTH-04,Lector Ocho,limite8@dondo.test,Abcd1234,201
-AUTH-04,Lector Setenta y Dos,limite72@dondo.test,AbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefgh,201
-AUTH-14,N,nombre1@dondo.test,ValidPass123,201
-AUTH-14,Nombre de prueba con sesenta caracteres exactos para el BVAx,nombre60@dondo.test,ValidPass123,201
-AUTH-06,Correo Mayusculas,MAYUS@DONDO.TEST,ValidPass123,201

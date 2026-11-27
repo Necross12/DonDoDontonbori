@@ -1,0 +1,13 @@
+caso,guard,rol,ruta,roles_permitidos,destino_esperado
+NAV-03,permission,visitor,/favoritos,reader|publisher|admin,/login?returnUrl=%2Ffavoritos
+NAV-02,permission,reader,/panel,publisher|admin,/acceso-denegado
+NAV-02,permission,reader,/panel/comics/nuevo,publisher|admin,/acceso-denegado
+NAV-03,permission,visitor,/panel/comics/nuevo,publisher|admin,/login?returnUrl=%2Fpanel%2Fcomics%2Fnuevo
+NAV-02,permission,publisher,/panel/usuarios,admin,/acceso-denegado
+NAV-03,permission,reader,/favoritos,reader|publisher|admin,permitido
+NAV-02,permission,publisher,/panel,publisher|admin,permitido
+NAV-02,permission,admin,/panel/usuarios,admin,permitido
+NAV-04,guest,visitor,/login,,permitido
+NAV-04,guest,reader,/login,,/catalogo
+NAV-04,guest,publisher,/registro,,/panel
+NAV-04,guest,admin,/login,,/panel
