@@ -1,0 +1,4 @@
+caso,email,password,expected_status
+AUTH-08,lector@dondo.test,Incorrecta123,401
+AUTH-08,noexiste@dondo.test,Reader12345,401
+USR-03,suspendido@dondo.test,Banned12345,403
