@@ -1,0 +1,7 @@
+caso,name,email,password,confirm,campo_con_error,error_esperado
+AUTH-06,gon,gon@test.com,ILoveMoster,ILoveMoster,,
+AUTH-06,gon,gon.test.com,ILoveMoster,ILoveMoster,email,email
+AUTH-06,gon,@test.com,ILoveMoster,ILoveMoster,email,email
+AUTH-06,gon,gon@,ILoveMoster,ILoveMoster,email,email
+AUTH-02,gon,gon@test.com,waka,waka,password,minlength
+AUTH-15,gon,gon@test.com,ILoveMoster,ILoveBebe,confirm,mismatch
