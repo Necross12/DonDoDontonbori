@@ -1,22 +1,27 @@
-name: Unit tests
+name: Angular specs (Vitest)
 
+# Specs de src/**/*.spec.ts que genera Angular. No son las pruebas de las tareas actuales
+# (esas son las de Jest en test/); se conservan como regresión y corren aparte.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: '22'
           cache: npm
       - name: Install dependencies
-        run: npm i
-      - name: Run unit tests
-        run: npm test -- --watch=false
+        run: npm ci
+      - name: Run Angular specs
+        run: npm run test:angular -- --watch=false
