@@ -1,6 +1,6 @@
 // dotenv debe iniciarse antes que cualquier otro módulo que lea process.env
 import { config } from 'dotenv';
-config();
+config({ quiet: true });
 import { z } from 'zod';
 
 const schema = z.object({

@@ -39,13 +39,17 @@ function isAllowed(file: Express.Multer.File, mimeTypes: string[], extensions: s
   return mimeTypes.includes(file.mimetype.toLowerCase()) && extensions.includes(ext);
 }
 
-function toClientError(err: unknown, tooLargeMessage: string): Error & { status: number } {
+function toClientError(
+  err: unknown,
+  tooLargeMessage: string,
+): Error & { status: number; publicMessage: boolean } {
   const tooLarge = err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE';
   let message = 'No se pudo procesar el archivo.';
   if (tooLarge) message = tooLargeMessage;
   else if (err instanceof Error) message = err.message;
 
-  return Object.assign(new Error(message), { status: tooLarge ? 413 : 400 });
+  // publicMessage: el errorHandler puede mostrar este mensaje tal cual al usuario
+  return Object.assign(new Error(message), { status: tooLarge ? 413 : 400, publicMessage: true });
 }
 
 const imagesUpload = multer({
