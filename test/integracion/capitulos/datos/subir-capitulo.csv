@@ -1,0 +1,7 @@
+caso,descripcion,comic,tipo,archivos,expected_status,expected_message,paginas
+UP-01,subir capítulo PDF,propio,pdf,capitulo.pdf,201,,
+UP-01,subir capítulo imagen (1 imagen),propio,imagenes,pagina.png,201,,1
+UP-01,subir capítulo imagen (2 imágenes),propio,imagenes,pagina-1.png|pagina-2.jpg,201,,2
+UP-08,(incorrecto) subir dos tipos diferentes de formatos,propio,imagenes,pagina.png|capitulo.pdf,400,"Solo se permiten imágenes JPEG, JPG o PNG.",
+UP-09,(incorrecto) subir dos PDF,propio,pdf,capitulo-1.pdf|capitulo-2.pdf,400,,
+UP-10,(incorrecto) subir un capítulo sin que el cómic exista,no-existe,pdf,capitulo.pdf,404,Cómic no encontrado.,
