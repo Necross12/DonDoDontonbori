@@ -1,0 +1,6 @@
+grupo,name,email,password,role,status,uso
+base,Admin Prueba,admin@dondo.test,Admin12345,admin,active,
+base,Publicador Prueba,publicador@dondo.test,Publisher12345,publisher,active,
+base,Lector Prueba,lector@dondo.test,Reader12345,reader,active,
+extra,Publicador Dos,publicador2@dondo.test,Publisher2345,publisher,active,PAN-02 y UP-05: publicador que no es dueño del cómic
+extra,Lector Suspendido,suspendido@dondo.test,Banned12345,reader,banned,USR-03: cuenta suspendida
