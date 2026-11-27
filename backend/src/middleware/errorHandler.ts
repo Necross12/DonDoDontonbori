@@ -20,12 +20,13 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     return;
   }
 
-  const status = (error as { status?: number }).status;
+  const { status, publicMessage } = error as { status?: number; publicMessage?: boolean };
   if (typeof status === 'number' && status >= 400 && status < 500) {
-    res.status(status).json({
-      success: false,
-      message: status === 413 ? 'El contenido enviado es demasiado grande.' : 'Solicitud inválida.',
-    });
+    let message =
+      status === 413 ? 'El contenido enviado es demasiado grande.' : 'Solicitud inválida.';
+    // Solo los errores marcados a propósito muestran su mensaje; el resto se queda genérico
+    if (publicMessage && error instanceof Error) message = error.message;
+    res.status(status).json({ success: false, message });
     return;
   }
 
