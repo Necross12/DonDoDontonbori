@@ -10,7 +10,6 @@
 /bazel-out
 
 # Node / package manager
-package-lock.json
 /node_modules/
 yarn.lock
 npm-debug.log*
@@ -63,6 +62,9 @@ Thumbs.db
 
 /.vscode/
 
+# Documentación generada por las pruebas (reporte de Playwright, capturas, cobertura de Jest)
+/test/docs/
+
 # Playwright
 node_modules/
 /test-results/
@@ -72,3 +74,4 @@ node_modules/
 /playwright/.auth/
 /.scannerwork/
 /Instrucones/
+/docs/
