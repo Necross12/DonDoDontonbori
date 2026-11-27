@@ -1,0 +1,11 @@
+caso,esquema,descripcion,name,email,password,extra,valido
+AUTH-06,registro,crear usuario de manera correcta,gon,gon@test.com,ILoveMoster,,si
+AUTH-02,registro,(inválido) contraseña muy corta,gon,gon@test.com,waka,,no
+AUTH-05,registro,(inválido) contraseña de más de 72 caracteres,gon,gon@test.com,AbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghAbcdefghi,,no
+AUTH-06,registro,(inválido) correo sin arroba,gon,gon.test.com,ILoveMoster,,no
+AUTH-06,registro,(inválido) correo sin nombre,gon,@test.com,ILoveMoster,,no
+AUTH-06,registro,(inválido) correo sin dominio,gon,gon@,ILoveMoster,,no
+AUTH-14,registro,(inválido) nombre vacío, ,gon@test.com,ILoveMoster,,no
+AUTH-09,registro,(inválido) pedir el rol de administrador,gon,gon@test.com,ILoveMoster,role=admin,no
+AUTH-01,login,iniciar sesión con la cuenta de lector,,lector@dondo.test,Reader12345,,si
+AUTH-08,login,(inválido) iniciar sesión sin contraseña,,lector@dondo.test,,,no
