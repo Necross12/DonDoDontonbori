@@ -1,0 +1,6 @@
+caso,descripcion,title,description,cover,expected_status
+PAN-01,subir un cómic de forma correcta,Cómic de Prueba,Un cómic hecho solo para las pruebas de integración.,/comics/comic-de-prueba/cover.jpg,201
+PAN-04,(incorrecto) subir un cómic sin nombre,,Un cómic hecho solo para las pruebas de integración.,/comics/comic-de-prueba/cover.jpg,400
+PAN-05,(incorrecto) subir un cómic sin descripción,Cómic de Prueba,,/comics/comic-de-prueba/cover.jpg,400
+PAN-05,(incorrecto) subir un cómic con una descripción muy básica,Cómic de Prueba,Un cómic.,/comics/comic-de-prueba/cover.jpg,400
+PAN-10,(incorrecto) subir un cómic sin portada,Cómic de Prueba,Un cómic hecho solo para las pruebas de integración.,,400
