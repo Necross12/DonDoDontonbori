@@ -7,7 +7,16 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default defineConfig([
-  globalIgnores(['dist', '.angular', 'coverage', 'public', 'evidencias', '**/*.spec.ts']),
+  globalIgnores([
+    'dist',
+    '.angular',
+    'coverage',
+    'public',
+    'evidencias',
+    'test/docs',
+    'test/rendimiento/evidencia',
+    '**/*.spec.ts',
+  ]),
   {
     files: ['**/*.ts'],
     extends: [

@@ -5,3 +5,5 @@ coverage
 build
 eslint-report.json
 package-lock.json
+docs
+test/rendimiento/evidencia
