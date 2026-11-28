@@ -64,6 +64,22 @@ Para más información sobre Angular CLI y sus comandos, consulta la [referencia
 
 ---
 
+### Reportes de pruebas (Jest y Playwright)
+
+Primero genera ambos reportes (cobertura de Jest en `docs/jest/cobertura/` y reporte HTML de Playwright en `docs/playwright/`):
+
+```bash
+npm run test:docs
+```
+
+Después ábrelos en el navegador (funciona en Windows, macOS y Linux):
+
+```bash
+npm run test:docs:jest         # reporte de cobertura de Jest
+npm run test:docs:playwright   # reporte de Playwright (Ctrl+C para cerrarlo)
+npm run test:docs:abrir        # abre los dos
+```
+
 ## Entrega 3: integración con API
 
 ### Fuente de datos: API simulada con json-server
