@@ -19,7 +19,6 @@ const ROLE_LABELS: Record<AuthRole, string> = {
   selector: 'app-user-list',
   imports: [DataState],
   templateUrl: './user-list.html',
-  styleUrl: './user-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserList {

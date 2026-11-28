@@ -16,7 +16,6 @@ import { Permissions } from '../../../shared/services/permissions';
   selector: 'app-comic-list',
   imports: [DataState, HasRole, Pagination, RouterLink],
   templateUrl: './comic-list.html',
-  styleUrl: './comic-list.scss',
 })
 export class ComicList {
   protected readonly store = inject(ComicStore);
