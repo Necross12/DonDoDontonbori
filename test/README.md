@@ -27,23 +27,26 @@ test/
 
 Cada elemento tiene una carpeta con su archivo de prueba, una carpeta `datos/` con CSV si la prueba es parametrizada y, si aplica, un `.md` con su matriz.
 
-| Nivel       | Elemento                                 | Archivo                       | Casos                                                          | Responsable           |
-| ----------- | ---------------------------------------- | ----------------------------- | -------------------------------------------------------------- | --------------------- |
-| Unitaria    | Guards de rutas                          | `unitarias/guards/`           | NAV-02 a NAV-04                                                | Rogelio Sosa (KAN-82) |
-| Unitaria    | Favoritos (servicio y página)            | `unitarias/favoritos/`        | FAV-01, FAV-03 a FAV-05, FAV-07, FAV-08                        | Rogelio Sosa (KAN-82) |
-| Unitaria    | Directiva de roles                       | `unitarias/directiva-roles/`  | NAV-05                                                         | Rogelio Sosa (KAN-82) |
-| Unitaria    | Páginas 404 y 403                        | `unitarias/paginas-estado/`   | NAV-01, NAV-02                                                 | Rogelio Sosa (KAN-69) |
-| Unitaria    | Formulario de registro                   | `unitarias/registro/`         | AUTH-02, AUTH-06, AUTH-15                                      | KAN-74                |
-| Unitaria    | Validadores del backend                  | `unitarias/validadores/`      | AUTH-02, AUTH-05, AUTH-06, AUTH-09, AUTH-14                    | KAN-74                |
-| Integración | Autenticación (`/auth`)                  | `integracion/autenticacion/`  | AUTH-01, AUTH-02, AUTH-04 a AUTH-09, AUTH-11, AUTH-14          | KAN-83                |
-| Integración | Cómics (`/comics`)                       | `integracion/comics/`         | DET-01, DET-05, LEC-06, PAN-01, PAN-04, PAN-05, PAN-10, PAN-11 | KAN-87, KAN-89        |
-| Integración | Capítulos                                | `integracion/capitulos/`      | UP-01, UP-08 a UP-10                                           | KAN-89                |
-| Integración | Favoritos (`/favorites`)                 | `integracion/favoritos/`      | FAV-01 a FAV-09                                                | Rogelio Sosa (KAN-91) |
-| Integración | Notificaciones                           | `integracion/notificaciones/` | RF-09                                                          | Rogelio Sosa (KAN-91) |
-| Integración | Tiempo real                              | `integracion/tiempo-real/`    | RT-04, RT-05                                                   | Rogelio Sosa (KAN-91) |
-| Aceptación  | Portada (humo)                           | `aceptacion/portada/`         | —                                                              | —                     |
-| Aceptación  | Entrar y salir como lector               | `aceptacion/autenticacion/`   | AUTH-11                                                        | KAN-84                |
-| Rendimiento | Carga, estrés, picos y aviso de capítulo | `rendimiento/`                | PERF-01 a PERF-05                                              | Rogelio Sosa (KAN-71) |
+| Nivel       | Elemento                                                        | Archivo                            | Casos                                                                    | Responsable           |
+| ----------- | --------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------ | --------------------- |
+| Unitaria    | Guards de rutas                                                 | `unitarias/guards/`                | NAV-02 a NAV-04                                                          | Rogelio Sosa (KAN-82) |
+| Unitaria    | Favoritos (servicio y página)                                   | `unitarias/favoritos/`             | FAV-01, FAV-03 a FAV-05, FAV-07, FAV-08                                  | Rogelio Sosa (KAN-82) |
+| Unitaria    | Directiva de roles                                              | `unitarias/directiva-roles/`       | NAV-05                                                                   | Rogelio Sosa (KAN-82) |
+| Unitaria    | Páginas 404 y 403                                               | `unitarias/paginas-estado/`        | NAV-01, NAV-02                                                           | Rogelio Sosa (KAN-69) |
+| Unitaria    | Formulario de registro                                          | `unitarias/registro/`              | AUTH-02, AUTH-06, AUTH-15                                                | KAN-74                |
+| Unitaria    | Validadores del backend                                         | `unitarias/validadores/`           | AUTH-02, AUTH-05, AUTH-06, AUTH-09, AUTH-14                              | KAN-74                |
+| Unitaria    | Panel: validadores, esquemas, TagServices y formulario de cómic | `unitarias/panel/`                 | PAN-01, PAN-03, PAN-04 a PAN-09, EST-01, EST-02, TAG-01, TAG-02          | Diego Gómez (KAN-68)  |
+| Integración | Autenticación (`/auth`)                                         | `integracion/autenticacion/`       | AUTH-01, AUTH-02, AUTH-04 a AUTH-09, AUTH-11, AUTH-14                    | KAN-83                |
+| Integración | Cómics (`/comics`)                                              | `integracion/comics/`              | DET-01, DET-05, LEC-06, PAN-01, PAN-04, PAN-05, PAN-10, PAN-11           | KAN-87, KAN-89        |
+| Integración | Capítulos                                                       | `integracion/capitulos/`           | UP-01, UP-08 a UP-10                                                     | KAN-89                |
+| Integración | Favoritos (`/favorites`)                                        | `integracion/favoritos/`           | FAV-01 a FAV-09                                                          | Rogelio Sosa (KAN-91) |
+| Integración | Notificaciones                                                  | `integracion/notificaciones/`      | RF-09                                                                    | Rogelio Sosa (KAN-91) |
+| Integración | Tiempo real                                                     | `integracion/tiempo-real/`         | RT-04, RT-05                                                             | Rogelio Sosa (KAN-91) |
+| Integración | Panel: editar, estado y eliminar cómics; tags; valores límite   | `integracion/panel/`               | PAN-01 a PAN-06, PAN-09, EST-01, EST-02, RET-01, RET-02, TAG-01 a TAG-03 | Diego Gómez (KAN-68)  |
+| Aceptación  | Portada (humo)                                                  | `aceptacion/portada/`              | —                                                                        | —                     |
+| Aceptación  | Entrar y salir como lector                                      | `aceptacion/autenticacion/`        | AUTH-11                                                                  | KAN-84                |
+| Aceptación  | Panel: crear, editar el estado y eliminar con confirmación      | `aceptacion/panel/` (+ `.feature`) | PAN-01, EST-01, RET-01                                                   | Diego Gómez (KAN-68)  |
+| Rendimiento | Carga, estrés, picos y aviso de capítulo                        | `rendimiento/`                     | PERF-01 a PERF-05                                                        | Rogelio Sosa (KAN-71) |
 
 ## Cómo correrlas
 
