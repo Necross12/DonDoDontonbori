@@ -20,6 +20,7 @@ test/
 │   ├── configuracion/     # app de prueba, MongoDB en memoria, variables y usuarios
 │   └── <elemento>/
 ├── aceptacion/            # Playwright
+│   ├── paginas/           # Page Objects (login-page.ts es el ejemplo a copiar)
 │   └── <elemento>/
 ├── rendimiento/           # JMeter (.jmx), datos/ y evidencia/ de las corridas hechas a mano
 ```
@@ -52,10 +53,20 @@ Cada elemento tiene una carpeta con su archivo de prueba, una carpeta `datos/` c
 | `npm run test:unit`        | Solo las unitarias de Jest                                                                         |
 | `npm run test:integration` | Solo las de integración de Jest                                                                    |
 | `npm run test:playwright`  | Solo Playwright                                                                                    |
+| `npm run test:jest`        | Jest completo con cobertura (texto, HTML y lcov) y umbral de 80 %; es lo que corre CI              |
 | `npm run test:coverage`    | Resumen de cobertura de Jest en la terminal                                                        |
 | `npm run test:docs`        | Genera cobertura de Jest y el reporte HTML/capturas de Playwright bajo `docs/`                     |
 | `npm run test:docs:abrir`  | Abre el reporte de Playwright ya generado                                                          |
 | `npm run test:angular`     | Los `*.spec.ts` de `src/` (Vitest de Angular); no son parte de las tareas actuales y corren aparte |
+
+Por nivel:
+
+- **Unitaria** (Jest): `npm run test:unit`. Ejemplo a copiar: `unitarias/guards/guest-guard.test.ts`.
+- **Integración** (Jest + Supertest, MongoDB en memoria): `npm run test:integration`. Ejemplo: `integracion/favoritos/favorites.test.ts`; la app y la base de datos de prueba salen de `integracion/configuracion/`.
+- **Aceptación / E2E** (Playwright): `npm run test:playwright`. Ejemplo con Page Object: `aceptacion/autenticacion/sesion.test.ts` + `aceptacion/paginas/login-page.ts`.
+- **Cobertura**: `npm run test:jest`. El umbral de 80 % (líneas, ramas, funciones y sentencias) se aplica por archivo a los listados en `archivosConUmbral` de `jest.config.js`; al cubrir un archivo nuevo, agréguenlo ahí.
+
+Para las pruebas E2E se usa Playwright en lugar de Selenium: corre en el mismo proyecto TypeScript, levanta solo el frontend y la API y ya está en CI. Los escenarios se escriben como pruebas con Page Objects en vez de archivos `.feature`.
 
 Playwright levanta solo el frontend (`npm run start`) y la API de pruebas (`test/compartido/entorno-local.ts`). El puerto 3000 tiene que estar libre: la API de pruebas nunca se conecta a la base de datos real.
 
@@ -65,8 +76,12 @@ Los reportes generados por Jest y Playwright se guardan bajo `docs/` (ignorado p
 
 - `docs/playwright/`: reporte HTML de Playwright.
 - `docs/capturas/playwright/`: capturas y trazas de cada prueba de aceptación.
-- `docs/jest/cobertura/`: cobertura HTML de Jest.
+- `docs/jest/cobertura/`: cobertura HTML de Jest y `lcov.info` (lo lee SonarQube).
 - `docs/jmeter/`: reportes de JMeter cuando se generan con los comandos de `milestones/M7/performance-results.md`.
+
+## CI (GitHub Actions)
+
+En cada PR a `main` corren `jest.yml` (`npm run test:jest`, falla si no se cumple el umbral) y `playwright.yml` (aceptación). Los dos suben su reporte como artefacto del workflow: `jest-coverage` y `playwright-report`.
 
 En GitHub Actions, el reporte de Playwright y sus capturas se descargan como artefacto del workflow `playwright.yml`. Lo que se corre a mano y se entrega como evidencia (por ejemplo los reportes de JMeter de M7) va en `test/rendimiento/evidencia/`.
 

@@ -22,6 +22,7 @@
     "test:integration": "jest --selectProjects integracion",
     "test:playwright": "playwright test",
     "test:aceptacion": "playwright test",
+    "test:jest": "jest --coverage",
     "test:coverage": "jest --coverage --coverageReporters=text-summary",
     "test:docs": "jest --coverage --coverageReporters=html && playwright test",
     "test:docs:abrir": "playwright show-report docs/playwright",

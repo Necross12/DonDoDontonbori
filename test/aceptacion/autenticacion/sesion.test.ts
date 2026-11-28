@@ -2,28 +2,28 @@
 Prueba de aceptación (única de autenticación): con la cuenta de lector, entrar y después salir.
 Playwright levanta solo el frontend (:4200) y la API de pruebas con MongoDB en memoria (:3000),
 que ya trae las cuentas del README (test/compartido/datos/usuarios.csv).
+Ejemplo de prueba con Page Object: los selectores y acciones viven en ../paginas/login-page.ts.
 */
 import { expect, test } from '@playwright/test';
 import { usuarioDePrueba } from '../../compartido/datos';
+import { LoginPage } from '../paginas/login-page';
 
 const lector = usuarioDePrueba('lector@dondo.test');
 
 test('AUTH-11 con la cuenta de lector entrar y después salir', async ({ page }) => {
-  await page.goto('/login');
+  const login = new LoginPage(page);
 
-  await page.getByLabel('Correo').fill(lector.email);
-  await page.getByLabel('Contraseña').fill(lector.password);
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await login.abrir();
+  await login.entrar(lector.email, lector.password);
 
   // El lector entra al catálogo y el header cambia a "Salir"
   await expect(page).toHaveURL(/\/catalogo$/);
-  const salir = page.getByRole('button', { name: 'Salir' });
-  await expect(salir).toBeVisible();
+  await expect(login.salir).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('lector-con-sesion.png') });
 
-  await salir.click();
+  await login.cerrarSesion();
 
-  await expect(page.getByText('Cerraste sesión.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible();
-  await expect(salir).toBeHidden();
+  await expect(login.avisoSesionCerrada).toBeVisible();
+  await expect(login.enlaceIniciarSesion).toBeVisible();
+  await expect(login.salir).toBeHidden();
 });
