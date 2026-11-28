@@ -1,0 +1,7 @@
+caso,descripcion,tipo,bytes,error
+PAN-09,imagen JPEG de 0.7 MB,image/jpeg,734003,
+PAN-09,imagen PNG de 5 MB exactos (límite),image/png,5242880,
+PAN-09,imagen de 5 MB + 1 byte,image/jpeg,5242881,coverSize
+PAN-09,imagen vacía de 0 bytes,image/png,0,
+PAN-09,archivo de texto,text/plain,10,coverType
+PAN-09,PDF que no es imagen,application/pdf,1024,coverType

@@ -1,0 +1,19 @@
+caso,descripcion,esquema,campo,cantidad,valido
+PAN-04,título de 2 caracteres (debajo del mínimo),comic,title,2,no
+PAN-04,título de 3 caracteres (mínimo),comic,title,3,si
+PAN-04,título de 80 caracteres (máximo),comic,title,80,si
+PAN-04,título de 81 caracteres (arriba del máximo),comic,title,81,no
+PAN-05,descripción de 19 caracteres,comic,description,19,no
+PAN-05,descripción de 20 caracteres (mínimo),comic,description,20,si
+PAN-05,descripción de 500 caracteres (máximo),comic,description,500,si
+PAN-05,descripción de 501 caracteres,comic,description,501,no
+PAN-06,0 géneros,comic,genres,0,no
+PAN-06,1 género (mínimo),comic,genres,1,si
+PAN-06,10 géneros (máximo),comic,genres,10,si
+PAN-06,11 géneros,comic,genres,11,no
+PAN-09,portada de 1 000 000 caracteres (máximo),comic,cover,1000000,si
+PAN-09,portada de 1 000 001 caracteres,comic,cover,1000001,no
+TAG-02,tag de 0 caracteres,tag,name,0,no
+TAG-02,tag de 1 carácter (mínimo),tag,name,1,si
+TAG-02,tag de 40 caracteres (máximo),tag,name,40,si
+TAG-02,tag de 41 caracteres,tag,name,41,no
