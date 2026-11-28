@@ -43,7 +43,9 @@ Ejecutados por Diego Gómez el 28 nov 2026 en Local (`npm run test:jest` y `npm 
 
 ### Diagrama de transición de estados del cómic (EST-01, EST-02)
 
-El estado vive en `status` (`backend/src/models/comic.ts`). Un cómic nace en `ongoing` (PAN-01) y se cambia con `PATCH /comics/:id` (solo el dueño o un admin). RN-06 no está escrita en el repositorio, así que el diagrama muestra **lo que hace el código hoy**: las seis transiciones entre los tres estados están permitidas y cualquier valor fuera del catálogo se rechaza con 400 sin cambiar el estado.
+El estado vive en `status` (`backend/src/models/comic.ts`). Un cómic nace en `ongoing` (PAN-01) y se cambia desde el selector "Estado" del formulario, que manda `PATCH /comics/:id` (solo el dueño o un admin). RN-06 no está escrita en el repositorio, así que el diagrama muestra **lo que hace el código hoy**: las seis transiciones entre los tres estados están permitidas.
+
+**Transiciones inválidas** (las flechas que regresan al mismo estado): un valor fuera del catálogo responde 400, y un usuario que no es el dueño ni admin responde 403. En los dos casos el estado no cambia. Las dos flechas que salen de `completed` están marcadas como "por confirmar": si RN-06 prohíbe reabrir un cómic terminado, pasan a ser inválidas.
 
 ```mermaid
 stateDiagram-v2
@@ -54,8 +56,12 @@ stateDiagram-v2
     paused --> completed: PATCH status=completed (200)
     completed --> ongoing: PATCH status=ongoing (200), por confirmar con RN-06
     completed --> paused: PATCH status=paused (200), por confirmar con RN-06
-    ongoing --> ongoing: status fuera del catálogo, p. ej. deleted (400)
+    ongoing --> ongoing: inválida, status fuera del catálogo (400) o no dueño (403)
+    paused --> paused: inválida, status fuera del catálogo (400) o no dueño (403)
+    completed --> completed: inválida, status fuera del catálogo (400) o no dueño (403)
     ongoing --> [*]: DELETE /comics/:id, solo admin (200)
+    paused --> [*]: DELETE /comics/:id, solo admin (200)
+    completed --> [*]: DELETE /comics/:id, solo admin (200)
 ```
 
 | Estado actual | Evento (`PATCH status=`)      | Estado siguiente | Código | Prueba                                                   |
@@ -70,6 +76,99 @@ stateDiagram-v2
 | cualquiera    | (otro publicador)             | sin cambio       | 403    | EST-02                                                   |
 
 Si RN-06 prohíbe reabrir un cómic `completed`, esas dos transiciones son un defecto: se registra en Jira y esas filas de la tabla de EST-01 pasan a esperar 400.
+
+### Casos y requerimientos
+
+| Requerimiento                         | Casos detallados en este archivo |
+| ------------------------------------- | -------------------------------- |
+| RF-10 Crear y editar cómics           | PAN-02, PAN-04, PAN-07, PAN-09   |
+| RF-11 Subir portadas y capítulos      | PAN-09                           |
+| RF-12 Cambiar el estado del cómic     | EST-01, EST-02                   |
+| RF-14 Gestionar tags                  | PAN-03                           |
+| RNF-06 Seguridad de acceso (401, 403) | PAN-02, EST-02                   |
+
+### EST-01: Transiciones válidas del estado de publicación
+
+| Campo                | Valor                                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Requerimiento        | RF-12 (desarrollo: KAN-17)                                                                                                             |
+| Módulo / responsable | M4 – Diego Gómez                                                                                                                       |
+| Técnica              | ST                                                                                                                                     |
+| Nivel                | Unitaria, Integración, E2E                                                                                                             |
+| Prioridad            | Media                                                                                                                                  |
+| Archivo de prueba    | `test/integracion/panel/editar-comic.test.ts`, `test/unitarias/panel/comic-form.test.ts`, `test/aceptacion/panel/panel-comics.test.ts` |
+
+**Precondiciones**
+
+- API con MongoDB en memoria; `publicador@dondo.test` creó "Cómic de Prueba", que nace en `ongoing`.
+- La sesión es la del dueño del cómic (en E2E, la del admin).
+
+**Datos de prueba**
+
+| Secuencia de eventos                                  | Por qué                                             |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| `paused` → `ongoing` → `completed`                    | Camino de RN-06 del plan (recorre los tres estados) |
+| Las 6 parejas (desde, hacia) entre los tres estados   | Cobertura de todas las transiciones (0-switch)      |
+| "En publicación" → "En pausa" en el selector "Estado" | La misma transición desde la pantalla               |
+
+**Pasos**
+
+| #   | Acción                                                                  | Resultado esperado del paso                                      |
+| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | `GET /comics/comic-de-prueba`                                           | `status: "ongoing"`                                              |
+| 2   | `PATCH` con `status: "paused"` y después `GET`                          | 200 y el `GET` muestra `paused`                                  |
+| 3   | Repetir con `ongoing` y con `completed`                                 | 200 cada vez y el `GET` muestra el estado nuevo                  |
+| 4   | Para cada pareja (desde, hacia), poner `desde` y mandar `PATCH` `hacia` | 200 y el estado guardado es `hacia`                              |
+| 5   | En el panel, editar un cómic y elegir "En pausa" en "Estado"            | "Cómic actualizado correctamente." y la lista muestra "En pausa" |
+
+**Resultado esperado:** cada transición válida responde 200 y el estado nuevo se ve en la API y en "Mis cómics".
+
+**Resultado obtenido:** 200 en el camino y en las 6 parejas; la lista del panel muestra "En pausa" después de guardar.
+**Estado:** Pasa
+**Ejecutado por / fecha / entorno:** Diego Gómez / 28 nov 2026 / Local
+**Evidencia:** salida de `npm run test:jest` (`Estado de publicación (EST)`) y captura `comic-en-pausa.png` de Playwright
+**Defecto:** — (ver la observación 3 sobre RN-06)
+
+### EST-02: Transiciones inválidas del estado de publicación
+
+| Campo                | Valor                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Requerimiento        | RF-12, RNF-06 (desarrollo: KAN-17)                                                           |
+| Módulo / responsable | M4 – Diego Gómez                                                                             |
+| Técnica              | ST (con EP para los valores fuera del catálogo)                                              |
+| Nivel                | Unitaria, Integración                                                                        |
+| Prioridad            | Media                                                                                        |
+| Archivo de prueba    | `test/integracion/panel/editar-comic.test.ts`, `test/unitarias/panel/esquemas-panel.test.ts` |
+
+**Precondiciones:** "Cómic de Prueba" está en `ongoing` y su dueño es `publicador@dondo.test`.
+
+**Datos de prueba**
+
+| Evento                                    | Por qué (clase)                               | Esperado    |
+| ----------------------------------------- | --------------------------------------------- | ----------- |
+| `status: "deleted"`                       | Estado que no existe en el catálogo           | 400         |
+| `status: "published"`                     | Otro nombre que no existe                     | 400         |
+| `status: ""`                              | Vacío                                         | 400         |
+| `status: "ONGOING"`                       | Estado válido con otras mayúsculas (unitaria) | rechazo     |
+| `status: "completed"` como `publicador2@` | Transición válida, pero sin permiso           | 403         |
+| `completed` → `ongoing` / `paused`        | Inválida solo si RN-06 lo prohíbe             | por definir |
+
+**Pasos**
+
+| #   | Acción                                                          | Resultado esperado del paso        |
+| --- | --------------------------------------------------------------- | ---------------------------------- |
+| 1   | Mandar `PATCH /comics/comic-de-prueba` con cada estado inválido | 400                                |
+| 2   | Consultar el estado guardado                                    | Sigue en `ongoing`                 |
+| 3   | Mandar `status: "completed"` con la sesión de `publicador2@`    | 403 y el estado sigue en `ongoing` |
+| 4   | Validar `ONGOING` con `comicUpdateSchema`                       | No pasa                            |
+
+**Resultado esperado:** ninguna transición inválida cambia el estado.
+
+**Resultado obtenido:** 400 con los tres valores fuera del catálogo y 403 sin permiso; el estado se queda en `ongoing`. No se pudo probar la parte de RN-06 porque la regla no está escrita: hoy el backend deja reabrir un cómic `completed`.
+**Estado:** Bloqueado (la parte de RN-06; el resto pasa)
+**Ejecutado por / fecha / entorno:** Diego Gómez / 28 nov 2026 / Local
+**Evidencia:** salida de `npm run test:jest`
+**Defecto:** pendiente de que Diseño confirme RN-06 (observación 3)
 
 ### PAN-02: Publicador edita el cómic de otro publicador
 
