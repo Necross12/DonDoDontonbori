@@ -1,7 +1,7 @@
 import { Administrator } from './administrator';
 
 describe('Administrator', () => {
-  it('should create an instance', () => {
-    expect(new Administrator()).toBeTruthy();
+  it('should have the admin role', () => {
+    expect(new Administrator().role).toBe('admin');
   });
 });

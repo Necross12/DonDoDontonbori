@@ -1,7 +1,7 @@
 import { AnonymousReader } from './anonymous-reader';
 
 describe('AnonymousReader', () => {
-  it('should create an instance', () => {
-    expect(new AnonymousReader()).toBeTruthy();
+  it('should have the visitor role', () => {
+    expect(new AnonymousReader().role).toBe('visitor');
   });
 });
