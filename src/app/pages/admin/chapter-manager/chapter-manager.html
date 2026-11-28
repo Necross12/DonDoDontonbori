@@ -127,14 +127,18 @@
         </div>
 
         <div class="row">
+          <label class="visually-hidden" for="chapter-number">Número del capítulo</label>
           <input
+            id="chapter-number"
             type="number"
             min="1"
             placeholder="Número"
             [ngModel]="number()"
             (ngModelChange)="number.set($event)"
           />
+          <label class="visually-hidden" for="chapter-title">Título del capítulo</label>
           <input
+            id="chapter-title"
             type="text"
             placeholder="Título del capítulo"
             [ngModel]="title()"
@@ -184,15 +188,12 @@
         }
 
         @if (uploading()) {
-          <div
+          <progress
             class="progress"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            [attr.aria-valuenow]="progress()"
-          >
-            <div class="progress-bar" [style.width.%]="progress()"></div>
-          </div>
+            aria-label="Progreso de subida"
+            [value]="progress()"
+            max="100"
+          ></progress>
           <p class="muted">Subiendo… {{ progress() }}%</p>
           <button type="button" class="btn" (click)="cancelUpload()">Cancelar subida</button>
         } @else {
