@@ -2,14 +2,18 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  display: grid;
-  place-items: center;
   background: rgb(0 0 0 / 65%);
 }
 
 .dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
   width: min(420px, 90vw);
+  height: fit-content;
+  margin: auto;
   padding: 1.5rem;
+  color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;

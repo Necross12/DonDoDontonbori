@@ -5,12 +5,12 @@
     [attr.aria-label]="'Ver detalles de ' + comic().title"
   >
     @if (coverState() === 'loading') {
-      <span class="cover-status" role="status">
+      <output class="cover-status">
         <span class="cover-spinner" aria-hidden="true"></span>
         Cargando portada…
-      </span>
+      </output>
     } @else if (coverState() === 'error') {
-      <span class="cover-status" role="status">No se pudo cargar la portada.</span>
+      <output class="cover-status">No se pudo cargar la portada.</output>
     }
     <img
       #cover
