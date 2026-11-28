@@ -4,7 +4,9 @@
   </div>
 
   <form class="row" (ngSubmit)="create()" novalidate>
+    <label class="visually-hidden" for="new-tag-name">Nombre del tag nuevo</label>
     <input
+      id="new-tag-name"
       class="tag-input"
       type="text"
       name="newTag"
@@ -42,7 +44,9 @@
             <tr>
               <td>
                 @if (editingId() === tag.id) {
+                  <label class="visually-hidden" for="tag-edit-name">Editar nombre del tag</label>
                   <input
+                    id="tag-edit-name"
                     type="text"
                     [ngModel]="editingName()"
                     (ngModelChange)="editingName.set($event)"

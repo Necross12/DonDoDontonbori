@@ -42,6 +42,16 @@ describe('ComicForm', () => {
     expect(component.form.controls.status.value).toBe('ongoing');
   });
 
+  it('asocia una etiqueta visible a cada campo del formulario', () => {
+    const fields = fixture.nativeElement.querySelectorAll(
+      'input[id], textarea[id], select[id]',
+    ) as NodeListOf<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+
+    for (const field of fields) {
+      expect(fixture.nativeElement.querySelector(`label[for="${field.id}"]`)).not.toBeNull();
+    }
+  });
+
   it('exige una sinopsis de al menos 20 caracteres', () => {
     component.form.controls.synopsis.setValue('muy corta');
 
