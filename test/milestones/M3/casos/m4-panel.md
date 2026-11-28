@@ -89,14 +89,14 @@ Si RN-06 prohíbe reabrir un cómic `completed`, esas dos transiciones son un de
 
 ### EST-01: Transiciones válidas del estado de publicación
 
-| Campo                | Valor                                                                                                                                  |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Requerimiento        | RF-12 (desarrollo: KAN-17)                                                                                                             |
-| Módulo / responsable | M4 – Diego Gómez                                                                                                                       |
-| Técnica              | ST                                                                                                                                     |
-| Nivel                | Unitaria, Integración, E2E                                                                                                             |
-| Prioridad            | Media                                                                                                                                  |
-| Archivo de prueba    | `test/integracion/panel/editar-comic.test.ts`, `test/unitarias/panel/comic-form.test.ts`, `test/aceptacion/panel/panel-comics.test.ts` |
+| Campo                | Valor                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Requerimiento        | RF-12 (desarrollo: KAN-17)                                                                                                      |
+| Módulo / responsable | M4 – Diego Gómez                                                                                                                |
+| Técnica              | ST                                                                                                                              |
+| Nivel                | Unitaria, Integración, E2E                                                                                                      |
+| Prioridad            | Media                                                                                                                           |
+| Archivo de prueba    | `test/integracion/panel/editar-comic.test.ts`, `test/unitarias/panel/comic-form.test.ts`, `test/aceptacion/panel/panel.feature` |
 
 **Precondiciones**
 
