@@ -1,0 +1,6 @@
+caso,descripcion,name,expected_status
+TAG-02,nombre vacío,,400
+TAG-02,nombre de 1 carácter (mínimo),a,201
+TAG-02,nombre de 40 caracteres (máximo),aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,201
+TAG-02,nombre de 41 caracteres,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,400
+TAG-02,nombre con solo espacios,"   ",400
