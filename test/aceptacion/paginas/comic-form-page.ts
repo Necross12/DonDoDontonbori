@@ -35,6 +35,14 @@ export class ComicFormPage {
     await this.page.goto('/panel/comics/nuevo');
   }
 
+  /** Mensaje de error que muestra el campo con esa etiqueta ("Título", "Sinopsis"...). */
+  errorDe(etiqueta: string): Locator {
+    return this.page
+      .locator('.field')
+      .filter({ has: this.page.getByText(etiqueta, { exact: true }) })
+      .locator('.error');
+  }
+
   tag(nombre: string): Locator {
     return this.page.getByRole('group', { name: 'Tags' }).getByRole('checkbox', { name: nombre });
   }

@@ -1,10 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
 
 /**
- * Page Object de "Mis cómics" (/panel/comics), del buscador del header que filtra la lista
- * y del diálogo de confirmación que aparece al eliminar.
+ * Page Object de "Mis cómics" (/panel/comics, src/app/pages/admin/comic-list/), del buscador del
+ * header que filtra la lista y del diálogo de confirmación que aparece al eliminar.
  */
-export class PanelComicsPage {
+export class ComicListPage {
   readonly buscador: Locator;
   readonly dialogo: Locator;
   readonly sinResultados: Locator;
