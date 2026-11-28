@@ -1,6 +1,5 @@
 @if (loading()) {
   <app-data-state kind="loading" message="Cargando capítulo…" />
-
 } @else if (error(); as err) {
   <app-data-state
     kind="error"
@@ -10,7 +9,6 @@
   >
     <a class="link" routerLink="/catalogo">Volver a la lista</a>
   </app-data-state>
-
 } @else if (comic(); as c) {
   @if (chapter(); as ch) {
     <section class="reader">
@@ -35,12 +33,9 @@
         </div>
       </header>
 
-      <!-- <app-pdf-viewer class="viewer" [url]="ch.pdfUrl" [title]="c.title + ' - ' + ch.label" /> -->
-
       <!-- ⚠️🦁Aquí ira el botón de selección de formato 🦁⚠️ -->
       @if (ch.type === 'pdf') {
         <app-pdf-viewer class="viewer" [url]="ch.pdfUrl!" [title]="c.title + ' - ' + ch.label" />
-
       } @else {
         <div class="image-strip viewer">
           @for (url of ch.imageUrls; track url) {
@@ -49,7 +44,6 @@
         </div>
       }
     </section>
-
   } @else {
     <app-data-state kind="empty" message="Capítulo no encontrado.">
       <a class="link" [routerLink]="['/comics', c.id]">Volver al cómic</a>
