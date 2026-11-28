@@ -51,7 +51,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   const user = await User.findOne({ email }).select('+password +tokenVersion');
   const valid = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 
-  if (!user || !user.password || !valid) {
+  if (!user?.password || !valid) {
     res.status(401).json({ success: false, message: BAD_CREDENTIALS });
     return;
   }

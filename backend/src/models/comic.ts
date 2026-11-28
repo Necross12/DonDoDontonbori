@@ -74,9 +74,11 @@ const comicSchema = new Schema<IComic>(
         out['id'] = out['_id'];
         delete out['_id'];
         delete out['__v'];
-        if (out['owner']) {
-          out['owner'] = String(out['owner']);
-          out['ownerId'] = out['owner']; // nombre que espera el frontend
+        const owner = out['owner'];
+        if (owner instanceof mongoose.Types.ObjectId || typeof owner === 'string') {
+          const ownerId = owner.toString();
+          out['owner'] = ownerId;
+          out['ownerId'] = ownerId; // nombre que espera el frontend
         }
         return out;
       },

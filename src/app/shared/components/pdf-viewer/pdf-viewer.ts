@@ -1,13 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
-const ALLOWED_PROTOCOLS = ['http:', 'https:', 'blob:'];
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'blob:']);
 
 /** Evita cargar en el iframe esquemas ejecutables como javascript: o data:. */
 function isAllowedUrl(url: string): boolean {
   // La base solo sirve para resolver rutas relativas como /comics/.../capitulo.pdf
   return URL.canParse(url, 'http://localhost')
-    ? ALLOWED_PROTOCOLS.includes(new URL(url, 'http://localhost').protocol)
+    ? ALLOWED_PROTOCOLS.has(new URL(url, 'http://localhost').protocol)
     : false;
 }
 
