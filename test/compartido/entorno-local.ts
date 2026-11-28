@@ -81,6 +81,11 @@ async function cargarDatos(): Promise<number> {
     return { ...comics[i % comics.length], _id: `perf-${numero}`, title: `Perf ${numero}` };
   });
   await Comic.insertMany([...comics, ...extra]);
+
+  // Un tag por cada género de los cómics de prueba: el formulario del panel pide al menos uno
+  const { default: Tag } = await import('../../backend/src/models/tag');
+  const generos = [...new Set(comics.flatMap((comic) => comic.genres))];
+  await Tag.insertMany(generos.map((name) => ({ name })));
   return Comic.countDocuments();
 }
 

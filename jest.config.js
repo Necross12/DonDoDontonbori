@@ -14,6 +14,14 @@ const archivosConUmbral = [
   'src/app/pages/comics/favorites/favorites.ts',
   'src/app/pages/not-found/not-found.ts',
   'src/app/pages/forbidden/forbidden/forbidden.ts',
+  // M4 · Panel de cómics y tags (Diego Gómez)
+  'src/app/pages/admin/comic-form/comic-form.ts',
+  'src/app/shared/validators/form-validators.ts',
+  'src/app/shared/validators/comic-validators.ts',
+  'src/app/shared/services/tag-services.ts',
+  'backend/src/controllers/comicController.ts',
+  'backend/src/controllers/tagController.ts',
+  'backend/src/validators/schemas.ts',
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 

@@ -75,3 +75,6 @@ node_modules/
 /.scannerwork/
 /Instrucones/
 /docs/
+
+# Pruebas generadas por playwright-bdd (bddgen) a partir de los .feature
+/.features-gen/

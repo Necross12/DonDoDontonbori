@@ -1,6 +1,6 @@
 # Pruebas de DonDoDontonbori
 
-Todas las pruebas del curso viven en `test/`. Las unitarias y de integración son de **Jest** (TypeScript) y las de aceptación de **Playwright**; todas se llaman `*.test.ts`.
+Todas las pruebas del curso viven en `test/`. Las unitarias y de integración son de **Jest** (TypeScript) y las de aceptación de **Playwright**; todas se llaman `*.test.ts`, salvo los escenarios Gherkin (`*.feature`) que corre playwright-bdd.
 
 ## Estructura
 
@@ -21,29 +21,33 @@ test/
 │   └── <elemento>/
 ├── aceptacion/            # Playwright
 │   ├── paginas/           # Page Objects (login-page.ts es el ejemplo a copiar)
+│   ├── panel/             # panel.feature + pasos/ (step definitions de playwright-bdd)
 │   └── <elemento>/
 ├── rendimiento/           # JMeter (.jmx), datos/ y evidencia/ de las corridas hechas a mano
 ```
 
 Cada elemento tiene una carpeta con su archivo de prueba, una carpeta `datos/` con CSV si la prueba es parametrizada y, si aplica, un `.md` con su matriz.
 
-| Nivel       | Elemento                                 | Archivo                       | Casos                                                          | Responsable           |
-| ----------- | ---------------------------------------- | ----------------------------- | -------------------------------------------------------------- | --------------------- |
-| Unitaria    | Guards de rutas                          | `unitarias/guards/`           | NAV-02 a NAV-04                                                | Rogelio Sosa (KAN-82) |
-| Unitaria    | Favoritos (servicio y página)            | `unitarias/favoritos/`        | FAV-01, FAV-03 a FAV-05, FAV-07, FAV-08                        | Rogelio Sosa (KAN-82) |
-| Unitaria    | Directiva de roles                       | `unitarias/directiva-roles/`  | NAV-05                                                         | Rogelio Sosa (KAN-82) |
-| Unitaria    | Páginas 404 y 403                        | `unitarias/paginas-estado/`   | NAV-01, NAV-02                                                 | Rogelio Sosa (KAN-69) |
-| Unitaria    | Formulario de registro                   | `unitarias/registro/`         | AUTH-02, AUTH-06, AUTH-15                                      | KAN-74                |
-| Unitaria    | Validadores del backend                  | `unitarias/validadores/`      | AUTH-02, AUTH-05, AUTH-06, AUTH-09, AUTH-14                    | KAN-74                |
-| Integración | Autenticación (`/auth`)                  | `integracion/autenticacion/`  | AUTH-01, AUTH-02, AUTH-04 a AUTH-09, AUTH-11, AUTH-14          | KAN-83                |
-| Integración | Cómics (`/comics`)                       | `integracion/comics/`         | DET-01, DET-05, LEC-06, PAN-01, PAN-04, PAN-05, PAN-10, PAN-11 | KAN-87, KAN-89        |
-| Integración | Capítulos                                | `integracion/capitulos/`      | UP-01, UP-08 a UP-10                                           | KAN-89                |
-| Integración | Favoritos (`/favorites`)                 | `integracion/favoritos/`      | FAV-01 a FAV-09                                                | Rogelio Sosa (KAN-91) |
-| Integración | Notificaciones                           | `integracion/notificaciones/` | RF-09                                                          | Rogelio Sosa (KAN-91) |
-| Integración | Tiempo real                              | `integracion/tiempo-real/`    | RT-04, RT-05                                                   | Rogelio Sosa (KAN-91) |
-| Aceptación  | Portada (humo)                           | `aceptacion/portada/`         | —                                                              | —                     |
-| Aceptación  | Entrar y salir como lector               | `aceptacion/autenticacion/`   | AUTH-11                                                        | KAN-84                |
-| Rendimiento | Carga, estrés, picos y aviso de capítulo | `rendimiento/`                | PERF-01 a PERF-05                                              | Rogelio Sosa (KAN-71) |
+| Nivel       | Elemento                                                        | Archivo                          | Casos                                                                    | Responsable           |
+| ----------- | --------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------ | --------------------- |
+| Unitaria    | Guards de rutas                                                 | `unitarias/guards/`              | NAV-02 a NAV-04                                                          | Rogelio Sosa (KAN-82) |
+| Unitaria    | Favoritos (servicio y página)                                   | `unitarias/favoritos/`           | FAV-01, FAV-03 a FAV-05, FAV-07, FAV-08                                  | Rogelio Sosa (KAN-82) |
+| Unitaria    | Directiva de roles                                              | `unitarias/directiva-roles/`     | NAV-05                                                                   | Rogelio Sosa (KAN-82) |
+| Unitaria    | Páginas 404 y 403                                               | `unitarias/paginas-estado/`      | NAV-01, NAV-02                                                           | Rogelio Sosa (KAN-69) |
+| Unitaria    | Formulario de registro                                          | `unitarias/registro/`            | AUTH-02, AUTH-06, AUTH-15                                                | KAN-74                |
+| Unitaria    | Validadores del backend                                         | `unitarias/validadores/`         | AUTH-02, AUTH-05, AUTH-06, AUTH-09, AUTH-14                              | KAN-74                |
+| Unitaria    | Panel: validadores, esquemas, TagServices y formulario de cómic | `unitarias/panel/`               | PAN-01, PAN-03, PAN-04 a PAN-09, EST-01, EST-02, TAG-01, TAG-02          | Diego Gómez (KAN-68)  |
+| Integración | Autenticación (`/auth`)                                         | `integracion/autenticacion/`     | AUTH-01, AUTH-02, AUTH-04 a AUTH-09, AUTH-11, AUTH-14                    | KAN-83                |
+| Integración | Cómics (`/comics`)                                              | `integracion/comics/`            | DET-01, DET-05, LEC-06, PAN-01, PAN-04, PAN-05, PAN-10, PAN-11           | KAN-87, KAN-89        |
+| Integración | Capítulos                                                       | `integracion/capitulos/`         | UP-01, UP-08 a UP-10                                                     | KAN-89                |
+| Integración | Favoritos (`/favorites`)                                        | `integracion/favoritos/`         | FAV-01 a FAV-09                                                          | Rogelio Sosa (KAN-91) |
+| Integración | Notificaciones                                                  | `integracion/notificaciones/`    | RF-09                                                                    | Rogelio Sosa (KAN-91) |
+| Integración | Tiempo real                                                     | `integracion/tiempo-real/`       | RT-04, RT-05                                                             | Rogelio Sosa (KAN-91) |
+| Integración | Panel: editar, estado y eliminar cómics; tags; valores límite   | `integracion/panel/`             | PAN-01 a PAN-06, PAN-09, EST-01, EST-02, RET-01, RET-02, TAG-01 a TAG-03 | Diego Gómez (KAN-68)  |
+| Aceptación  | Portada (humo)                                                  | `aceptacion/portada/`            | —                                                                        | —                     |
+| Aceptación  | Entrar y salir como lector                                      | `aceptacion/autenticacion/`      | AUTH-11                                                                  | KAN-84                |
+| Aceptación  | Panel: crear, formulario inválido, editar estado y eliminar     | `aceptacion/panel/panel.feature` | PAN-01, PAN-07, EST-01, RET-01                                           | Diego Gómez (KAN-90)  |
+| Rendimiento | Carga, estrés, picos y aviso de capítulo                        | `rendimiento/`                   | PERF-01 a PERF-05                                                        | Rogelio Sosa (KAN-71) |
 
 ## Cómo correrlas
 
@@ -52,7 +56,7 @@ Cada elemento tiene una carpeta con su archivo de prueba, una carpeta `datos/` c
 | `npm test`                 | Todas las pruebas: Jest (unitarias + integración) y después Playwright                             |
 | `npm run test:unit`        | Solo las unitarias de Jest                                                                         |
 | `npm run test:integration` | Solo las de integración de Jest                                                                    |
-| `npm run test:playwright`  | Solo Playwright                                                                                    |
+| `npm run test:playwright`  | Solo Playwright: genera las pruebas de los `.feature` (`bddgen`) y corre todo                      |
 | `npm run test:jest`        | Jest completo con cobertura (texto, HTML y lcov) y umbral de 80 %; es lo que corre CI              |
 | `npm run test:coverage`    | Resumen de cobertura de Jest en la terminal                                                        |
 | `npm run test:docs`        | Genera cobertura de Jest y el reporte HTML/capturas de Playwright bajo `docs/`                     |
@@ -63,10 +67,13 @@ Por nivel:
 
 - **Unitaria** (Jest): `npm run test:unit`. Ejemplo a copiar: `unitarias/guards/guest-guard.test.ts`.
 - **Integración** (Jest + Supertest, MongoDB en memoria): `npm run test:integration`. Ejemplo: `integracion/favoritos/favorites.test.ts`; la app y la base de datos de prueba salen de `integracion/configuracion/`.
-- **Aceptación / E2E** (Playwright): `npm run test:playwright`. Ejemplo con Page Object: `aceptacion/autenticacion/sesion.test.ts` + `aceptacion/paginas/login-page.ts`.
+- **Aceptación / E2E** (Playwright): `npm run test:playwright`. Ejemplo con Page Object: `aceptacion/autenticacion/sesion.test.ts` + `aceptacion/paginas/login-page.ts`. Ejemplo con Gherkin: `aceptacion/panel/panel.feature` + `aceptacion/panel/pasos/panel.steps.ts`.
 - **Cobertura**: `npm run test:jest`. El umbral de 80 % (líneas, ramas, funciones y sentencias) se aplica por archivo a los listados en `archivosConUmbral` de `jest.config.js`; al cubrir un archivo nuevo, agréguenlo ahí.
 
-Para las pruebas E2E se usa Playwright en lugar de Selenium: corre en el mismo proyecto TypeScript, levanta solo el frontend y la API y ya está en CI. Los escenarios se escriben como pruebas con Page Objects en vez de archivos `.feature`.
+Para las pruebas E2E se usa Playwright en lugar de Selenium: corre en el mismo proyecto TypeScript, levanta solo el frontend y la API y ya está en CI. Hay dos formas de escribirlas:
+
+- **Prueba normal** (`*.test.ts`, proyecto `chromium`): un `test()` que usa los Page Objects.
+- **Escenario Gherkin** (`*.feature` en español, proyecto `bdd`): con [playwright-bdd](https://vitalets.github.io/playwright-bdd/). Los pasos (`Dado`, `Cuando`, `Entonces`) se implementan en una carpeta `pasos/` junto al `.feature`; `pasos/fixtures.ts` entrega los Page Objects a cada paso. `bddgen` genera las pruebas en `.features-gen/` (ignorada por Git) antes de correr Playwright; si un paso del `.feature` no tiene step definition, `bddgen` falla y dice cuál falta.
 
 Playwright levanta solo el frontend (`npm run start`) y la API de pruebas (`test/compartido/entorno-local.ts`). El puerto 3000 tiene que estar libre: la API de pruebas nunca se conecta a la base de datos real.
 

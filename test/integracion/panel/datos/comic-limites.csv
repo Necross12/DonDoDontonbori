@@ -1,0 +1,18 @@
+caso,descripcion,campo,cantidad,expected_status
+PAN-04,título de 2 caracteres,title,2,400
+PAN-04,título de 3 caracteres (mínimo),title,3,201
+PAN-04,título de 80 caracteres (máximo),title,80,201
+PAN-04,título de 81 caracteres,title,81,400
+PAN-05,descripción de 19 caracteres,description,19,400
+PAN-05,descripción de 20 caracteres (mínimo),description,20,201
+PAN-05,descripción de 500 caracteres (máximo),description,500,201
+PAN-05,descripción de 501 caracteres,description,501,400
+PAN-06,0 géneros,genres,0,400
+PAN-06,1 género (mínimo),genres,1,201
+PAN-06,10 géneros (máximo),genres,10,201
+PAN-06,11 géneros,genres,11,400
+PAN-09,portada de 0.7 MB en base64,portada_bytes,734003,201
+PAN-09,portada de 749 982 bytes (la más grande que cabe en 1 000 000 caracteres),portada_bytes,749982,201
+PAN-09,portada de 749 983 bytes (ya no cabe),portada_bytes,749983,400
+PAN-09,portada de 1 MB (el cuerpo JSON pasa de 1 MB),portada_bytes,1048576,413
+PAN-09,portada de 5 MB (el máximo del formulario),portada_bytes,5242880,413

@@ -1,0 +1,15 @@
+caso,descripcion,validador,valor,error
+PAN-07,título con solo espacios,form.notBlank,"   ",blank
+PAN-07,título vacío (lo revisa required),form.notBlank,,
+PAN-07,título con texto,form.notBlank,Ben 10,
+PAN-07,título con solo espacios,comic.noBlank,"   ",blank
+PAN-07,título vacío (lo revisa required),comic.noBlank,,
+PAN-07,título con texto y espacios alrededor,comic.noBlank," Ben 10 ",
+PAN-01,dos nombres de 2 o más caracteres,form.namesList,"Ana, Luis",
+PAN-01,un nombre de 1 carácter (límite inferior),form.namesList,"A, Luis",names
+PAN-01,un nombre de 2 caracteres (límite),form.namesList,"Al, Luis",
+PAN-01,solo comas,form.namesList,", ,",names
+PAN-01,vacío (lo revisa required),form.namesList,,
+PAN-01,dos nombres de 2 o más caracteres,comic.namesList,"Ana, Luis",
+PAN-01,un nombre de 1 carácter (límite inferior),comic.namesList,"A, Luis",names
+PAN-01,solo comas (comic-validators no lo marca),comic.namesList,", ,",
