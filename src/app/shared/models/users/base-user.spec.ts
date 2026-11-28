@@ -1,7 +1,7 @@
 import { BaseUser } from './base-user';
 
 describe('BaseUser', () => {
-  it('should create an instance', () => {
-    expect(new BaseUser()).toBeTruthy();
+  it('should retain its role', () => {
+    expect(new BaseUser('reader').role).toBe('reader');
   });
 });
