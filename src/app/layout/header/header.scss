@@ -50,6 +50,13 @@
   }
 }
 
+.filter-label {
+  padding-right: 0.4rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .filter-select {
   appearance: none;
   -webkit-appearance: none;
@@ -95,24 +102,6 @@
 
   &::placeholder {
     color: var(--muted);
-  }
-}
-
-.btn-clear {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  padding: 0;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--text);
-    background: var(--surface-hover);
   }
 }
 
@@ -171,15 +160,6 @@
       outline-offset: 2px;
     }
   }
-}
-
-.nav-links .user {
-  max-width: 9rem;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (max-width: 760px) {

@@ -3,10 +3,11 @@
 
   <form class="search-form" (submit)="$event.preventDefault()">
     <div class="search-container">
+      <label class="filter-label" for="search-criterion">Buscar por:</label>
       <select
         class="filter-select"
+        id="search-criterion"
         name="criterion"
-        aria-label="Criterio de búsqueda"
         [ngModel]="search.criterion()"
         (ngModelChange)="search.setCriterion($event)"
       >
@@ -25,11 +26,6 @@
           [ngModel]="search.text()"
           (ngModelChange)="search.setText($event)"
         />
-        <!-- @if (search.text()) {
-          <button class="btn-clear" type="button" title="Limpiar búsqueda" (click)="search.clear()">
-            ✕
-          </button>
-        } -->
       </div>
     </div>
   </form>
@@ -45,7 +41,6 @@
       <a routerLink="/panel" routerLinkActive="active">Panel</a>
     </li>
     @if (session.isLoggedIn()) {
-      <!-- <li class="user" [attr.title]="session.user()?.email">{{ session.userName() }}</li> -->
       <li><app-notifications-bell /></li>
       <li><app-connection-status /></li>
       <li><button type="button" class="btn btn-logout" (click)="logout()">Salir</button></li>
