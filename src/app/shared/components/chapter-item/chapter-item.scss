@@ -35,6 +35,9 @@
 }
 
 .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--accent);
   font-weight: 600;
 }
@@ -47,10 +50,4 @@
   .title {
     display: none;
   }
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
