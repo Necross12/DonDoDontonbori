@@ -1,13 +1,7 @@
-<span
-  class="conn"
-  role="status"
-  aria-live="polite"
-  [attr.data-status]="realtime.status()"
-  [attr.title]="hint()"
->
+<output class="conn" [attr.data-status]="realtime.status()" [attr.title]="hint()">
   <span class="dot" aria-hidden="true"></span>
   <span class="text">{{ label() }}</span>
   @if (realtime.status() === 'disconnected') {
     <button type="button" class="retry" (click)="realtime.retry()">Reintentar</button>
   }
-</span>
+</output>

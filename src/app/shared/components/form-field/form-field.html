@@ -6,6 +6,6 @@
   @if (error(); as text) {
     <small class="error" role="alert">{{ text }}</small>
   } @else if (pending()) {
-    <small class="muted" role="status">Verificando…</small>
+    <output class="muted"><small>Verificando…</small></output>
   }
 </div>

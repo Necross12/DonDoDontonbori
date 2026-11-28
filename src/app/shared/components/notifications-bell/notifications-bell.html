@@ -15,7 +15,7 @@
 </button>
 
 @if (isOpen()) {
-  <div class="panel" role="dialog" aria-label="Notificaciones">
+  <dialog class="panel" open aria-label="Notificaciones">
     <h2>Notificaciones</h2>
 
     <div class="list">
@@ -23,18 +23,18 @@
         <app-notification-item [notification]="item" [compact]="true" (opened)="close()" />
       } @empty {
         @if (notifications.status() === 'loading') {
-          <p class="note" role="status">Cargando…</p>
+          <output class="note">Cargando…</output>
         } @else if (notifications.status() === 'error') {
           <p class="note" role="alert">
             No se pudieron cargar.
             <button type="button" class="retry" (click)="notifications.load()">Reintentar</button>
           </p>
         } @else {
-          <p class="note" role="status">No tienes notificaciones.</p>
+          <output class="note">No tienes notificaciones.</output>
         }
       }
     </div>
 
     <a class="see-all" routerLink="/notificaciones" (click)="close()">Ver más →</a>
-  </div>
+  </dialog>
 }

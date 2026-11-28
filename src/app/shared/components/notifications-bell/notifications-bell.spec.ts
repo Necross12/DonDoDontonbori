@@ -15,18 +15,20 @@ const notice = (id: string): AppNotification => ({
 describe('NotificationsBell', () => {
   const recent = signal<AppNotification[]>([]);
   const unreadCount = signal(0);
+  const status = signal<'loading' | 'error' | 'ready'>('ready');
   let fixture: ComponentFixture<NotificationsBell>;
 
   beforeEach(async () => {
     recent.set([notice('a'), notice('b')]);
     unreadCount.set(2);
+    status.set('ready');
     await TestBed.configureTestingModule({
       imports: [NotificationsBell],
       providers: [
         provideRouter([{ path: '**', children: [] }]),
         {
           provide: NotificationsServices,
-          useValue: { recent, unreadCount, status: signal('ready'), markAsRead: vi.fn() },
+          useValue: { recent, unreadCount, status, markAsRead: vi.fn() },
         },
       ],
     }).compileComponents();
@@ -36,7 +38,7 @@ describe('NotificationsBell', () => {
 
   const find = <T extends HTMLElement>(selector: string): T | null =>
     fixture.nativeElement.querySelector(selector);
-  const dialog = () => find('[role="dialog"]');
+  const dialog = () => find<HTMLDialogElement>('dialog.panel');
 
   async function open(): Promise<void> {
     find('.bell')!.click();
@@ -58,8 +60,8 @@ describe('NotificationsBell', () => {
 
     await open();
 
-    expect(dialog()!.querySelectorAll('app-notification-item').length).toBe(2);
-    expect(dialog()!.querySelectorAll('.item.compact').length).toBe(2);
+    expect(dialog()!.querySelectorAll('app-notification-item')).toHaveLength(2);
+    expect(dialog()!.querySelectorAll('.item.compact')).toHaveLength(2);
     const link = dialog()!.querySelector('.see-all')!;
     expect(link.getAttribute('href')).toBe('/notificaciones');
     expect(link.textContent?.trim()).toBe('Ver más →');
@@ -71,7 +73,16 @@ describe('NotificationsBell', () => {
 
     await open();
 
-    expect(dialog()!.textContent).toContain('No tienes notificaciones.');
+    expect(dialog()!.querySelector('output')?.textContent).toContain('No tienes notificaciones.');
+  });
+
+  it('muestra la carga en un output', async () => {
+    recent.set([]);
+    status.set('loading');
+
+    await open();
+
+    expect(dialog()!.querySelector('output')?.textContent).toContain('Cargando…');
   });
 
   it('no oscurece la pantalla ni se anuncia como modal', async () => {
