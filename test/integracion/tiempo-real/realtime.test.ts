@@ -41,6 +41,12 @@ const rejection = (token?: string): Promise<string> => {
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+/** El aviso sale después de responder 201: se espera a que llegue en vez de un tiempo fijo. */
+async function waitUntil(condition: () => boolean, timeoutMs = 5_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!condition() && Date.now() < deadline) await wait(25);
+}
+
 const publishers = {
   pdf: (user: TestUser) =>
     request(app.url)
@@ -108,7 +114,9 @@ describe('Aviso de capítulo nuevo en tiempo real (RF-09)', () => {
       const otherTab = await openTab(other);
 
       const response = await publishers[type](publisher);
-      await wait(300);
+      await waitUntil(() => followerTabs.every((tab) => tab.notices.length > 0));
+      // Margen para que un aviso de más (duplicado o a quien no toca) también se note
+      await wait(200);
 
       expect(response.status).toBe(201);
       const notice = expect.objectContaining({
