@@ -1,7 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
+import { defineBddProject } from 'playwright-bdd';
 
 /**
- * Pruebas de aceptación: test/aceptacion/**\/*.test.ts
+ * Pruebas de aceptación:
+ *  - test/aceptacion/**\/*.test.ts      pruebas de Playwright normales (proyecto "chromium")
+ *  - test/aceptacion/**\/*.feature      escenarios Gherkin con playwright-bdd (proyecto "bdd");
+ *    sus step definitions están en test/aceptacion/**\/pasos/*.ts. `npx bddgen` genera las
+ *    pruebas en .features-gen/ antes de correr Playwright (lo hace `npm run test:playwright`).
  * See https://playwright.dev/docs/test-configuration.
  */
 
@@ -9,8 +14,6 @@ import { defineConfig, devices } from '@playwright/test';
 const documentar = process.env['npm_lifecycle_event'] === 'test:docs' || !!process.env['CI'];
 
 export default defineConfig({
-  testDir: './test/aceptacion',
-  testMatch: '**/*.test.ts',
   // Capturas, trazas y resultados de cada prueba
   outputDir: './docs/capturas/playwright',
   /* Run tests in files in parallel */
@@ -27,12 +30,30 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4200',
     trace: 'on-first-retry',
-    screenshot: documentar ? 'on' : 'only-on-failure',
+    // Página completa, para que la evidencia muestre también los errores de arriba del formulario
+    screenshot: { mode: documentar ? 'on' : 'only-on-failure', fullPage: true },
   },
 
   // Solo Chromium: las pruebas comparten la misma API en memoria, y cerrar sesión en un navegador
   // invalida el token de la misma cuenta en los demás.
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      testDir: './test/aceptacion',
+      testMatch: '**/*.test.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      ...defineBddProject({
+        name: 'bdd',
+        features: 'test/aceptacion/**/*.feature',
+        steps: 'test/aceptacion/**/pasos/*.ts',
+        outputDir: '.features-gen',
+        language: 'es',
+      }),
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 
   webServer: [
     {

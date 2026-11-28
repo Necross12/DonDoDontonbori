@@ -16,6 +16,8 @@ export default defineConfig([
     // Reportes generados por Jest y Playwright (cobertura HTML, capturas)
     'docs',
     'test/docs',
+    // Pruebas que genera playwright-bdd a partir de los .feature
+    '.features-gen',
     'test/rendimiento/evidencia',
     '**/*.spec.ts',
   ]),
