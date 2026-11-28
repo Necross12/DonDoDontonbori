@@ -44,7 +44,7 @@ describe('Notifications', () => {
   const markAll = () => element().querySelector<HTMLButtonElement>('.mark-all')!;
 
   it('lista todas, no solo las 6 recientes', () => {
-    expect(element().querySelectorAll('app-notification-item').length).toBe(8);
+    expect(element().querySelectorAll('app-notification-item')).toHaveLength(8);
   });
 
   it('permite marcar todas como leídas', () => {

@@ -21,7 +21,7 @@ export const noBlank: ValidatorFn = (control: AbstractControl): ValidationErrors
 
 /** Ruta dentro de /public: empieza con "/", sin "..", y con una extensión permitida. */
 export function publicAsset(extensions: readonly string[]): ValidatorFn {
-  const pattern = new RegExp(`^/[\\w\\-./]+\\.(${extensions.join('|')})$`, 'i');
+  const pattern = new RegExp(String.raw`^/[\w\-./]+\.(${extensions.join('|')})$`, 'i');
   return (control) => {
     const value = String(control.value ?? '').trim();
     if (!value) return null; // required se encarga de vacío

@@ -50,6 +50,8 @@ describe('Login', () => {
   });
 
   it('no llama a la API si el formulario es inválido', () => {
+    expect(component.form.invalid).toBe(true);
+
     component.submit();
 
     http.expectNone(`${environment.authUrl}/auth/login`);
