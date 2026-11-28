@@ -7,15 +7,18 @@
       <p class="alert" role="alert">{{ message }}</p>
     }
 
-    <app-form-field label="Nombre o nickname" inputId="reg-name" [control]="form.controls.name">
+    <app-form-field [control]="form.controls.name">
+      <label for="reg-name">Nombre o nickname</label>
       <input id="reg-name" type="text" formControlName="name" autocomplete="nickname" />
     </app-form-field>
 
-    <app-form-field label="Correo" inputId="reg-email" [control]="form.controls.email">
+    <app-form-field [control]="form.controls.email">
+      <label for="reg-email">Correo</label>
       <input id="reg-email" type="email" formControlName="email" autocomplete="email" />
     </app-form-field>
 
-    <app-form-field label="Contraseña" inputId="reg-password" [control]="form.controls.password">
+    <app-form-field [control]="form.controls.password">
+      <label for="reg-password">Contraseña</label>
       <input
         id="reg-password"
         type="password"
@@ -24,11 +27,8 @@
       />
     </app-form-field>
 
-    <app-form-field
-      label="Repetir contraseña"
-      inputId="reg-confirm"
-      [control]="form.controls.confirm"
-    >
+    <app-form-field [control]="form.controls.confirm">
+      <label for="reg-confirm">Repetir contraseña</label>
       <input
         id="reg-confirm"
         type="password"

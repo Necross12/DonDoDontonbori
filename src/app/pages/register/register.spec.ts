@@ -32,6 +32,18 @@ describe('Register', () => {
     expect(component).toBeTruthy();
   });
 
+  it('asocia una etiqueta a cada campo de texto', () => {
+    const fieldIds = ['reg-name', 'reg-email', 'reg-password', 'reg-confirm'];
+
+    for (const id of fieldIds) {
+      const input = fixture.nativeElement.querySelector(`#${id}`);
+      const label = fixture.nativeElement.querySelector(`label[for="${id}"]`);
+
+      expect(input).not.toBeNull();
+      expect(label).not.toBeNull();
+    }
+  });
+
   it('acepta un nombre de 1 carácter pero no uno en blanco', () => {
     component.form.patchValue({ name: 'A' });
     expect(component.form.controls.name.valid).toBe(true);
