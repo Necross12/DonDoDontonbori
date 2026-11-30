@@ -1,0 +1,8 @@
+caso,descripcion,capitulo,muestra,anterior,siguiente
+LEC-02,primer capítulo (límite inferior),1,Capítulo 01,,2
+LEC-02,segundo capítulo (límite inferior + 1),2,Capítulo 02,1,3
+LEC-01,penúltimo capítulo (límite superior − 1),17,Capítulo 17,16,18
+LEC-01,último capítulo (límite superior),18,Capítulo 18,17,
+LEC-03,capítulo 0 (límite inferior − 1),0,,,
+LEC-03,capítulo 19 (límite superior + 1),19,,,
+LEC-03,capítulo que no es un número,abc,,,

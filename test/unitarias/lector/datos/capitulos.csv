@@ -1,0 +1,14 @@
+caso,descripcion,number,title,type,pdfUrl,imageUrls,fileName,size,label,typeLabel,thumbnail,pageCount,displayName
+DET-06,primer capítulo en PDF (límite inferior y un dígito),1,Inicio,pdf,/comics/initial-d/chapters/Initial_D_1.pdf,,,,Capítulo 01,PDF,,0,Initial_D_1.pdf
+DET-06,capítulo 9 (último de un dígito),9,Nueve,pdf,/comics/initial-d/chapters/Initial_D_9.pdf,,,,Capítulo 09,PDF,,0,Initial_D_9.pdf
+DET-06,capítulo 10 (primero de dos dígitos),10,Diez,pdf,/comics/initial-d/chapters/Initial_D_10.pdf,,,,Capítulo 10,PDF,,0,Initial_D_10.pdf
+DET-06,capítulo 100 (tres dígitos sin recortar),100,Cien,pdf,/comics/serie/chapters/100.pdf,,,,Capítulo 100,PDF,,0,100.pdf
+DET-06,capítulo de imágenes: miniatura y número de páginas,2,Páginas,images,,https://s3.test/p1.jpg|https://s3.test/p2.jpg|https://s3.test/p3.jpg,,,Capítulo 02,Imágenes,https://s3.test/p1.jpg,3,Capítulo 02
+DET-06,capítulo de imágenes con 1 página (mínimo),3,Una página,images,,https://s3.test/unica.png,,,Capítulo 03,Imágenes,https://s3.test/unica.png,1,Capítulo 03
+DET-06,capítulo de imágenes sin páginas (0),12,Sin páginas,images,,,,,Capítulo 12,Imágenes,,0,Capítulo 12
+DET-06,nombre del archivo que manda el backend,4,Con nombre,pdf,https://s3.test/comics/x/capitulos/4/archivo.pdf,,original.pdf,2048,Capítulo 04,PDF,,0,original.pdf
+DET-06,URL con espacios codificados,5,Codificado,pdf,/uploads/mi%20capitulo.pdf,,,,Capítulo 05,PDF,,0,mi capitulo.pdf
+DET-06,URL con parámetros de consulta,6,Consulta,pdf,/uploads/cap6.pdf?v=2,,,,Capítulo 06,PDF,,0,cap6.pdf
+DET-06,URL con una codificación inválida,7,Inválido,pdf,/uploads/%E0%A4%A.pdf,,,,Capítulo 07,PDF,,0,%E0%A4%A.pdf
+DET-06,URL que termina en diagonal,8,Sin archivo,pdf,/uploads/,,,,Capítulo 08,PDF,,0,Capítulo 08.pdf
+DET-06,PDF sin URL,11,Sin URL,pdf,,,,,Capítulo 11,PDF,,0,Capítulo 11

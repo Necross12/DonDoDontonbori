@@ -1,0 +1,84 @@
+{
+  "completo": {
+    "id": "absolute-batman",
+    "title": "Absolute Batman",
+    "description": "Una versión distinta de Gotham y de Bruce Wayne, sin fortuna ni mayordomo.",
+    "cover": "/comics/absolute-batman/cover/absolute-batman.jpg",
+    "publisher": "DC Comics",
+    "genres": ["Superhéroes", "Acción", "Crimen"],
+    "status": "ongoing",
+    "ownerId": "665f1c2e9b1e8a0012345678",
+    "involved": [
+      { "name": "Scott Snyder", "role": "writer" },
+      { "name": "Nick Dragotta", "role": "artist" }
+    ],
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Absolute Batman #1",
+        "type": "pdf",
+        "pdfUrl": "/comics/absolute-batman/chapters/Absolute_Batman_1.pdf",
+        "fileName": "Absolute_Batman_1.pdf",
+        "size": 1048576
+      },
+      {
+        "number": 2,
+        "title": "Absolute Batman #2",
+        "type": "images",
+        "imageUrls": [
+          "https://s3.test/batman/2/pagina-001.jpg",
+          "https://s3.test/batman/2/pagina-002.jpg"
+        ]
+      }
+    ]
+  },
+  "sinListas": {
+    "id": "sin-listas",
+    "title": "Sin listas",
+    "description": "Un cómic guardado antes de que existieran géneros, personas y capítulos.",
+    "cover": "/recursos/portada-default.png",
+    "publisher": "DonDo Pruebas"
+  },
+  "sinCapitulos": {
+    "id": "sin-capitulos",
+    "title": "Sin capítulos",
+    "description": "Un cómic recién creado que todavía no tiene capítulos.",
+    "cover": "/recursos/portada-default.png",
+    "publisher": "DonDo Pruebas",
+    "genres": ["Drama"],
+    "status": "paused",
+    "involved": [{ "name": "Ana Pruebas", "role": "writer" }],
+    "chapters": []
+  },
+  "variosAutores": {
+    "id": "varios-autores",
+    "title": "Varios autores",
+    "description": "Un cómic con dos escritores, dos dibujantes y un solo género.",
+    "cover": "/comics/varios-autores/cover.jpg",
+    "publisher": "DonDo Pruebas",
+    "genres": ["Aventura"],
+    "status": "completed",
+    "involved": [
+      { "name": "Ana", "role": "writer" },
+      { "name": "Beto", "role": "writer" },
+      { "name": "Carla", "role": "artist" },
+      { "name": "Dani", "role": "artist" }
+    ],
+    "chapters": [{ "number": 1, "title": "Uno", "type": "pdf", "pdfUrl": "/uno.pdf" }]
+  },
+  "desordenado": {
+    "id": "desordenado",
+    "title": "Capítulos desordenados",
+    "description": "Los capítulos están guardados como 3, 1, 2 (por ejemplo, tras reordenarlos).",
+    "cover": "/comics/desordenado/cover.jpg",
+    "publisher": "DonDo Pruebas",
+    "genres": ["Acción"],
+    "status": "ongoing",
+    "involved": [{ "name": "Ana", "role": "writer" }],
+    "chapters": [
+      { "number": 3, "title": "Tres", "type": "pdf", "pdfUrl": "/tres.pdf" },
+      { "number": 1, "title": "Uno", "type": "pdf", "pdfUrl": "/uno.pdf" },
+      { "number": 2, "title": "Dos", "type": "pdf", "pdfUrl": "/dos.pdf" }
+    ]
+  }
+}

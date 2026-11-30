@@ -1,0 +1,5 @@
+caso,descripcion,status,statusLabel
+DET-01,cómic en publicación,ongoing,En publicación
+DET-01,cómic en pausa,paused,En pausa
+DET-01,cómic finalizado,completed,Finalizado
+DET-01,estado fuera del catálogo,deleted,

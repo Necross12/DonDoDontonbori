@@ -1,0 +1,10 @@
+caso,descripcion,url,permitida
+LEC-06,ruta relativa del PDF en public/,/comics/initial-d/chapters/Initial_D_1.pdf,si
+LEC-06,PDF en S3 con https,https://dondodontonbori-bucket.s3.amazonaws.com/comics/initial-d/capitulos/1/capitulo.pdf,si
+LEC-06,PDF con http,http://localhost:4200/comics/ben-10-dynamite/chapters/Ben_10_Dynamite_1.pdf,si
+LEC-06,PDF local recién elegido (blob),blob:http://localhost:4200/0b9e6a4e-5f0d-4c5e-9a1e-3c7b1f2d4e5a,si
+LEC-06,esquema javascript,javascript:alert(1),no
+LEC-06,esquema data,"data:application/pdf;base64,JVBERi0xLjQ=",no
+LEC-06,esquema file,file:///etc/passwd,no
+LEC-06,esquema ftp,ftp://servidor.test/capitulo.pdf,no
+LEC-06,URL que no se puede leer,http://[,no

@@ -1,0 +1,3 @@
+caso,descripcion,name,role,isWriter,isArtist,roleLabel
+DET-01,escritor,Scott Snyder,writer,si,no,Escritor
+DET-01,dibujante,Nick Dragotta,artist,no,si,Dibujante
