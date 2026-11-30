@@ -12,18 +12,18 @@
 
 ## 1. Resumen de cobertura
 
-| Conjunto            | Total  | Con al menos un caso | Cobertura |
-| ------------------- | ------ | -------------------- | --------- |
-| RF de la Entrega 1  | 15     | 15                   | 100 %     |
-| RF nuevo (KAN-25)   | 1      | 1                    | 100 %     |
-| RNF                 | 6      | 6                    | 100 %     |
-| **Casos planeados** | **98** |                      |           |
+| Conjunto            | Total   | Con al menos un caso | Cobertura |
+| ------------------- | ------- | -------------------- | --------- |
+| RF de la Entrega 1  | 15      | 15                   | 100 %     |
+| RF nuevo (KAN-25)   | 1       | 1                    | 100 %     |
+| RNF                 | 6       | 6                    | 100 %     |
+| **Casos planeados** | **100** |                      |           |
 
 Los 15 RF tienen al menos un caso, así que **el 100 % de los RF _Must_ queda cubierto** sea cual sea su clasificación. En la revisión hay que copiar la prioridad MoSCoW de la Entrega 1 a la tabla 2.
 
-**Casos por técnica:** EP 42, BVA 21, DT 10, ST 16, Error 2; de rendimiento y despliegue, 7. El hito pide como mínimo 5 EP, 5 BVA, 1 DT y 1 ST.
+**Casos por técnica:** EP 43, BVA 21, DT 10, ST 16, Error 3; de rendimiento y despliegue, 7. El hito pide como mínimo 5 EP, 5 BVA, 1 DT y 1 ST.
 
-**Casos por módulo:** M1 19, M2 10, M3 15, M4 26, M5 17, TDD 4, Rendimiento 6, Despliegue 1.
+**Casos por módulo:** M1 19, M2 10, M3 17, M4 26, M5 17, TDD 4, Rendimiento 6, Despliegue 1.
 
 ## 2. Requerimientos funcionales → casos
 
@@ -32,8 +32,8 @@ Los 15 RF tienen al menos un caso, así que **el 100 % de los RF _Must_ queda cu
 | RF-01 | Iniciar sesión con Google o con correo y contraseña (incluye el registro, alcance del 18 nov) | KAN-1, KAN-94                  | Hecho (KAN-94 en revisión)                                              | AUTH-01, AUTH-02, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-12, AUTH-13, AUTH-14, NAV-04 | M1 – Diego Orozco; M5 – Rogelio Sosa | KAN-65             | 13           |
 | RF-02 | Cerrar sesión                                                                                 | KAN-1                          | Hecho                                                                   | AUTH-11, RT-03                                                                                                     | M1 – Diego Orozco; M5 – Rogelio Sosa | KAN-65             | 2            |
 | RF-03 | Buscar y filtrar el catálogo por título, persona, editorial y género, con paginación          | KAN-7                          | Hecho                                                                   | CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10                                     | M2 – Gonzalo Celis                   | KAN-66             | 10           |
-| RF-04 | Ver el detalle del cómic con sus capítulos ordenados                                          | KAN-10, KAN-93                 | Parcial: orden de capítulos en revisión (KAN-93); 404 en curso (KAN-27) | DET-01, DET-02, DET-03, DET-04, DET-05, DET-06                                                                     | M3 – Carlos Olmedo                   | KAN-67             | 6            |
-| RF-05 | Leer los capítulos con carga diferida de páginas                                              | KAN-11                         | Parcial: abre el PDF; falta la carga diferida                           | LEC-01, LEC-02, LEC-03, LEC-04, LEC-05, LEC-06                                                                     | M3 – Carlos Olmedo                   | KAN-67             | 6            |
+| RF-04 | Ver el detalle del cómic con sus capítulos ordenados                                          | KAN-10, KAN-93                 | Parcial: orden de capítulos en revisión (KAN-93); 404 en curso (KAN-27) | DET-01, DET-02, DET-03, DET-04, DET-05, DET-06, DET-07                                                             | M3 – Carlos Olmedo                   | KAN-67             | 7            |
+| RF-05 | Leer los capítulos con carga diferida de páginas                                              | KAN-11                         | Parcial: abre el PDF; falta la carga diferida                           | LEC-01, LEC-02, LEC-03, LEC-04, LEC-05, LEC-06, LEC-07                                                             | M3 – Carlos Olmedo                   | KAN-67             | 7            |
 | RF-06 | Registrar automáticamente el progreso de lectura                                              | KAN-12                         | Pendiente (sprint 3)                                                    | PRG-01, PRG-02, PRG-03                                                                                             | M3 – Carlos Olmedo                   | KAN-67             | 3            |
 | RF-07 | Guardar cómics en favoritos y conservarlos en la cuenta                                       | KAN-13                         | Parcial: interfaz en memoria; falta la API                              | FAV-01, FAV-02, FAV-03, FAV-04, FAV-05, FAV-06, NAV-03                                                             | M5 – Rogelio Sosa                    | KAN-69             | 7            |
 | RF-08 | Reaccionar a un capítulo con reacciones predefinidas                                          | KAN-14                         | Pendiente (se hará con TDD)                                             | RX-01, RX-02, RX-03, RX-04                                                                                         | TDD – Gonzalo Celis                  | KAN-70             | 4            |
@@ -105,23 +105,25 @@ NAV-01 (ruta inexistente → 404) no tiene RF propio: viene de las instrucciones
 
 ### M3 · Detalle y lector (Carlos Olmedo, KAN-67)
 
-| ID     | Caso (entrada → resultado esperado)                                                                                    | RF / RNF      | Técnica | Nivel            | Prioridad | Depende de | Estado       |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- | ------------- | ------- | ---------------- | --------- | ---------- | ------------ |
-| DET-01 | Detalle de un cómic existente → portada, nombre, sinopsis, editorial, escritor, dibujante, géneros, estado y capítulos | RF-04         | EP      | Integración, E2E | Alta      | —          | No ejecutado |
-| DET-02 | Cómic inexistente (`/comics/no-existe`) → página 404                                                                   | RF-04         | EP      | E2E              | Alta      | KAN-27     | No ejecutado |
-| DET-03 | Capítulos guardados como 3, 1, 2 → se muestran 1, 2, 3                                                                 | RF-04         | EP      | Unitaria         | Alta      | KAN-93     | No ejecutado |
-| DET-04 | Cómic con 0 capítulos → estado vacío, sin error                                                                        | RF-04         | BVA     | Unitaria         | Media     | —          | No ejecutado |
-| DET-05 | `GET /comics/:id` con id inexistente → 404; la UI muestra "No encontramos el recurso solicitado."                      | RF-04         | EP      | Integración      | Alta      | —          | No ejecutado |
-| DET-06 | Mapper: DTO completo → modelo de dominio correcto; capítulo sin `fileName` ni `size` → se muestra "—"                  | RF-04         | EP      | Unitaria         | Media     | —          | No ejecutado |
-| LEC-01 | Último capítulo (Initial D, cap. 18) → no hay botón "siguiente"                                                        | RF-05         | BVA     | Unitaria, E2E    | Alta      | —          | No ejecutado |
-| LEC-02 | Primer capítulo → no hay botón "anterior"                                                                              | RF-05         | BVA     | Unitaria, E2E    | Media     | —          | No ejecutado |
-| LEC-03 | Capítulo inexistente (Initial D, cap. 19) → mensaje de no encontrado                                                   | RF-05         | EP      | E2E              | Media     | —          | No ejecutado |
-| LEC-04 | Una página no carga → "Reintentar cargar imagen" en esa página y las demás se siguen viendo                            | RF-05         | Error   | Unitaria         | Media     | KAN-11     | No ejecutado |
-| LEC-05 | Al abrir el capítulo solo se piden las primeras páginas; las demás se cargan al desplazarse                            | RF-05, RNF-01 | EP      | E2E              | Media     | KAN-11     | No ejecutado |
-| LEC-06 | Abrir un capítulo en PDF → el visor muestra el documento                                                               | RF-05         | EP      | E2E              | Alta      | —          | No ejecutado |
-| PRG-01 | Con sesión, abrir un capítulo → queda leído una sola vez (abrirlo otra vez no duplica el registro)                     | RF-06         | ST      | Integración      | Media     | KAN-12     | No ejecutado |
-| PRG-02 | Sin sesión, abrir un capítulo → no se crea ningún registro                                                             | RF-06         | EP      | Integración      | Media     | KAN-12     | No ejecutado |
-| PRG-03 | Sin conexión al abrir un capítulo → el progreso queda pendiente y se envía al reconectar                               | RF-06         | ST      | Unitaria         | Baja      | KAN-12     | No ejecutado |
+| ID     | Caso (entrada → resultado esperado)                                                                                      | RF / RNF      | Técnica | Nivel                      | Prioridad | Depende de | Estado                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ | ------------- | ------- | -------------------------- | --------- | ---------- | --------------------- |
+| DET-01 | Detalle de un cómic existente → portada, nombre, sinopsis, editorial, escritor, dibujante, géneros, estado y capítulos   | RF-04         | EP      | Unitaria, Integración, E2E | Alta      | —          | Pasa                  |
+| DET-02 | Cómic inexistente (`/comics/no-existe`) → página 404                                                                     | RF-04         | EP      | E2E                        | Alta      | KAN-27     | Falla (KAN-27)        |
+| DET-03 | Capítulos guardados como 3, 1, 2 → se muestran 1, 2, 3                                                                   | RF-04         | EP      | Unitaria, Integración      | Alta      | KAN-93     | Falla (KAN-93)        |
+| DET-04 | Cómic con 0 capítulos → estado vacío, sin error                                                                          | RF-04         | BVA     | Unitaria, Integración      | Media     | —          | Pasa                  |
+| DET-05 | `GET /comics/:id` con id inexistente o retirado → 404 "Cómic no encontrado."; la UI muestra ese mensaje sin "Reintentar" | RF-04         | EP      | Unitaria, Integración      | Alta      | —          | Pasa                  |
+| DET-06 | Mapper: DTO completo → modelo de dominio correcto; capítulo sin `fileName` ni `size` → se muestra "—"                    | RF-04         | EP      | Unitaria                   | Media     | —          | Pasa                  |
+| DET-07 | La portada del detalle no carga → aviso "No se pudo cargar la portada." y el resto del detalle se sigue viendo           | RF-04         | Error   | Unitaria                   | Baja      | —          | Falla (por registrar) |
+| LEC-01 | Último capítulo (Initial D, cap. 18) → no hay botón "siguiente"                                                          | RF-05         | BVA     | Unitaria, Integración, E2E | Alta      | —          | Pasa                  |
+| LEC-02 | Primer capítulo → no hay botón "anterior"                                                                                | RF-05         | BVA     | Unitaria, Integración, E2E | Media     | —          | Pasa                  |
+| LEC-03 | Capítulo inexistente (Initial D, cap. 0, 19 o "abc") → mensaje de no encontrado                                          | RF-05         | EP      | Unitaria, Integración, E2E | Media     | —          | Pasa                  |
+| LEC-04 | Una página no carga → "Reintentar cargar imagen" en esa página y las demás se siguen viendo                              | RF-05         | Error   | Unitaria                   | Media     | KAN-11     | Bloqueado (KAN-11)    |
+| LEC-05 | Al abrir el capítulo solo se piden las primeras páginas; las demás se cargan al desplazarse                              | RF-05, RNF-01 | EP      | E2E                        | Media     | KAN-11     | Bloqueado (KAN-11)    |
+| LEC-06 | Abrir un capítulo en PDF → el visor muestra el documento (y no carga esquemas como `javascript:`)                        | RF-05         | EP      | Unitaria, Integración, E2E | Alta      | —          | Pasa                  |
+| LEC-07 | La barra del lector muestra la etiqueta del capítulo actual una sola vez                                                 | RF-05         | EP      | Unitaria                   | Baja      | —          | Falla (por registrar) |
+| PRG-01 | Con sesión, abrir un capítulo → queda leído una sola vez (abrirlo otra vez no duplica el registro)                       | RF-06         | ST      | Integración                | Media     | KAN-12     | Bloqueado (KAN-12)    |
+| PRG-02 | Sin sesión, abrir un capítulo → no se crea ningún registro                                                               | RF-06         | EP      | Integración                | Media     | KAN-12     | Bloqueado (KAN-12)    |
+| PRG-03 | Sin conexión al abrir un capítulo → el progreso queda pendiente y se envía al reconectar                                 | RF-06         | ST      | Unitaria                   | Baja      | KAN-12     | Bloqueado (KAN-12)    |
 
 ### M4 · Panel de cómics y tags (Diego Gómez, KAN-68)
 

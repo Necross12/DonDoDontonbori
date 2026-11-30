@@ -6,7 +6,7 @@ Cada módulo detalla sus casos en su propio archivo, con la plantilla de `test-c
 | --------------------------------------------------- | ------------- | ------------------------------------------------------------ | --------------- | --------------- |
 | M1 · Autenticación y usuarios                       | Diego Orozco  | [`casos/m1-autenticacion.md`](casos/m1-autenticacion.md)     | KAN-65 (KAN-73) | 19              |
 | M2 · Catálogo y búsqueda                            | Gonzalo Celis | [`casos/m2-catalogo.md`](casos/m2-catalogo.md)               | KAN-66 (KAN-75) | 10              |
-| M3 · Detalle y lector                               | Carlos Olmedo | [`casos/m3-detalle-lector.md`](casos/m3-detalle-lector.md)   | KAN-67 (KAN-77) | 15              |
+| M3 · Detalle y lector                               | Carlos Olmedo | [`casos/m3-detalle-lector.md`](casos/m3-detalle-lector.md)   | KAN-67 (KAN-77) | 17              |
 | M4 · Panel de cómics y tags                         | Diego Gómez   | [`casos/m4-panel.md`](casos/m4-panel.md)                     | KAN-68 (KAN-79) | 26              |
 | M5 · Favoritos, rutas protegidas, 404 y tiempo real | Rogelio Sosa  | [`casos/m5-favoritos-rutas.md`](casos/m5-favoritos-rutas.md) | KAN-69 (KAN-81) | 17              |
 
