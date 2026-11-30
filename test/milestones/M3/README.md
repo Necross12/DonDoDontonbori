@@ -7,7 +7,7 @@ Ticket: **KAN-64** · Responsable: Carlos Olmedo · Épica: KAN-23 Pruebas de So
 | [`test-strategy.md`](test-strategy.md)             | Alcance, niveles, técnicas, herramientas, criterios de entrada y salida, metas, entornos y defectos   |
 | [`test-plan.md`](test-plan.md)                     | Los 5 módulos con su responsable, funcionalidades, técnicas por módulo, calendario al 2 dic y riesgos |
 | [`test-case-template.md`](test-case-template.md)   | Plantilla única de caso de prueba, prefijos de ID y un ejemplo                                        |
-| [`traceability-matrix.md`](traceability-matrix.md) | RF y RNF → casos de prueba (98 casos planeados, 100 % de los RF cubiertos)                            |
+| [`traceability-matrix.md`](traceability-matrix.md) | RF y RNF → casos de prueba (100 casos planeados, 100 % de los RF cubiertos)                           |
 | [`test-cases.md`](test-cases.md)                   | Índice de los casos de caja negra; cada módulo escribe en `casos/`                                    |
 | [`test-data.md`](test-data.md)                     | Dónde viven los CSV y JSON, los usuarios de prueba y la BD en cada nivel                              |
 
