@@ -1,0 +1,7 @@
+caso,descripcion,comic,capitulo,existe
+LEC-03,capítulo 0 (primero − 1),initial-d,0,no
+LEC-02,capítulo 1 (primero),initial-d,1,si
+LEC-01,capítulo 18 (último),initial-d,18,si
+LEC-03,capítulo 19 (último + 1),initial-d,19,no
+LEC-01,último capítulo de Ben 10: Dynamite,ben-10-dynamite,4,si
+LEC-03,capítulo siguiente al último de Ben 10: Dynamite,ben-10-dynamite,5,no

@@ -1,0 +1,5 @@
+caso,descripcion,id
+DET-05,id inventado,no-existe
+DET-05,id con mayúsculas (el slug distingue mayúsculas),Initial-D
+DET-05,id parecido a uno existente,initial-d-2
+DET-05,id con espacios codificados,initial%20d
