@@ -12,7 +12,7 @@ export class ReaderPage {
   readonly volverAlComic: Locator;
 
   constructor(private readonly page: Page) {
-    // .first(): hoy la barra repite la etiqueta del capítulo (LEC-07)
+    // .first(): hoy la barra repite la etiqueta del capítulo (LEC-07, KAN-96)
     this.capituloActual = page.locator('.toolbar .current').first();
     this.visor = page.locator('app-pdf-viewer iframe');
     this.anterior = page.getByRole('link', { name: 'Anterior', exact: true });
