@@ -233,7 +233,7 @@ describe('Detalle del cómic', () => {
     expect(capitulos(pagina)).toEqual(['Capítulo 01', 'Capítulo 02', 'Capítulo 03']);
   });
 
-  // Defecto (ver casos/m3-detalle-lector.md): la portada del detalle no tiene manejo de error;
+  // Defecto KAN-95: la portada del detalle no tiene manejo de error;
   // en el catálogo (comic-card) sí se avisa con "No se pudo cargar la portada.".
   it.failing(
     'DET-07 si la portada no carga se avisa y el resto del detalle se sigue viendo',

@@ -211,7 +211,7 @@ Archivo de datos: `test/integracion/lector/datos/ids-inexistentes.csv`
 **Estado:** Falla
 **Ejecutado por / fecha / entorno:** Carlos Olmedo / 29 nov 2026 / Local
 **Evidencia:** `it.failing` "DET-07 si la portada no carga se avisa…"
-**Defecto:** por registrar en Jira (ver la tabla de defectos)
+**Defecto:** KAN-95
 
 ### LEC-01, LEC-02 y LEC-03: Primer, último y capítulos fuera de rango
 
@@ -285,11 +285,11 @@ Archivo de datos: `test/unitarias/lector/datos/urls-visor.csv`
 
 ## Defectos y observaciones
 
-| #   | Descripción                                                                                                                                                                                       | Caso           | Severidad sugerida | Jira          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------ | ------------- |
-| 1   | Un cómic inexistente muestra "Cómic no encontrado." dentro del detalle y no la página 404: la ruta `**` está comentada en `app.routes.ts`.                                                        | DET-02         | Media              | KAN-27        |
-| 2   | Los capítulos no se ordenan por número en el detalle ni en "Anterior"/"Siguiente" del lector. Además hay que decidir con Diseño si manda el orden por número (RN-07) o el orden manual del panel. | DET-03, LEC-02 | Alta               | KAN-93        |
-| 3   | La portada del detalle no maneja el error de carga: queda la imagen rota y no se avisa (el catálogo sí avisa).                                                                                    | DET-07         | Baja               | Por registrar |
-| 4   | La barra del lector muestra la etiqueta del capítulo dos veces (`reader.html` tiene dos `<span class="current">`).                                                                                | LEC-07         | Baja               | Por registrar |
-| 5   | (Relacionado) `DEFAULT_COVER` apunta a `.jpg` y el archivo es `.png`; ya lo reportó M4 (defecto 1 de `m4-panel.md`).                                                                              | —              | Media              | M4            |
-| 6   | (Observación) KAN-88 pedía Selenium; el equipo usa Playwright + playwright-bdd para todas las E2E (`test/README.md`), así que `lectura.feature` sigue esa decisión.                               | —              | —                  | —             |
+| #   | Descripción                                                                                                                                                                                       | Caso           | Severidad sugerida | Jira   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------ | ------ |
+| 1   | Un cómic inexistente muestra "Cómic no encontrado." dentro del detalle y no la página 404: la ruta `**` está comentada en `app.routes.ts`.                                                        | DET-02         | Media              | KAN-27 |
+| 2   | Los capítulos no se ordenan por número en el detalle ni en "Anterior"/"Siguiente" del lector. Además hay que decidir con Diseño si manda el orden por número (RN-07) o el orden manual del panel. | DET-03, LEC-02 | Alta               | KAN-93 |
+| 3   | La portada del detalle no maneja el error de carga: queda la imagen rota y no se avisa (el catálogo sí avisa).                                                                                    | DET-07         | Baja               | KAN-95 |
+| 4   | La barra del lector muestra la etiqueta del capítulo dos veces (`reader.html` tiene dos `<span class="current">`).                                                                                | LEC-07         | Baja               | KAN-96 |
+| 5   | (Relacionado) `DEFAULT_COVER` apunta a `.jpg` y el archivo es `.png`; ya lo reportó M4 (defecto 1 de `m4-panel.md`).                                                                              | —              | Media              | M4     |
+| 6   | (Observación) KAN-88 pedía Selenium; el equipo usa Playwright + playwright-bdd para todas las E2E (`test/README.md`), así que `lectura.feature` sigue esa decisión.                               | —              | —                  | —      |

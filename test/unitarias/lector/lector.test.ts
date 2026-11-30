@@ -123,7 +123,7 @@ describe('Lector de capítulos', () => {
       expect(texto(pagina.querySelector('.viewers'))).toBe('3 leyendo ahora');
     });
 
-    // Defecto: la barra del lector repite la etiqueta del capítulo (dos <span class="current">).
+    // Defecto KAN-96: la barra del lector repite la etiqueta del capítulo (dos <span class="current">).
     it.failing('LEC-07 la barra muestra el capítulo actual una sola vez', async () => {
       const pagina = await leer('initial-d', 1);
 
