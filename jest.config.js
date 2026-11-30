@@ -22,6 +22,16 @@ const archivosConUmbral = [
   'backend/src/controllers/comicController.ts',
   'backend/src/controllers/tagController.ts',
   'backend/src/validators/schemas.ts',
+  // M3 · Detalle y lector (Carlos Olmedo, KAN-67)
+  'src/app/pages/comics/detail/detail.ts',
+  'src/app/pages/comics/reader/reader.ts',
+  'src/app/shared/components/chapter-item/chapter-item.ts',
+  'src/app/shared/components/pdf-viewer/pdf-viewer.ts',
+  'src/app/shared/models/comic.ts',
+  'src/app/shared/models/chapter.ts',
+  'src/app/shared/models/involved/involved.ts',
+  'src/app/shared/api/comic.mapper.ts',
+  'src/app/shared/utils/load-resource.ts',
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
@@ -30,6 +40,8 @@ module.exports = {
   collectCoverageFrom: [
     ...archivosConUmbral,
     'src/app/pages/register/register.ts',
+    // Sin umbral: dos de sus ramas (`?? ''` tras pop() y el respaldo dentro del catch) no se pueden alcanzar
+    'src/app/shared/utils/file-name.ts',
     'backend/src/**/*.ts',
   ],
   coverageDirectory: '<rootDir>/docs/jest/cobertura',
