@@ -1,0 +1,14 @@
+total,page,size,expectedPage,expectedTotalPages,expectedItemCount,expectedFirst,description
+10,1,4,1,3,4,1,primera página
+10,2,4,2,3,4,5,página intermedia
+10,3,4,3,3,2,9,última página parcial
+8,2,4,2,2,4,5,última página completa (múltiplo exacto)
+10,0,4,1,3,4,1,BVA: página 0 se ajusta a 1
+10,-5,4,1,3,4,1,página negativa se ajusta a 1
+10,4,4,3,3,2,9,BVA: una más que la última se ajusta
+10,999,4,3,3,2,9,muy fuera de rango se ajusta a la última
+0,1,4,1,1,0,,lista vacía tiene 1 página sin items
+1,1,4,1,1,1,1,un solo elemento
+4,1,4,1,1,4,1,exactamente una página llena
+5,2,4,2,2,1,5,un elemento en la segunda página
+10,2,3,2,4,3,4,tamaño de página personalizado

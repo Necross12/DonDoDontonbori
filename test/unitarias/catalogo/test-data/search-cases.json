@@ -1,0 +1,99 @@
+[
+  {
+    "description": "título: texto vacío devuelve todo",
+    "criterion": "title",
+    "text": "",
+    "expected": ["c1", "c2", "c3", "c4"]
+  },
+  {
+    "description": "título: solo espacios equivale a vacío",
+    "criterion": "title",
+    "text": "   ",
+    "expected": ["c1", "c2", "c3", "c4"]
+  },
+  {
+    "description": "título: coincidencia parcial",
+    "criterion": "title",
+    "text": "ben",
+    "expected": ["c1"]
+  },
+  {
+    "description": "título: ignora mayúsculas",
+    "criterion": "title",
+    "text": "BATMAN",
+    "expected": ["c2"]
+  },
+  {
+    "description": "título: ignora acentos",
+    "criterion": "title",
+    "text": "ano",
+    "expected": ["c2"]
+  },
+  {
+    "description": "título: recorta espacios",
+    "criterion": "title",
+    "text": "  maus  ",
+    "expected": ["c4"]
+  },
+  { "description": "título: sin resultados", "criterion": "title", "text": "zzz", "expected": [] },
+  {
+    "description": "persona: coincidencia",
+    "criterion": "person",
+    "text": "stan",
+    "expected": ["c3"]
+  },
+  {
+    "description": "persona: ignora acentos",
+    "criterion": "person",
+    "text": "perez",
+    "expected": ["c1"]
+  },
+  {
+    "description": "persona: sin resultados",
+    "criterion": "person",
+    "text": "zzz",
+    "expected": []
+  },
+  {
+    "description": "editorial: varios resultados",
+    "criterion": "publisher",
+    "text": "marvel",
+    "expected": ["c1", "c3"]
+  },
+  {
+    "description": "editorial: un resultado",
+    "criterion": "publisher",
+    "text": "dc",
+    "expected": ["c2"]
+  },
+  {
+    "description": "editorial: sin resultados",
+    "criterion": "publisher",
+    "text": "xyz",
+    "expected": []
+  },
+  {
+    "description": "género: ignora acentos, varios resultados",
+    "criterion": "genre",
+    "text": "accion",
+    "expected": ["c1", "c2"]
+  },
+  {
+    "description": "género: segundo género de la lista",
+    "criterion": "genre",
+    "text": "aventura",
+    "expected": ["c1", "c3"]
+  },
+  {
+    "description": "género: sin resultados",
+    "criterion": "genre",
+    "text": "western",
+    "expected": []
+  },
+  {
+    "description": "género: texto vacío devuelve todo",
+    "criterion": "genre",
+    "text": "",
+    "expected": ["c1", "c2", "c3", "c4"]
+  }
+]
