@@ -32,6 +32,11 @@ const archivosConUmbral = [
   'src/app/shared/models/involved/involved.ts',
   'src/app/shared/api/comic.mapper.ts',
   'src/app/shared/utils/load-resource.ts',
+  //Catalogo y Busqueda
+  'src/app/shared/services/search-services.ts',
+  'src/app/shared/services/comic-store.ts',
+  'src/app/shared/utils/paginate.ts',
+  'src/app/shared/utils/slugify.ts',
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
