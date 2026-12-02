@@ -1,0 +1,11 @@
+caso,accion,metodo,ruta,cuerpo,visitante,lector,publicador,admin
+USR-01,ver el catálogo,GET,/comics,,200,200,200,200
+USR-01,ver sus favoritos,GET,/favorites,,401,200,200,200
+USR-01,crear un cómic,POST,/comics,comic,401,403,201,201
+USR-01,eliminar un cómic,DELETE,/comics/initial-d,,401,403,403,200
+USR-01,crear un tag,POST,/tags,tag,401,403,403,201
+AUTH-03,ver la lista de usuarios,GET,/users,,401,403,403,200
+USR-01,ver un usuario,GET,/users/:objetivo,,401,403,403,200
+USR-01,cambiar el rol de un usuario,PATCH,/users/:objetivo/role,rol,401,403,403,200
+USR-01,suspender una cuenta,PATCH,/users/:objetivo/status,estado,401,403,403,200
+USR-01,eliminar una cuenta,DELETE,/users/:objetivo,,401,403,403,200
