@@ -6,3 +6,4 @@ PAN-09,sin la diagonal inicial,comics/ben-10/cover.jpg,assetPath
 PAN-09,sale de /public con ..,/comics/../../secreto.jpg,assetPath
 PAN-09,extensión no permitida,/comics/ben-10/cover.gif,assetPath
 PAN-09,URL externa,https://ejemplo.test/cover.jpg,assetPath
+PAN-09,sin valor (null) no marca error,(null),

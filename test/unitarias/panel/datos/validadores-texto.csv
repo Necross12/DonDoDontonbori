@@ -13,3 +13,5 @@ PAN-01,vacío (lo revisa required),form.namesList,,
 PAN-01,dos nombres de 2 o más caracteres,comic.namesList,"Ana, Luis",
 PAN-01,un nombre de 1 carácter (límite inferior),comic.namesList,"A, Luis",names
 PAN-01,solo comas (comic-validators no lo marca),comic.namesList,", ,",
+PAN-01,sin valor (null) no marca error,form.namesList,(null),
+PAN-01,sin valor (null) no marca error,comic.namesList,(null),
