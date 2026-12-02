@@ -3,7 +3,7 @@ Validadores del formulario de cómic: src/app/shared/validators/form-validators.
 formulario del panel) y comic-validators.ts (versión anterior con la misma idea).
 
 Datos:
-  datos/validadores-texto.csv  validador, valor y error esperado (vacío = válido)
+  datos/validadores-texto.csv  validador, valor y error esperado (vacío = válido; "(null)" = sin valor)
   datos/portada.csv            tipo y tamaño del archivo de portada (BVA en 5 MB)
   datos/rutas-portada.csv      rutas de portada dentro de /public
 */
@@ -24,9 +24,12 @@ const validadoresDeTexto: Record<string, ValidatorFn> = {
   'comic.namesList': comic.namesList,
 };
 
+/** En los CSV, "(null)" representa un control sin valor (FormControl con null). */
+const valorDelCsv = (valor: unknown): unknown => (valor === '(null)' ? null : valor);
+
 /** Primer error que regresa el validador, o '' si el valor es válido. */
 function errorDe(validador: ValidatorFn, valor: unknown): string {
-  const errores = validador(new FormControl(valor));
+  const errores = validador(new FormControl(valorDelCsv(valor)));
   return errores ? (Object.keys(errores)[0] ?? '') : '';
 }
 

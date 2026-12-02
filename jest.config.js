@@ -62,8 +62,8 @@ module.exports = {
     'backend/src/**/*.ts',
   ],
   coverageDirectory: '<rootDir>/docs/jest/cobertura',
-  // lcovonly genera docs/jest/cobertura/lcov.info para SonarQube
-  coverageReporters: ['text', 'html', 'lcovonly'],
+  // Genera reportes de consola, HTML, lcov (docs/jest/cobertura/lcov.info para SonarQube) y resumen JSON.
+  coverageReporters: ['text', 'html', 'lcovonly', 'json-summary'],
   coverageThreshold: Object.fromEntries([
     ...archivosConUmbral.map((archivo) => [`./${archivo}`, umbral]),
     ...archivosAutenticacion.map((archivo) => [`./${archivo}`, umbralAutenticacion]),

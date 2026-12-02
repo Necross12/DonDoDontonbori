@@ -94,7 +94,7 @@ No sé si esté bien decirlo, pero me siento muy orgulloso de este proyecto, aun
 
 ## 6. Qué se pudo mejorar
 
-1. **Documentación:** en su mayoría se hizo rápido, sin cumplir del todo con lo que se pedía, tanto en el código como en las pruebas. Mejoré mucho respecto a mis otros trabajos, pero aún me falta.
+1. **Documentación:** en su mayoría, el equipo la realizó de forma rápida, sin cumplir del todo su función de simplificar el proceso, y esto se presentó tanto en el código como en las pruebas. Esto nos llevó a tener que retrabajar esta parte para mejorarla y, aun así, siento que quedó mucho mejor que mis otros trabajos, pero todavía me falta.
 2. **Completar el módulo al 100 %:** quedaron pendientes los casos de caja negra detallados con la plantilla y la tabla de decisión (KAN-73), y el `.feature` de autenticación con 3 escenarios (KAN-84).
 3. **Comunicación de ideas:** al ser de quienes diseñan y planifican las tareas, suelo sobreestimar las habilidades de los demás y no siempre comunico bien las cosas. No fue un problema grave porque el equipo fue paciente y comunicaba sus dudas, pero debo mejorarlo.
 4. **Ser más consciente de los tiempos:** estimar mejor cuánto toma cada tarea, tanto mía como del equipo.
