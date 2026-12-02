@@ -1,0 +1,7 @@
+caso,descripcion,rol,permitidos,esperado
+USR-01,sin sesión,,admin,401
+AUTH-03,lector en una ruta de administrador,reader,admin,403
+USR-01,publicador en una ruta de administrador,publisher,admin,403
+USR-01,administrador en una ruta de administrador,admin,admin,next
+USR-01,publicador en una ruta de publicador o administrador,publisher,publisher|admin,next
+USR-01,lector en una ruta de publicador o administrador,reader,publisher|admin,403

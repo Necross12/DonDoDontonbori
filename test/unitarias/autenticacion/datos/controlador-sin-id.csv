@@ -1,0 +1,5 @@
+caso,accion
+USR-01,getUserById
+USR-01,updateRole
+USR-01,updateStatus
+USR-01,deleteUserById
