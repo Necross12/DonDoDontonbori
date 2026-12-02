@@ -1,7 +1,8 @@
 name: Jest
 
 # Pruebas unitarias (test/unitarias) e integración (test/integracion) con MongoDB en memoria.
-# Corre con cobertura: si un archivo con umbral baja de 80 %, el workflow falla.
+# Falla si la cobertura global baja de 90 % en líneas o 85 % en ramas,
+# o si un archivo con umbral individual baja de 80 %.
 on:
   push:
     branches: [main]
@@ -25,6 +26,21 @@ jobs:
         run: npm ci
       - name: Run Jest with coverage
         run: npm run test:jest -- --ci
+      - name: Enforce global coverage thresholds
+        run: |
+          node <<'NODE'
+          const { total } = require('./docs/jest/cobertura/coverage-summary.json');
+          const minimums = { lines: 90, branches: 85 };
+          let failed = false;
+
+          for (const [metric, minimum] of Object.entries(minimums)) {
+            const actual = total[metric].pct;
+            console.log(`${metric}: ${actual}% (minimum ${minimum}%)`);
+            if (actual < minimum) failed = true;
+          }
+
+          if (failed) process.exit(1);
+          NODE
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
