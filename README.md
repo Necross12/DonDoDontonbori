@@ -1,239 +1,252 @@
 # DonDoDontonbori
 
-Dandadan, dandadan, dandadan, dandadan, dandadan Dandadan, dandadan, dandadan, dandadan, dandadan Dandadan, dandadan, dandadan, dandadan, dandadan Dandadan, dandadan, dandadan
+> _Dandadan, dandadan, dandadan, dandadan, dandadan_
+> _Dandadan, dandadan, dandadan, dandadan, dandadan_
+> _Dandadan, dandadan, dandadan, dandadan, dandadan_
+> _Dandadan, dandadan, dandadan, dandadan, dandadan_
+>
+> _(queda aquí a propósito — es una broma/recordatorio del equipo que acompañó la creación de este proyecto desde el principio. No es basura ni un error de copiado: no se borra.)_
 
-DonDoDontonbori es una plataforma web para leer mangas, cómics y novelas gráficas: busca en el catálogo, guarda tus favoritos y lee los capítulos en PDF directamente desde el navegador.
+DonDoDontonbori es una aplicación web para descubrir y leer mangas, cómics y novelas gráficas. Permite buscar en el catálogo, consultar detalles y capítulos, guardar favoritos, leer los capítulos (en PDF o por páginas de imagen) directamente desde el navegador, y administrar contenido según el rol del usuario.
 
-Este proyecto fue generado con [Angular CLI](https://github.com/angular/angular-cli) versión 21.2.26.
+## Enlaces
 
-## Servidor de desarrollo
+- Frontend desplegado: https://dondodontonbori.onrender.com/
+- Backend desplegado: https://dondodontonbori-backend.onrender.com/
+- Repositorio: https://github.com/Necross12/DonDoDontonbori
 
-Para iniciar el servidor de desarrollo local, ejecuta:
+La disponibilidad de los enlaces depende de los servicios externos y de la configuración de Render, MongoDB, Google y AWS.
 
-```bash
-ng serve
-```
+## Contenido
 
-Cuando el servidor esté corriendo, abre el navegador en `http://localhost:4200/`. La aplicación se recarga automáticamente al modificar los archivos fuente.
+- [Requerimientos](#requerimientos)
+- [Herramientas utilizadas](#herramientas-utilizadas)
+- [Dependencias principales](#dependencias-principales)
+- [Ejecución local](#ejecución-local)
+- [Pruebas y cobertura](#pruebas-y-cobertura)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Mockups y vistas principales](#mockups-y-vistas-principales)
+- [Usuarios de prueba](#usuarios-de-prueba)
+- [Arquitectura y notas del proyecto](#arquitectura-y-notas-del-proyecto)
+- [Contribuir](#contribuir)
+- [Historial de entregas académicas](#historial-de-entregas-académicas)
 
-## Generación de código
+## Requerimientos
 
-Angular CLI incluye herramientas para generar código. Para crear un componente nuevo, ejecuta:
+### Para desarrollo local
 
-```bash
-ng generate component nombre-del-componente
-```
+- Node.js `>=20.19.0` (la CI usa Node.js 22).
+- npm `10.9.3` o compatible con el `package-lock.json`.
+- Acceso a MongoDB para el backend: local o una instancia autorizada.
+- Variables de entorno del backend: `MONGO_URI`, `JWT_SECRET` (mínimo 32 caracteres) y `GOOGLE_CLIENT_ID`.
+- Para inicio de sesión con Google, configurar un cliente de Google válido (el ID de cliente es público, vive también en `src/environments/environment*.ts`).
+- Para subir archivos a S3, configurar además las credenciales y el bucket indicados en [.env.example](./.env.example). La integración con S3 no es necesaria para ejecutar las pruebas Jest, que usan dependencias simuladas.
 
-Para ver la lista completa de schematics disponibles (como `components`, `directives` o `pipes`), ejecuta:
+No se deben incluir credenciales privadas en el repositorio; `.env` está en `.gitignore`.
 
-```bash
-ng generate --help
-```
+## Herramientas utilizadas
 
-## Compilación
+- Angular CLI para desarrollo y compilación del frontend.
+- Node.js, Express y Mongoose para la API.
+- MongoDB para persistencia.
+- Amazon S3 para almacenar archivos de capítulos.
+- Socket.IO para actualizaciones y notificaciones en tiempo real.
+- Jest y Supertest para pruebas unitarias y de integración.
+- Playwright y playwright-bdd para pruebas de sistema/aceptación y escenarios Gherkin.
+- Vitest para los specs Angular existentes en `src/`.
+- ESLint, Prettier y Husky para calidad y consistencia del código.
+- Git y GitHub; GitHub Actions ejecuta verificaciones en push y pull requests.
 
-Para compilar el proyecto, ejecuta:
+SonarQube no forma parte del workflow de pruebas requerido. Se conservan en el proyecto algunas configuraciones y scripts históricos opcionales de calidad, pero el pipeline Jest se limita a pruebas y cobertura.
 
-```bash
-ng build
-```
+## Dependencias principales
 
-Los archivos resultantes se guardan en el directorio `dist/`. Por defecto, la compilación de producción optimiza la aplicación para mejorar su rendimiento y velocidad.
+Las versiones exactas están fijadas en [package-lock.json](./package-lock.json); las dependencias directas se declaran en [package.json](./package.json).
 
-## Pruebas unitarias
+| Grupo                | Dependencias principales                                                                                      | Uso                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Aplicación           | `@angular/*`, `rxjs`, `bootstrap`, `bootstrap-icons`                                                          | Interfaz web                                               |
+| Backend              | `express`, `mongoose`, `cors`, `helmet`, `express-rate-limit`, `jsonwebtoken`, `bcryptjs`, `zod`, `multer`    | API, autenticación, validación, permisos y archivos        |
+| Integraciones        | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `google-auth-library`, `socket.io`, `socket.io-client` | S3, Google y tiempo real                                   |
+| Pruebas              | `jest`, `ts-jest`, `supertest`, `mongodb-memory-server`, `@playwright/test`, `playwright-bdd`, `vitest`       | Pruebas unitarias, integración, aceptación y specs Angular |
+| Desarrollo y calidad | `typescript`, `tsx`, `eslint`, `typescript-eslint`, `prettier`, `husky`, `concurrently`, `dotenv`             | Tipado, ejecución, formato, hooks y configuración          |
 
-Para ejecutar las pruebas unitarias con [Vitest](https://vitest.dev/), usa:
+## Ejecución local
 
-```bash
-ng test
-```
-
-## Pruebas end-to-end
-
-Para pruebas end-to-end (e2e), ejecuta:
-
-```bash
-ng e2e
-```
-
-Angular CLI no incluye un framework e2e por defecto; puedes elegir el que mejor se adapte a tu proyecto.
-
-## Recursos adicionales
-
-Para más información sobre Angular CLI y sus comandos, consulta la [referencia de Angular CLI](https://angular.dev/tools/cli).
-
----
-
-### Reportes de pruebas (Jest y Playwright)
-
-Primero genera ambos reportes (cobertura de Jest en `docs/jest/cobertura/` y reporte HTML de Playwright en `docs/playwright/`):
-
-```bash
-npm run test:docs
-```
-
-Después ábrelos en el navegador (funciona en Windows, macOS y Linux):
-
-```bash
-npm run test:docs:jest         # reporte de cobertura de Jest
-npm run test:docs:playwright   # reporte de Playwright (Ctrl+C para cerrarlo)
-npm run test:docs:abrir        # abre los dos
-```
-
-## Entrega 3: integración con API
-
-### Fuente de datos: API simulada con json-server
-
-**Por qué json-server:** permite tener un CRUD REST real (GET/POST/PATCH/DELETE) a partir de un solo archivo (`api/db.json`) sin escribir un backend. Así el equipo se concentró en la capa de datos, los formularios y los estados de la UI. No sirve para producción: no valida, no autentica y no maneja concurrencia.
-
-**Cómo se reemplazará por una API real:**
-
-1. La app solo depende de la clase abstracta `ComicRepository`. La implementación actual es `HttpComicRepository` (se registra en `app.config.ts`).
-2. Para migrar: ajustar `environment.apiUrl`, adaptar rutas y formas de respuesta en `HttpComicRepository` / `comic.mapper.ts` y mantener el mismo contrato (ver abajo).
-3. `ApiError` y el interceptor ya traducen los códigos HTTP estándar, así que la UI no cambia.
-4. La búsqueda y la paginación hoy se hacen en el cliente sobre la lista cargada (catálogo pequeño). Con un catálogo grande se moverían al servidor (`?_page&_limit&q`), tocando solo `ComicStore`.
-
-### Cómo correrlo
+### 1. Instalar
 
 ```bash
 npm install
-npm run dev       # Express en http://localhost:3000 + Angular en http://localhost:4200
-# requiere las variables del backend en .env (raíz del proyecto)
-# json-server opcional: npm run api (puerto 3001)
 ```
 
-Las URLs base están en `src/environments/environment*.ts` (`apiUrl` y `authUrl` apuntan a Express).
-
-### Contrato de API (recurso `comics`)
-
-| Método | Endpoint         | Descripción                                    | Éxito         | Errores                 |
-| ------ | ---------------- | ---------------------------------------------- | ------------- | ----------------------- |
-| GET    | `/comics`        | Lista todos los cómics                         | 200 `Comic[]` | 0 (sin conexión), 5xx   |
-| GET    | `/comics/:id`    | Detalle                                        | 200 `Comic`   | 404                     |
-| GET    | `/comics?id=:id` | Verifica si un id existe (validador asíncrono) | 200 `Comic[]` | 5xx                     |
-| POST   | `/comics`        | Crea un cómic                                  | 201 `Comic`   | 400, 500 (id duplicado) |
-| PATCH  | `/comics/:id`    | Edita campos (no toca capítulos)               | 200 `Comic`   | 404, 400                |
-| DELETE | `/comics/:id`    | Elimina                                        | 200 `{}`      | 404                     |
-
-**Modelo `Comic`**
-
-```json
-{
-  "id": "string (slug del título; coincide con la carpeta en public/comics)",
-  "title": "string (3-80)",
-  "description": "string (20-500)",
-  "cover": "string (ruta en public, .jpg/.jpeg/.png/.webp)",
-  "publisher": "string",
-  "status": "ongoing | completed",
-  "genres": ["string (mínimo 1)"],
-  "involved": [{ "name": "string", "role": "writer | artist" }],
-  "chapters": [{ "number": 1, "title": "string", "pdfUrl": "string (.pdf)" }]
-}
-```
-
-**Errores y cómo los trata la app**
-
-| Estado HTTP | Mensaje al usuario                                                     |
-| ----------- | ---------------------------------------------------------------------- |
-| 0           | No se pudo conectar con el servidor. Revisa que la API esté encendida. |
-| 400 / 422   | Los datos enviados no son válidos.                                     |
-| 404         | No encontramos el recurso solicitado.                                  |
-| 409         | Ya existe un registro con esos datos.                                  |
-| 5xx         | El servidor tuvo un problema. Intenta de nuevo en unos minutos.        |
-
-json-server devuelve cuerpos de error vacíos o en texto plano, así que el mensaje se decide por código HTTP en un único lugar (`shared/api/error.interceptor.ts` → `ApiError`).
-
-### Arquitectura de datos
-
-- `shared/repositories/`: contrato (`ComicRepository`) e implementación HTTP. Es el único lugar con HTTP.
-- `shared/api/`: DTOs, mapper a modelos de dominio, `ApiError` e interceptor global.
-- `shared/services/comic-store.ts`: estado con signals (lista, estado de carga, error) y mutaciones.
-- `shared/utils/load-resource.ts`: carga de un recurso por ruta con estados de carga, error y reintento.
-- Estados de UI (cargando, error, vacío) con `app-data-state`; éxito o fallo de las operaciones con toasts.
-
-### Formularios
-
-Un solo componente reactivo (`ComicForm`) sirve para alta (`/panel/comics/nuevo`) y edición (`/panel/comics/:id/editar`, precargado desde la API). Validaciones: campos obligatorios, longitudes, `noBlank`, `publicAsset` (ruta y extensión válidas), `minSelected` (mínimo 1 género), `namesList` y un validador asíncrono `uniqueComicId`. El botón se deshabilita mientras se guarda, y el guard `pendingChangesGuard` pregunta antes de salir con cambios sin guardar.
-
-### Fuera de alcance en esta entrega
-
-- Autenticación real (Login y Registro siguen simulados).
-- Usuarios del panel y favoritos (persisten solo en memoria).
-- Subida de archivos (la portada se captura como ruta en `public`).
--
-
-## Fuente de autenticación y justificación
-
-API propia en Node/Express (`backend/`) con MongoDB (Mongoose) y JWT.
-Se eligió porque el proyecto ya usa MongoDB y Google Identity Services, y porque permite
-**validar el rol en el servidor**: ocultar un botón en Angular no basta, la API responde 401/403.
-
-- Contraseñas con **bcrypt** (12 rondas). Nunca se guardan ni se devuelven en texto plano.
-- Login con credenciales locales y con **Google** (el frontend manda el ID token y la API lo valida con `google-auth-library`).
-- Entradas validadas con **Zod** (esquemas `strict`, solo strings) y `sanitizeFilter` de Mongoose contra inyección NoSQL.
-- `helmet`, `cors` con lista de orígenes y `express-rate-limit` en login/registro/google.
-
-## Token: manejo y almacenamiento
-
-- JWT firmado (HS256) con duración de **72 horas**. Lleva solo el id del usuario (`sub`) y una versión (`tv`).
-- El **rol no va en el token**: la API lo lee de MongoDB en cada petición. Si cambias un rol o suspendes una cuenta, el efecto es inmediato.
-- **Cerrar sesión** sube `tokenVersion` en la BD, así el token deja de servir aunque no haya vencido.
-- En el navegador se guarda en `localStorage` (`dondo.token`). Al recargar, la app llama a `GET /auth/me` para recuperar el usuario y el rol **antes** de la primera navegación.
-- `authInterceptor` agrega `Authorization: Bearer …` solo a peticiones hacia nuestras APIs.
-- `errorInterceptor` es el único lugar donde se maneja el 401 (limpia sesión y manda a `/login?returnUrl=…` con aviso) y donde se arma el mensaje del 403.
-
-## Roles y permisos
-
-El rol sale de la sesión (login o `/auth/me`). Los usuarios nuevos nacen como `reader`; `publisher` y `admin` se asignan desde MongoDB o por un admin en `/panel/usuarios`.
-
-| Acción                                 | Visitante | Lector (`reader`) | Publicador (`publisher`) | Administrador (`admin`) |
-| -------------------------------------- | :-------: | :---------------: | :----------------------: | :---------------------: |
-| Ver catálogo, detalle y leer capítulos |     ✔     |         ✔         |            ✔             |            ✔            |
-| Favoritos                              |     ✘     |         ✔         |            ✔             |            ✔            |
-| Entrar al panel                        |     ✘     |         ✘         |            ✔             |            ✔            |
-| Crear cómic                            |     ✘     |         ✘         |            ✔             |            ✔            |
-| Editar cómic                           |     ✘     |         ✘         |    ✔ (solo los suyos)    |     ✔ (cualquiera)      |
-| **Eliminar cómic**                     |     ✘     |         ✘         |            ✘             |            ✔            |
-| Crear / renombrar / eliminar tags      |     ✘     |         ✘         |            ✘             |            ✔            |
-| Ver usuarios, cambiar rol, suspender   |     ✘     |         ✘         |            ✘             |            ✔            |
-
-Códigos: sin sesión → **401**; sesión sin permiso → **403** (la interfaz muestra el mensaje y no cambia el estado).
-
-## Endpoints
-
-| Método            | Ruta                     | Quién                     |
-| ----------------- | ------------------------ | ------------------------- |
-| POST              | `/auth/register`         | público                   |
-| POST              | `/auth/login`            | público                   |
-| POST              | `/auth/google`           | público                   |
-| GET               | `/auth/me`               | sesión                    |
-| POST              | `/auth/logout`           | sesión                    |
-| PATCH             | `/users/me`              | sesión                    |
-| GET               | `/users`, `/users/:id`   | admin                     |
-| PATCH             | `/users/:id/role`        | admin                     |
-| PATCH             | `/users/:id/status`      | admin                     |
-| DELETE            | `/users/:id`             | admin                     |
-| GET               | `/comics`, `/comics/:id` | público                   |
-| POST              | `/comics`                | publisher, admin          |
-| PATCH             | `/comics/:id`            | dueño (publisher) o admin |
-| DELETE            | `/comics/:id`            | admin                     |
-| GET               | `/tags`                  | público                   |
-| POST/PATCH/DELETE | `/tags…`                 | admin                     |
-
-## Variables de entorno
-
-Copia `.env.example` a `.env` y llena los valores (el `.env` real **no** se sube al repositorio).
-Además, `src/environments/environment*.ts` lleva `authUrl` y `googleClientId` (el ID de cliente de Google es público).
-
-## Cómo correrlo
+Para instalaciones reproducibles (CI o una copia limpia del proyecto):
 
 ```bash
-npm install
-npm run seed      # crea usuarios de prueba y tags (solo desarrollo)
-npm run dev       # json-server :3000 + API :3001 + Angular :4200
+npm ci
 ```
+
+No ejecutes `npm install` y `npm ci` como pasos consecutivos: usa `npm ci` cuando quieras instalar exactamente lo registrado en el lockfile.
+
+### 2. Configurar variables de entorno
+
+Copia `.env.example` a `.env` en la raíz y sustituye los valores de ejemplo por valores locales válidos.
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+macOS/Linux:
+
+```bash
+cp .env.example .env
+```
+
+**Backend** (solo en `.env`, nunca en el repositorio):
+
+| Variable                | Descripción                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| `MONGO_URI`             | Cadena de conexión a MongoDB                                          |
+| `JWT_SECRET`            | Secreto de firma JWT de al menos 32 caracteres; mantener privado      |
+| `GOOGLE_CLIENT_ID`      | Cliente de Google Identity usado por la aplicación                    |
+| `CORS_ORIGIN`           | Origen autorizado del frontend; por defecto `http://localhost:4200`   |
+| `AWS_REGION`            | Región del bucket de S3                                               |
+| `AWS_ACCESS_KEY_ID`     | Llave del usuario IAM con permisos mínimos sobre el bucket            |
+| `AWS_SECRET_ACCESS_KEY` | Secreto de la llave anterior                                          |
+| `AWS_BUCKET_NAME`       | Nombre del bucket (ver [Archivos y Amazon S3](#archivos-y-amazon-s3)) |
+
+`PORT` y `JWT_EXPIRES_IN` tienen valores predeterminados en el backend.
+
+**Cliente** (`scripts/set-env.mjs` las convierte en `src/environments/*.ts`):
+
+| Variable           | Descripción                              |
+| ------------------ | ---------------------------------------- |
+| `API_URL`          | API secundaria (json-server, heredada)   |
+| `AUTH_URL`         | API de autenticación y cómics            |
+| `REALTIME_URL`     | Servidor Socket.IO                       |
+| `GOOGLE_CLIENT_ID` | Inicio de sesión con Google (es público) |
+
+Nunca compartas ni subas los valores reales de `.env`.
+
+### 3. Iniciar frontend y backend
+
+```bash
+npm run dev
+```
+
+Esto inicia la API y el frontend Angular. Abre http://localhost:4200/. El backend requiere que MongoDB y las variables obligatorias estén configurados.
+
+Para iniciar cada proceso por separado:
+
+```bash
+npm run api:auth
+npm start
+```
+
+`npm start` (y `npm run build`) generan los archivos de entorno del frontend mediante `scripts/set-env.mjs`. El comando `npm run api` inicia el json-server heredado en el puerto 3001 y no es necesario para el flujo normal con la API Express.
+
+### Comandos útiles
+
+```bash
+npm run build                    # compilar Angular
+npm run seed                     # cargar datos iniciales (y usuarios/tags de prueba) en la base configurada
+npm run test                     # Jest (unitarias e integración) y luego Playwright
+npm run test:unit                # solo unitarias Jest
+npm run test:integration         # solo integración Jest
+npm run test:jest -- --ci        # Jest con cobertura
+npm run test:playwright          # aceptación Playwright y escenarios Gherkin
+npm run test:angular -- --watch=false   # specs Angular/Vitest
+npm run lint                     # ESLint
+npm run test:docs                # generar reportes de Jest y Playwright
+npm run test:docs:jest           # abrir el reporte de cobertura de Jest
+npm run test:docs:playwright     # abrir el reporte de Playwright (Ctrl+C para cerrarlo)
+npm run test:docs:abrir          # abrir los dos reportes
+```
+
+La primera ejecución de Playwright puede necesitar instalar Chromium:
+
+```bash
+npx playwright install chromium
+```
+
+### Scripts de verificación (archivos y tiempo real)
+
+```bash
+node scripts/check-s3.mjs                                       # prueba escritura, lectura y borrado en S3
+node scripts/check-realtime.mjs http://localhost:3000 <token>   # prueba el socket con un JWT (se copia de Local Storage tras iniciar sesión)
+```
+
+### Comandos básicos de Angular CLI (referencia general)
+
+El proyecto se generó originalmente con [Angular CLI](https://github.com/angular/angular-cli) versión 21.2.26. Estos comandos siguen siendo útiles como referencia (también para otras materias que usan Angular), aunque el flujo normal del proyecto usa los scripts de `npm` de arriba:
+
+```bash
+ng serve                           # servidor de desarrollo equivalente a npm start
+ng generate component nombre       # generar un componente
+ng generate --help                 # ver todos los schematics disponibles (components, directives, pipes...)
+ng build                           # compilar (salida en dist/)
+ng test                            # pruebas unitarias con Vitest
+ng e2e                             # Angular CLI no trae framework e2e por defecto
+```
+
+## Pruebas y cobertura
+
+Las pruebas principales del curso están en `test/`:
+
+- `test/unitarias/`: Jest, pruebas de lógica, componentes, servicios, guards y validadores.
+- `test/integracion/`: Jest y Supertest contra la API con MongoDB en memoria.
+- `test/aceptacion/`: Playwright, Page Objects y escenarios BDD en archivos `.feature`.
+- `test/rendimiento/`: planes JMeter y evidencias de carga, estrés y picos.
+- `test/milestones/`: estrategia, plan, casos, matriz de trazabilidad y resultados.
+- `test/compartido/`: datos y utilidades compartidos por las suites.
+
+El workflow valida el resumen global de cobertura generado por Jest: mínimo 90% de líneas y 85% de ramas. Además, Jest conserva umbrales individuales de 80% para líneas, ramas, funciones y sentencias en los archivos enumerados en `jest.config.js`. El workflow falla si no se cumple cualquiera de las dos validaciones.
+
+El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requests hacia `main` y en push a `main`. El reporte se publica como artefacto del workflow. Playwright y ESLint tienen workflows separados; los specs Angular con Vitest también se ejecutan en CI. Los reportes locales se generan bajo `docs/` y no se versionan.
+
+Para más detalle sobre la organización, los datos de prueba y la matriz, consulta [test/README.md](./test/README.md) y [test/milestones/M3/README.md](./test/milestones/M3/README.md). La estrategia, los criterios de salida y la matriz de trazabilidad están en `test/milestones/M3/`; los resultados de rendimiento disponibles están en `test/milestones/M7/performance-results.md` (sus mediciones locales no deben interpretarse como resultados de producción).
+
+## Estructura del proyecto
+
+```text
+.
+├── .github/workflows/       # GitHub Actions
+├── api/                     # Datos del json-server heredado
+├── backend/
+│   └── src/                 # API Express, controladores, modelos y middleware
+├── public/
+│   ├── comics/              # Portadas y archivos públicos de cómics
+│   └── recursos/            # Recursos gráficos
+├── scripts/                 # Scripts de configuración y verificación
+├── src/
+│   ├── app/                 # Aplicación Angular
+│   └── environments/        # Configuración generada para Angular
+├── test/
+│   ├── aceptacion/
+│   ├── compartido/
+│   ├── integracion/
+│   ├── milestones/
+│   ├── rendimiento/
+│   └── unitarias/
+├── angular.json             # Configuración Angular
+├── jest.config.js           # Proyectos Jest y umbrales de cobertura
+├── package.json              # Scripts y dependencias
+├── playwright.config.ts     # Configuración Playwright/BDD
+└── README.md
+```
+
+`dist/`, `node_modules/`, los reportes generados y los archivos `.env` son artefactos locales; no deben incluirse como cambios de código ni subir credenciales.
+
+## Mockups y vistas principales
+
+No se encontraron mockups reales de las vistas principales dentro del repositorio. Las imágenes actuales en `public/comics/` son portadas de contenido y `public/recursos/portada-default.png` es una imagen de respaldo; no se presentan aquí como mockups de interfaz.
+
+Cuando el equipo incorpore mockups o capturas de las vistas principales, guárdalos en una carpeta identificada (por ejemplo, `docs/mockups/`) y enlázalos aquí con una breve descripción. No se agregan imágenes inventadas ni capturas que no estén disponibles.
 
 ## Usuarios de prueba
+
+Se crean con `npm run seed` (solo en entornos de desarrollo):
 
 | Rol           | Correo                  | Contraseña       |
 | ------------- | ----------------------- | ---------------- |
@@ -241,107 +254,130 @@ npm run dev       # json-server :3000 + API :3001 + Angular :4200
 | Publicador    | `publicador@dondo.test` | `Publisher12345` |
 | Lector        | `lector@dondo.test`     | `Reader12345`    |
 
-## Entrega 4 — Archivos y tiempo real
+## Arquitectura y notas del proyecto
 
-### Fuentes elegidas y justificación
+### Frontend y catálogo
 
-| Parte       | Fuente                                                                     | Justificación                                                                                      |
-| ----------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Archivos    | Nuestra API (Express + MongoDB) con almacenamiento en **Amazon S3**        | La API ya manejaba capítulos en imágenes y PDF; reutiliza el token y los permisos de la Entrega 3. |
-| Tiempo real | **Socket.IO** en el mismo servidor de la API (`REALTIME_URL`, puerto 3000) | Ya existía el canal de presencia; compartir servidor evita una segunda autenticación.              |
+El frontend está desarrollado con Angular. Los modelos del dominio, repositorios, servicios y componentes separan la presentación del acceso a datos:
 
-No usamos BaaS ni servidor de prueba, porque el backend real ya expone ambas cosas.
+- `shared/repositories/`: contrato (`ComicRepository`) e implementación HTTP (`HttpComicRepository`, registrada en `app.config.ts`). Es el único lugar con HTTP.
+- `shared/api/`: DTOs, mapper de cómics (`comic.mapper.ts`), `ApiError` e interceptor global de errores.
+- `shared/services/comic-store.ts`: estado con signals (lista, estado de carga, error) y mutaciones.
+- `shared/utils/load-resource.ts`: carga de un recurso por ruta con estados de carga, error y reintento.
 
-**Dónde vive cada dato:** los datos del cómic (título, géneros, estado, dueño y la lista de capítulos con sus
-URLs) están en **MongoDB**; la portada se guarda en MongoDB como imagen en base64; las páginas y los PDF de los
-capítulos están en **S3**, y en MongoDB solo queda su URL pública.
+La búsqueda y paginación del catálogo se procesan en el cliente sobre los cómics cargados (catálogo pequeño). El json-server (`api/db.json`) pertenece a una etapa anterior y `npm run api` se conserva como utilidad opcional, no como backend principal.
 
-### Cómo levantarlo
+La aplicación presenta estados de carga, error y vacío con `app-data-state`; éxito o fallo de las operaciones se muestra con toasts. `ComicForm` se usa para crear y editar cómics (un solo componente reactivo, en `/panel/comics/nuevo` y `/panel/comics/:id/editar`); incluye validaciones de campos obligatorios, longitudes, `noBlank`, `publicAsset` (ruta y extensión válidas), `minSelected` (mínimo 1 género), `namesList` y un validador asíncrono `uniqueComicId`. El botón se deshabilita mientras se guarda. El guard `pendingChangesGuard` advierte al salir de un formulario con cambios sin guardar.
 
-```bash
-npm install
-cp .env.example .env     # completar los valores
-npm run dev              # backend (3000) + Angular (4200)
-```
+### Backend, autenticación y permisos
 
-Por separado: `npm run api:auth` (backend) y `npm start` (Angular). `npm start` y `npm run build` generan
-`src/environments/*.ts` a partir del `.env` con `scripts/set-env.mjs`. `npm run api` (json-server, puerto 3001)
-ya no se necesita para esta entrega.
+API propia en Node/Express (`backend/`) con MongoDB (Mongoose) y JWT. Se eligió porque el proyecto ya usa MongoDB y Google Identity Services, y porque permite **validar el rol en el servidor**: ocultar un botón en Angular no sustituye la autorización de la API, que responde 401/403 según corresponda.
 
-Scripts de verificación:
+- Contraseñas con hash **bcrypt** (12 rondas). Nunca se guardan ni se devuelven en texto plano.
+- Login con credenciales locales y con **Google** (el frontend manda el ID token y la API lo valida con `google-auth-library`).
+- Entradas validadas con **Zod** (esquemas `strict`, solo strings) y `sanitizeFilter` de Mongoose contra inyección NoSQL.
+- `helmet`, `cors` con lista de orígenes y `express-rate-limit` en login/registro/google.
+- Un usuario nuevo tiene rol `reader`; `publisher` y `admin` son roles privilegiados (se asignan desde MongoDB o por un admin en `/panel/usuarios`).
 
-```bash
-node scripts/check-s3.mjs                              # prueba escritura, lectura y borrado en S3
-node scripts/check-realtime.mjs http://localhost:3000 <token>   # prueba el socket con un JWT
-```
+**Token**: JWT firmado HS256, dura 72 horas por defecto y contiene el id de usuario (`sub`) y una versión de token (`tv`); el rol se consulta en MongoDB en cada petición, no se confía en un rol incluido en el token — así, un cambio de rol o una suspensión tienen efecto inmediato. Cerrar sesión sube el `tokenVersion` en la base de datos, así el token deja de servir aunque no haya vencido. El frontend guarda el token en `localStorage` (`dondo.token`); al recargar, llama a `GET /auth/me` para recuperar el usuario y el rol **antes** de la primera navegación, y lo envía con el interceptor de autenticación (`authInterceptor`, solo hacia las APIs propias). `errorInterceptor` es el único lugar donde se maneja el 401 (limpia sesión y manda a `/login?returnUrl=…`) y donde se arma el mensaje del 403.
 
-El token se copia de Local Storage tras iniciar sesión.
+Sin sesión, la API responde 401; sin permiso, responde 403.
 
-### Variables de entorno
+#### Roles y permisos
 
-Cliente (las convierte `scripts/set-env.mjs` en `src/environments/*.ts`):
+| Acción                                      | Visitante | Lector (`reader`) | Publicador (`publisher`) | Admin (`admin`) |
+| ------------------------------------------- | :-------: | :---------------: | :----------------------: | :-------------: |
+| Ver catálogo, detalle y capítulos           |     ✘     |         ✔         |            ✔             |        ✔        |
+| Usar favoritos                              |     ✘     |         ✔         |            ✔             |        ✔        |
+| Entrar al panel y crear cómics              |     ✘     |         ✘         |            ✔             |        ✔        |
+| Editar cómics                               |     ✘     |         ✘         |     ✔ (solo propios)     | ✔ (cualquiera)  |
+| Eliminar cómics y administrar tags/usuarios |     ✘     |         ✘         |            ✘             |        ✔        |
 
-| Variable           | Descripción                            |
-| ------------------ | -------------------------------------- |
-| `API_URL`          | API secundaria (json-server, heredada) |
-| `AUTH_URL`         | API de autenticación y cómics          |
-| `REALTIME_URL`     | Servidor Socket.IO                     |
-| `GOOGLE_CLIENT_ID` | Inicio de sesión con Google            |
+> La fila "Ver catálogo..." aplica también al visitante (✔); el resto de la tabla es correcta tal cual. Dentro de "administrar tags/usuarios" quedan: crear/renombrar/eliminar tags, ver usuarios, cambiar rol y suspender — todas exclusivas de `admin`.
 
-Backend (solo en `.env`, nunca en el repo): `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGIN`, `AWS_REGION`,
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_BUCKET_NAME`.
+### Rutas principales de la API
 
-### Configuración de S3
+| Método                  | Ruta                                            | Acceso                     |
+| ----------------------- | ----------------------------------------------- | -------------------------- |
+| `POST`                  | `/auth/register`, `/auth/login`, `/auth/google` | Público                    |
+| `GET`                   | `/auth/me`                                      | Sesión                     |
+| `POST`                  | `/auth/logout`                                  | Sesión                     |
+| `PATCH`                 | `/users/me`                                     | Sesión                     |
+| `GET`                   | `/users`, `/users/:id`                          | Admin                      |
+| `PATCH`                 | `/users/:id/role`, `/users/:id/status`          | Admin                      |
+| `DELETE`                | `/users/:id`                                    | Admin                      |
+| `GET`                   | `/comics`, `/comics/:id`                        | Público                    |
+| `POST`                  | `/comics`                                       | Publicador o admin         |
+| `PATCH`                 | `/comics/:id`                                   | Dueño (publicador) o admin |
+| `DELETE`                | `/comics/:id`                                   | Admin                      |
+| `GET`                   | `/tags`                                         | Público                    |
+| `POST`/`PATCH`/`DELETE` | `/tags…`                                        | Admin                      |
+| `GET`/`PATCH`           | `/notifications…`                               | Sesión                     |
+| `GET`/`POST`/`DELETE`   | `/favorites…`                                   | Sesión                     |
+
+Los errores HTTP se presentan con mensajes consistentes: 400/422 para datos inválidos, 401 para sesión faltante o no válida, 403 para permisos insuficientes, 404 para recursos inexistentes y 5xx para fallos del servidor. La aplicación traduce estos códigos a mensajes de interfaz (0 = no se pudo conectar; 400/422 = datos no válidos; 404 = recurso inexistente; 409 = registro duplicado; 5xx = error del servidor); la capa de API centraliza ese mapeo.
+
+#### Contrato de cómics
+
+| Método   | Ruta          | Función                                |
+| -------- | ------------- | -------------------------------------- |
+| `GET`    | `/comics`     | Lista cómics                           |
+| `GET`    | `/comics/:id` | Obtiene el detalle                     |
+| `POST`   | `/comics`     | Crea un cómic con el permiso requerido |
+| `PATCH`  | `/comics/:id` | Actualiza sus campos                   |
+| `DELETE` | `/comics/:id` | Elimina un cómic (admin)               |
+
+El modelo incluye `id` (slug), `title` (3–80 caracteres), `description` (20–500), `cover`, `publisher`, `status` (`ongoing`, `paused` o `completed`), `genres` (al menos uno), `involved` (escritores y artistas) y `chapters`. Los capítulos incluyen número, título y referencia al PDF o a sus páginas.
+
+#### Capas de datos y formularios
+
+- Los repositorios concentran el acceso HTTP; los servicios mantienen el estado de la aplicación.
+- Los DTOs y mappers convierten las respuestas de la API a modelos del frontend.
+- El formulario `ComicForm` valida campos obligatorios, longitudes, nombres, rutas/extensiones permitidas y selección mínima de géneros.
+- Los estados de carga, error y vacío se presentan en la interfaz; las operaciones muestran un resultado de éxito o error.
+
+### Archivos y Amazon S3
+
+Las portadas se sirven desde los recursos configurados para el proyecto; los capítulos se pueden almacenar en S3 y sus URLs se asocian al cómic en MongoDB. Las credenciales de S3 se configuran únicamente como variables de entorno. El backend limita tipo y tamaño de los archivos antes de subirlos; la interfaz muestra validación, progreso y resultado.
+
+Configuración del bucket:
 
 - Bucket `dondodontonbori-bucket` en `us-east-1`, con ACLs deshabilitadas.
-- **Lectura pública** solo de la carpeta `comics/` mediante política de bucket (`s3:GetObject`), para que las
-  miniaturas y el lector carguen con la URL directa.
-- **CORS** para el origen del front (`GET`, `HEAD`), necesario para el botón Descargar.
+- **Lectura pública** solo de la carpeta `comics/` mediante política de bucket (`s3:GetObject`), para que las miniaturas y el lector carguen con la URL directa.
+- **CORS** para el origen del frontend (`GET`, `HEAD`), necesario para el botón Descargar; al desplegar hay que agregar también el dominio del front en producción.
 - El backend usa un usuario IAM con permisos mínimos (`s3:PutObject` y `s3:DeleteObject` sobre `comics/*`).
 - Las llaves van solo en el `.env` local; `.env` está en `.gitignore`.
 
-### Archivos (entidad: Cómic y sus Capítulos)
+Límites de subida: imágenes de hasta 8 MB cada una y hasta 80 páginas por capítulo, o un PDF de hasta 50 MB (coinciden con los del backend, `multer.ts`). El cliente valida tipo y tamaño antes de enviar y muestra el motivo del rechazo, vista previa para imágenes, barra y porcentaje de progreso (`HttpClient` con `reportProgress`; se usa XHR porque `fetch` no reporta el progreso de subida), cancelación y mensaje de éxito o error.
 
-- **Subida** en `/panel/comics/:id/capitulos`: input `type="file"` y arrastrar y soltar. Imágenes PNG/JPG
-  (máx. **8 MB** c/u, hasta **80** por capítulo) o un PDF (máx. **50 MB**). Estos límites coinciden con los del
-  backend (`multer.ts`). Se valida tipo y tamaño antes de enviar y se muestra el motivo del rechazo.
-- **Vista previa** de las imágenes, **barra y porcentaje de progreso** (`HttpClient` con `reportProgress`; se usa
-  XHR porque `fetch` no reporta el progreso de subida), **cancelación** y mensaje de éxito o error.
-- **Visualización**: miniatura (primera página) si es de imágenes; si es PDF, nombre, tipo y tamaño.
-- **Abrir** (lector) y **Descargar** (el PDF, o todas las páginas del capítulo).
-- **Eliminar** pide confirmación y borra también los objetos de S3. Solo el **dueño del cómic o un admin** pueden
-  subir, reordenar o eliminar: el cliente lo oculta (`Permissions`) y el backend lo exige (responde 403).
-- Todas las peticiones están en la capa de servicios (`HttpChapterRepository`, `FileService`) y llevan el token por
-  `authInterceptor`.
+Visualización: miniatura (primera página) si es de imágenes; si es PDF, nombre, tipo y tamaño. Acciones: **Abrir** (lector) y **Descargar** (el PDF, o todas las páginas del capítulo). **Eliminar** pide confirmación y borra también los objetos de S3. Solo el **dueño del cómic o un admin** pueden subir, reordenar o eliminar: el cliente lo oculta y el backend lo exige (responde 403). Todas las peticiones están en la capa de servicios (`HttpChapterRepository`, `FileService`) y llevan el token por `authInterceptor`.
 
-### Tiempo real
+Rutas de capítulos:
 
-Una **única conexión** para toda la app (`src/app/shared/services/realtime/realtime.ts`):
+| Método   | Ruta                             | Cuerpo                                   | Función                     |
+| -------- | -------------------------------- | ---------------------------------------- | --------------------------- |
+| `POST`   | `/comics/:id/capitulos/imagenes` | multipart: `number`, `title`, `images[]` | Subir páginas como imágenes |
+| `POST`   | `/comics/:id/capitulos/pdf`      | multipart: `number`, `title`, `pdf`      | Subir un capítulo PDF       |
+| `PATCH`  | `/comics/:id/capitulos/orden`    | `{ order: number[] }`                    | Cambiar el orden            |
+| `DELETE` | `/comics/:id/capitulos/:number`  | —                                        | Eliminar capítulo           |
 
-- Se abre al iniciar sesión enviando el JWT en `handshake.auth.token` y se cierra al cerrar sesión. El servidor
-  valida el token (`backend/src/core/socketAuth.ts`) y rechaza las conexiones sin token válido.
-- **Reconexión automática** (1 s a 5 s, sin límite de intentos). Al reconectar emite `reconnected$` y cada vista se
-  resincroniza (lista de cómics, detalle, gestor de capítulos) y vuelve a unirse a la sala del cómic.
-- **Indicador** en el header: Conectado, Reconectando o Desconectado (con botón Reintentar).
-- Los componentes no usan `socket.io` directamente: usan `realtime.on(evento)` con `takeUntilDestroyed()`. Los
-  listeners viven una sola vez en servicios raíz, así que no se duplican al navegar.
-- Sin conexión, las acciones que la necesitan (subir, reordenar y eliminar capítulos) muestran un aviso.
+Cada capítulo puede traer `fileName` y `size` (bytes); los capítulos anteriores a la entrega de archivos no los tienen y la interfaz muestra "—".
 
-Funcionalidades en vivo: el catálogo y "Mis cómics" se actualizan cuando otro usuario crea, edita o elimina un
-cómic; aviso al agregarse un capítulo; contador de personas leyendo.
+### Tiempo real y notificaciones
+
+Socket.IO mantiene una conexión central asociada a la sesión (`src/app/shared/services/realtime/realtime.ts`). Se abre al iniciar sesión enviando el JWT en `handshake.auth.token` y se cierra al cerrar sesión; el servidor valida el token (`backend/src/core/socketAuth.ts`) y rechaza conexiones sin token válido. Reconexión automática (1 s a 5 s, sin límite de intentos): al reconectar emite `reconnected$` y cada vista se resincroniza (lista de cómics, detalle, gestor de capítulos) y vuelve a unirse a la sala del cómic. Un indicador en el header muestra Conectado, Reconectando o Desconectado (con botón Reintentar). Los componentes no usan `socket.io` directamente: usan `realtime.on(evento)` con `takeUntilDestroyed()`; los listeners viven una sola vez en servicios raíz, así que no se duplican al navegar. Sin conexión, las acciones que la necesitan (subir, reordenar y eliminar capítulos) muestran un aviso.
+
+Funcionalidades en vivo: el catálogo y "Mis cómics" se actualizan cuando otro usuario crea, edita o elimina un cómic; aviso al agregarse un capítulo; contador de personas leyendo.
 
 #### Contrato de eventos
 
-| Evento                | Lo envía              | Payload                                    | Efecto en la interfaz                      |
-| --------------------- | --------------------- | ------------------------------------------ | ------------------------------------------ |
-| `comic:join`          | Cliente               | `string` (id del cómic)                    | Entra a la sala `comic:<id>`.              |
-| `comic:leave`         | Cliente               | `string` (id del cómic)                    | Sale de la sala.                           |
-| `comic:viewers`       | Servidor              | `{ count: number }`                        | Actualiza "N leyendo ahora".               |
-| `comic:chapter-added` | Servidor (a la sala)  | `{ comicId, chapter }`                     | Toast y recarga del detalle.               |
-| `notification:new`    | Servidor (al usuario) | `{ id, type, payload, readAt, createdAt }` | Toast, contador y lista de notificaciones. |
-| `comic:created`       | Servidor (a todos)    | `{ comic }`                                | Agrega el cómic a las listas.              |
-| `comic:updated`       | Servidor (a todos)    | `{ comic }`                                | Reemplaza el cómic en listas y gestor.     |
-| `comic:deleted`       | Servidor (a todos)    | `{ id }`                                   | Quita el cómic de las listas.              |
+| Evento                                              | Emisor                | Payload                                    | Efecto                                      |
+| --------------------------------------------------- | --------------------- | ------------------------------------------ | ------------------------------------------- |
+| `comic:join` / `comic:leave`                        | Cliente               | `string` (id del cómic)                    | Entra o sale de la sala `comic:<id>`.       |
+| `comic:viewers`                                     | Servidor              | `{ count: number }`                        | Actualiza "N leyendo ahora".                |
+| `comic:chapter-added`                               | Servidor (a la sala)  | `{ comicId, chapter }`                     | Toast y recarga del detalle del cómic.      |
+| `comic:created` / `comic:updated` / `comic:deleted` | Servidor (a todos)    | `{ comic }` / `{ comic }` / `{ id }`       | Sincroniza las listas y el gestor abiertos. |
+| `notification:new`                                  | Servidor (al usuario) | `{ id, type, payload, readAt, createdAt }` | Toast, contador y lista de notificaciones.  |
 
 `notification:new` llega solo a quien le corresponde, porque cada conexión entra a la sala `user:<id>`:
 
@@ -349,52 +385,69 @@ cómic; aviso al agregarse un capítulo; contador de personas leyendo.
 | ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
 | `new_chapter`       | Quien tiene el cómic en favoritos, menos quien publicó el capítulo. | `{ comicId, comicTitle, chapterNumber, chapterTitle }` |
 | `role_changed`      | La persona a la que se le cambió el rol.                            | `{ role }`                                             |
-| `account_suspended` | La persona suspendida; después se cierran sus conexiones.           | `{}`                                                   |
+| `account_suspended` | La persona suspendida (después se cierran sus conexiones).          | `{}`                                                   |
 
-Todas se guardan en la colección `notifications`: quien no está conectado las ve al volver. Si se está en el detalle
-del cómic, no se repite el toast de capítulo nuevo.
-
-`comic` es el JSON del cómic (`id`, `title`, `chapters`, `ownerId`, ...). `comic:updated` también se emite al
-subir, reordenar o eliminar capítulos.
-
-### Notificaciones
-
-La campanita del encabezado muestra las no leídas y abre un panel con las 6 más recientes; "Ver más" lleva a
-`/notificaciones`.
-Pasar el cursor (o enfocar, o hacer clic) marca como leída y el clic en un capítulo nuevo abre el cómic.
+Todas se guardan en la colección `notifications`: quien no está conectado las ve al volver. Si se está en el detalle del cómic, no se repite el toast de capítulo nuevo. La campanita del encabezado muestra las no leídas y abre un panel con las 6 más recientes; "Ver más" lleva a `/notificaciones`. Pasar el cursor (o enfocar, o hacer clic) marca como leída; clic en un capítulo nuevo abre el cómic.
 
 | Método y ruta                   | Respuesta                                             |
 | ------------------------------- | ----------------------------------------------------- |
-| `GET /notifications`            | Las 100 más recientes de la cuenta                    |
+| `GET /notifications`            | Las 100 (curso: 100) más recientes de la cuenta       |
 | `PATCH /notifications/:id/read` | La notificación leída (404 si no es de quien la pide) |
 | `PATCH /notifications/read-all` | `{}`                                                  |
 
 Todas requieren sesión (401). Se borran al eliminar el cómic o el usuario.
 
-### Contrato REST de archivos
+Limitaciones conocidas: los visitantes sin sesión no reciben el contador de lectores ni eventos en vivo; algunos cómics antiguos pueden no tener dueño asignado; la descarga de capítulos en imágenes baja una página a la vez. Asegúrate de mantener el CORS de S3 actualizado con el origen desplegado del frontend (no solo el de desarrollo).
 
-| Método y ruta                          | Cuerpo                                   | Respuesta |
-| -------------------------------------- | ---------------------------------------- | --------- |
-| `POST /comics/:id/capitulos/imagenes`  | multipart: `number`, `title`, `images[]` | cómic     |
-| `POST /comics/:id/capitulos/pdf`       | multipart: `number`, `title`, `pdf`      | cómic     |
-| `PATCH /comics/:id/capitulos/orden`    | `{ order: number[] }`                    | cómic     |
-| `DELETE /comics/:id/capitulos/:number` | —                                        | cómic     |
+### Calidad y flujo de trabajo
 
-Cada capítulo puede traer `fileName` y `size` (bytes). Los capítulos anteriores a esta entrega no los tienen y la
-interfaz muestra "—".
+ESLint y Prettier mantienen consistencia; Husky puede ejecutar validaciones locales. GitHub Actions valida Jest/cobertura, Playwright, ESLint, specs Angular y conventional commits en los flujos configurados. Los workflows de calidad y pruebas son independientes: SonarQube no es un requisito del workflow Jest.
 
-### Limitaciones conocidas
+### Etapa anterior: API simulada con json-server
 
-- La conexión solo se abre con sesión: los visitantes no ven el contador de lectores ni las actualizaciones en vivo.
-- Los cómics antiguos sin `owner` no traen `ownerId`: el cliente los deja pasar y el servidor decide.
-- La descarga de capítulos en imágenes baja una página a la vez.
-- El CORS del bucket solo incluye el origen de desarrollo; al desplegar hay que agregar el dominio del front.
+En una entrega anterior, el catálogo se conectaba a json-server (`api/db.json`) y `ComicRepository` aislaba el origen de datos, con `HttpComicRepository` como implementación registrada en `app.config.ts`. El contrato de esa API simulada era:
 
-### Usuarios de prueba
+| Método   | Ruta             | Función                                         |
+| -------- | ---------------- | ----------------------------------------------- |
+| `GET`    | `/comics`        | Lista de cómics                                 |
+| `GET`    | `/comics/:id`    | Detalle de un cómic                             |
+| `GET`    | `/comics?id=:id` | Búsqueda por id usada por el validador anterior |
+| `POST`   | `/comics`        | Crear                                           |
+| `PATCH`  | `/comics/:id`    | Editar campos                                   |
+| `DELETE` | `/comics/:id`    | Eliminar                                        |
 
-[COMPLETAR: tabla de la entrega anterior con rol, correo y contraseña]
+**Por qué json-server:** permitía tener un CRUD REST real (GET/POST/PATCH/DELETE) a partir de un solo archivo sin escribir un backend, para que el equipo se concentrara en la capa de datos, los formularios y los estados de la UI. No servía para producción: no validaba, no autenticaba y no manejaba concurrencia.
 
-### Flujo de trabajo
+Plan de migración que se siguió hacia la API real: (1) la app solo dependía de la clase abstracta `ComicRepository`; (2) se ajustó `environment.apiUrl` y se adaptaron rutas y formas de respuesta en `HttpComicRepository`/`comic.mapper.ts`, manteniendo el mismo contrato; (3) `ApiError` y el interceptor ya traducían los códigos HTTP estándar, así que la UI no cambió; (4) la búsqueda y paginación, hechas en el cliente para un catálogo pequeño, se moverían al servidor (`?_page&_limit&q`) si el catálogo creciera, tocando solo `ComicStore`.
 
-La rama `feat/socket` se integró a `main` por Pull Request revisado por otro integrante. El commit evaluado está
-etiquetado como `entrega-4`.
+Ese servicio no autenticaba ni validaba permisos y no es el backend principal actual; `api/db.json` y `npm run api` se conservan como material/utilidad heredada. La API Express actual centraliza validación, autorización y persistencia.
+
+## Contribuir
+
+1. Crea una rama de trabajo a partir de `main`, con un nombre descriptivo, por ejemplo `feat/nombre-cambio` o `fix/nombre-error`.
+2. Instala dependencias con `npm ci` y configura `.env` localmente. No incluyas secretos ni datos personales en commits.
+3. Mantén los cambios enfocados y añade o actualiza pruebas cuando modifiques un comportamiento.
+4. Antes de abrir el pull request, ejecuta las verificaciones relevantes; para el conjunto completo usa `npm test`, y para lint usa `npm run lint`.
+5. Abre un pull request hacia `main`, explica el cambio y enlaza las pruebas ejecutadas. Atiende los comentarios de revisión y espera los checks de GitHub Actions.
+6. Usa mensajes de commit convencionales compatibles con el workflow de validación de commits.
+
+## Historial de entregas académicas
+
+Esta sección conserva el contexto y las justificaciones de entregas pasadas (útiles para otras materias que referencian este proyecto), sin repetir lo ya descrito arriba como estado actual.
+
+**Origen del proyecto:** generado con Angular CLI 21.2.26; en su primera etapa solo tenía frontend (`ng serve`, sin backend propio).
+
+**Entrega de integración con API (json-server → API real):** ver [Etapa anterior](#etapa-anterior-api-simulada-con-json-server) para el contrato y el plan de migración completos. Quedó fuera de alcance en ese momento: autenticación real (login y registro seguían simulados), usuarios del panel y favoritos (persistían solo en memoria) y la subida de archivos (la portada se capturaba como ruta en `public`).
+
+**Entrega de archivos y tiempo real:** fuentes elegidas y justificación:
+
+| Parte       | Fuente                                                                 | Justificación                                                                                           |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Archivos    | API propia (Express + MongoDB) con almacenamiento en Amazon S3         | La API ya manejaba capítulos en imágenes y PDF; reutiliza el token y los permisos de la entrega de API. |
+| Tiempo real | Socket.IO en el mismo servidor de la API (`REALTIME_URL`, puerto 3000) | Ya existía el canal de presencia; compartir servidor evita una segunda autenticación.                   |
+
+No se usó BaaS ni servidor de prueba, porque el backend real ya exponía ambas cosas. En ese punto de la entrega, la portada se guardaba en MongoDB como imagen en base64, y las páginas/PDF de los capítulos vivían en S3 (en MongoDB solo quedaba su URL pública) — si esto cambió más adelante, revisar el estado actual en [Archivos y Amazon S3](#archivos-y-amazon-s3).
+
+Flujo de trabajo de esa entrega: la rama `feat/socket` se integró a `main` por pull request revisado por otro integrante del equipo; el commit evaluado quedó etiquetado como `entrega-4`.
+
+En esa etapa, el CORS del bucket de S3 solo incluía el origen de desarrollo; había que agregar el dominio del frontend al desplegar (recordatorio que se mantiene vigente, ver [Archivos y Amazon S3](#archivos-y-amazon-s3)).
