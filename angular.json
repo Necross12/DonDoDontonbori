@@ -34,7 +34,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["localhost", "", "don-do-dontonbori.onrender.com"]
+              "allowedHosts": ["localhost", "dondodontonbori.onrender.com"]
             },
             "ssr": {
               "entry": "src/server.ts"
