@@ -5,6 +5,8 @@ Dandadan, dandadan, dandadan, dandadan, dandadan
 Dandadan, dandadan, dandadan, dandadan, dandadan
 Dandadan, dandadan, dandadan, dandadan, dandadan
 
+## Descripción
+
 DonDoDontonbori es una aplicación web para descubrir y leer mangas, cómics y novelas gráficas. Permite buscar en el catálogo, consultar detalles y capítulos, guardar favoritos, leer los capítulos (en PDF o por páginas de imagen) directamente desde el navegador, y administrar contenido según el rol del usuario.
 
 ## Enlaces
