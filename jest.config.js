@@ -40,6 +40,18 @@ const archivosConUmbral = [
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
+// M1 · Autenticación y usuarios (KAN-65): componente crítico, al menos 90 % según la estrategia.
+const archivosAutenticacion = [
+  'backend/src/controllers/authController.ts',
+  'backend/src/controllers/userController.ts',
+  'backend/src/middleware/checkToken.ts',
+  'backend/src/middleware/requireRole.ts',
+  'backend/src/middleware/rateLimit.ts',
+  'backend/src/routes/auth.ts',
+  'backend/src/routes/users.ts',
+];
+const umbralAutenticacion = { lines: 90, branches: 90, functions: 90, statements: 90 };
+
 /** @type {import("jest").Config} **/
 module.exports = {
   collectCoverageFrom: [
@@ -52,9 +64,10 @@ module.exports = {
   coverageDirectory: '<rootDir>/docs/jest/cobertura',
   // lcovonly genera docs/jest/cobertura/lcov.info para SonarQube
   coverageReporters: ['text', 'html', 'lcovonly'],
-  coverageThreshold: Object.fromEntries(
-    archivosConUmbral.map((archivo) => [`./${archivo}`, umbral]),
-  ),
+  coverageThreshold: Object.fromEntries([
+    ...archivosConUmbral.map((archivo) => [`./${archivo}`, umbral]),
+    ...archivosAutenticacion.map((archivo) => [`./${archivo}`, umbralAutenticacion]),
+  ]),
   projects: [
     {
       displayName: 'unitarias',
