@@ -1,0 +1,85 @@
+{
+  "_comentario": "Respuestas simuladas de Google (verifyIdToken). verificacion: 'falla' simula un token que Google rechaza; 'ok' devuelve el payload. cuentaPrevia: usuario que ya existía antes de entrar.",
+  "casos": [
+    {
+      "caso": "AUTH-10",
+      "descripcion": "idToken que Google no puede verificar",
+      "verificacion": "falla",
+      "esperado": 401,
+      "mensaje": "No se pudo autenticar la cuenta."
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "correo sin verificar en Google",
+      "verificacion": "ok",
+      "payload": { "sub": "g-100", "email": "sinverificar@dondo.test", "email_verified": false },
+      "esperado": 401,
+      "mensaje": "No se pudo autenticar la cuenta."
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "respuesta de Google sin identificador (sub)",
+      "verificacion": "ok",
+      "payload": { "email": "sinsub@dondo.test", "email_verified": true },
+      "esperado": 401,
+      "mensaje": "No se pudo autenticar la cuenta."
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "respuesta de Google sin correo",
+      "verificacion": "ok",
+      "payload": { "sub": "g-101", "email_verified": true },
+      "esperado": 401,
+      "mensaje": "No se pudo autenticar la cuenta."
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "cuenta nueva de Google: se crea como lector con su nombre",
+      "verificacion": "ok",
+      "payload": {
+        "sub": "g-200",
+        "email": "Nueva@Dondo.test",
+        "email_verified": true,
+        "name": "Nueva Google",
+        "picture": "https://lh3.test/foto.png"
+      },
+      "esperado": 200,
+      "usuario": { "name": "Nueva Google", "email": "nueva@dondo.test", "role": "reader" }
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "cuenta nueva de Google sin nombre: usa la parte del correo antes de la @",
+      "verificacion": "ok",
+      "payload": { "sub": "g-201", "email": "sinnombre@dondo.test", "email_verified": true },
+      "esperado": 200,
+      "usuario": { "name": "sinnombre", "email": "sinnombre@dondo.test", "role": "reader" }
+    },
+    {
+      "caso": "AUTH-10",
+      "descripcion": "correo que ya tenía cuenta local: se vincula con Google y conserva su rol",
+      "verificacion": "ok",
+      "cuentaPrevia": "publicador@dondo.test",
+      "payload": {
+        "sub": "g-300",
+        "email": "publicador@dondo.test",
+        "email_verified": true,
+        "name": "Otro nombre"
+      },
+      "esperado": 200,
+      "usuario": {
+        "name": "Publicador Prueba",
+        "email": "publicador@dondo.test",
+        "role": "publisher"
+      }
+    },
+    {
+      "caso": "USR-03",
+      "descripcion": "cuenta suspendida que entra con Google",
+      "verificacion": "ok",
+      "cuentaPrevia": "suspendido@dondo.test",
+      "payload": { "sub": "g-400", "email": "suspendido@dondo.test", "email_verified": true },
+      "esperado": 403,
+      "mensaje": "Tu cuenta está suspendida."
+    }
+  ]
+}
