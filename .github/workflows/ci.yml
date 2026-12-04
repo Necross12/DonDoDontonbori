@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    env:
+      # Valores no secretos: solo para que `npm run build` genere src/environments/*.ts
+      API_URL: http://localhost:3001
+      AUTH_URL: http://localhost:3000
+      REALTIME_URL: http://localhost:3000
+      GOOGLE_CLIENT_ID: ci-sin-google
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Compilar (build de producción)
+        run: npm run build
+
+      - name: Pruebas unitarias y de componentes (Jest, con cobertura)
+        run: npm run test:jest -- --ci --coverage
+
+      - name: Specs de Angular (Vitest)
+        run: npm run test:angular -- --watch=false
+
+      - name: Subir reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: docs/coverage
+          if-no-files-found: ignore
