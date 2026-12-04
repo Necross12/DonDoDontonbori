@@ -105,3 +105,72 @@ En GitHub Actions, el reporte de Playwright y sus capturas se descargan como art
 ## Datos de prueba
 
 Todos los datos son CSV y las listas dentro de una celda se separan con `|`. Qué significa una celda vacía (campo vacío o campo que no se envía) lo explica el comentario al inicio de cada prueba. Los usuarios son solo de prueba (dominio `.test`); ver `milestones/M3/test-data.md`.
+
+## Entrega 5
+
+### Pruebas e2e contra la API real
+
+Las pruebas de punta a punta usan **Playwright** y corren contra la **API real** del proyecto (la misma que usa la aplicación como `AUTH_URL`: autenticación, cómics y Socket.IO). No usan el entorno local con MongoDB en memoria ni simulan respuestas de red. Están separadas de las pruebas de aceptación de `test/aceptacion/`, que sí usan ese entorno local.
+
+| Elemento             | Ubicación                                                |
+| -------------------- | -------------------------------------------------------- |
+| Configuración        | `playwright.e2e.config.ts`                               |
+| Pruebas y utilidades | `test/e2e/`                                              |
+| Variables de ejemplo | `.env.e2e.example`                                       |
+| Reporte HTML         | `docs/e2e-report/` (se genera al correr; no se versiona) |
+
+#### Variables de entorno
+
+Las URLs y las credenciales se leen de variables de entorno; no hay valores escritos en el código ni en el repositorio.
+
+```powershell
+Copy-Item .env.e2e.example .env.e2e    # macOS/Linux: cp .env.e2e.example .env.e2e
+```
+
+| Variable                                         | Descripción                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `E2E_BASE_URL`                                   | URL de la aplicación (`http://localhost:4200` con `npm start`, o la desplegada)      |
+| `E2E_API_URL`                                    | URL de la API real (por ejemplo `http://localhost:3000` o la del backend desplegado) |
+| `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD`         | Usuario de prueba con rol administrador                                              |
+| `E2E_PUBLISHER_EMAIL` / `E2E_PUBLISHER_PASSWORD` | Usuario de prueba con rol publicador                                                 |
+| `E2E_READER_EMAIL` / `E2E_READER_PASSWORD`       | Usuario de prueba con rol lector                                                     |
+
+Las cuentas son las de [Usuarios de prueba](#usuarios-de-prueba). `.env.e2e` está en `.gitignore`: no se sube al repositorio.
+
+#### Datos previos
+
+- Los tres usuarios de prueba deben existir en la API (`npm run seed` los crea en una base local).
+- Debe existir al menos un tag, y los cómics de prueba se crean con el género «Acción».
+- Si se prueba la app local, debe estar corriendo (`npm start`) y apuntar a la misma API que `E2E_API_URL`.
+
+#### Cómo correrlas
+
+```bash
+npx playwright install chromium                          # solo la primera vez
+npx playwright test -c playwright.e2e.config.ts --list   # ver las pruebas sin ejecutarlas
+npx playwright test -c playwright.e2e.config.ts --project=setup   # solo el login de los 3 roles
+npm run e2e                                              # todas las pruebas e2e
+npm run e2e:report                                       # abrir el reporte HTML
+```
+
+#### Flujos probados
+
+| Archivo              | Flujo                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `crud.e2e.ts`        | **CRUD completo.** Inicia sesión por la interfaz como administrador, crea un cómic, lo ve en la lista, lo edita (estado), cancela el borrado y después lo elimina con confirmación.                                                                                                  |
+| `sesion.e2e.ts`      | **Sesión y redirección.** Entrar a `/panel/comics` sin sesión redirige a `/login?returnUrl=…` y, al iniciar sesión, regresa a la ruta original. También prueba credenciales inválidas, comprobando que la interfaz muestra el mismo mensaje que responde la API.                     |
+| `permisos.e2e.ts`    | **Permisos.** El lector no ve el enlace «Panel» y sus rutas restringidas (`/panel`, `/panel/comics`, `/panel/comics/nuevo`, `/panel/usuarios`) muestran la vista de acceso denegado (403). El publicador ve «Editar» en su cómic pero no «Eliminar», y no entra a `/panel/usuarios`. |
+| `tiempo-real.e2e.ts` | **Tiempo real.** Abre dos sesiones: un lector mira el catálogo y el administrador crea un cómic; el cómic aparece en la vista del lector sin recargar la página. Usa el Socket.IO de la API real, por lo que **no hay flujos que corran contra el servidor de prueba**.              |
+
+#### Cómo funcionan
+
+- **Login por la interfaz una sola vez** (en `crud.e2e.ts` y `sesion.e2e.ts`). En las demás pruebas, `auth.setup.ts` inicia sesión por la API una vez por rol y guarda el estado de la sesión (`storageState`), lo que las hace más rápidas.
+- **Datos propios y limpieza.** Cada prueba crea sus cómics con un título único (`E2E … <timestamp>`) y los elimina al terminar, incluso si la prueba falla a la mitad (`finally`). Por eso pueden correr varias veces seguidas y en cualquier orden.
+- **Sin respuestas simuladas.** Ninguna prueba reemplaza respuestas de red; todo pasa por la API real.
+
+#### Notas
+
+- **Servicio desplegado en Render.** Si se prueba contra el backend desplegado, la primera petición tras un periodo de inactividad puede tardar cerca de un minuto en despertarlo. Conviene abrir la URL del backend antes de correr las pruebas, para evitar fallos por tiempo de espera.
+- **Límite de intentos de login.** La API limita el inicio de sesión (20 intentos cada 15 minutos por IP). Cada corrida usa 3 inicios de sesión por API más los de las pruebas de sesión, así que no conviene encadenar muchas corridas seguidas.
+- **Pruebas contra datos reales.** Las pruebas crean y eliminan cómics en la base a la que apunta `E2E_API_URL`. Si una corrida se interrumpe, pueden quedar cómics con «E2E» en el título que se deben borrar a mano.
+- Las pruebas e2e **no** forman parte del workflow de integración continua (es opcional, porque dependen de que la API esté disponible); el workflow ejecuta lint, build y las pruebas unitarias y de componentes.
