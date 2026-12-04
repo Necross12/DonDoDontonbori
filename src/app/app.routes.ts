@@ -1,41 +1,53 @@
 import { Routes } from '@angular/router';
-import { ComicForm } from './pages/admin/comic-form/comic-form';
-import { ComicList } from './pages/admin/comic-list/comic-list';
-import { UserList } from './pages/admin/user-list/user-list';
-import { Detail } from './pages/comics/detail/detail';
-import { Favorites } from './pages/comics/favorites/favorites';
-import { Notifications } from './pages/notifications/notifications';
-import { Home } from './pages/comics/home/home';
-import { Reader } from './pages/comics/reader/reader';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Forbidden } from './pages/forbidden/forbidden/forbidden';
-import { Landing } from './pages/landing/landing';
-import { Login } from './pages/login/login';
-import { Register } from './pages/register/register';
 import { guestGuard } from './shared/guards/guest-guard';
 import { pendingChangesGuard } from './shared/guards/pending-changes-guard';
 import { permissionGuard } from './shared/guards/permission-guard';
-import { ChapterManager } from './pages/admin/chapter-manager/chapter-manager';
-import { TagManager } from './pages/admin/tag-manager/tag-manager';
-import { NotFound } from './pages/not-found/not-found';
 
+// Carga diferida (loadComponent): cada pantalla se descarga solo cuando se visita, así el
+// bundle inicial no incluye el panel, el lector ni el gestor de capítulos.
 export const routes: Routes = [
-  { path: '', component: Landing, title: 'DonDoDontonbori' },
-  { path: 'login', component: Login, title: 'Iniciar sesión', canActivate: [guestGuard] },
-  { path: 'registro', component: Register, title: 'Crear cuenta', canActivate: [guestGuard] },
-  { path: 'catalogo', component: Home, title: 'Cómics' },
-  { path: 'comics/:id', component: Detail, title: 'Detalle del cómic' },
-  { path: 'comics/:id/leer/:chapter', component: Reader, title: 'Lector' },
+  {
+    path: '',
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
+    title: 'DonDoDontonbori',
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    title: 'Iniciar sesión',
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'registro',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+    title: 'Crear cuenta',
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'catalogo',
+    loadComponent: () => import('./pages/comics/home/home').then((m) => m.Home),
+    title: 'Cómics',
+  },
+  {
+    path: 'comics/:id',
+    loadComponent: () => import('./pages/comics/detail/detail').then((m) => m.Detail),
+    title: 'Detalle del cómic',
+  },
+  {
+    path: 'comics/:id/leer/:chapter',
+    loadComponent: () => import('./pages/comics/reader/reader').then((m) => m.Reader),
+    title: 'Lector',
+  },
   {
     path: 'favoritos',
-    component: Favorites,
+    loadComponent: () => import('./pages/comics/favorites/favorites').then((m) => m.Favorites),
     title: 'Mis favoritos',
     canActivate: [permissionGuard],
     data: { roles: ['reader', 'publisher', 'admin'] },
   },
   {
     path: 'notificaciones',
-    component: Notifications,
+    loadComponent: () => import('./pages/notifications/notifications').then((m) => m.Notifications),
     title: 'Notificaciones',
     canActivate: [permissionGuard],
     data: { roles: ['reader', 'publisher', 'admin'] },
@@ -46,33 +58,47 @@ export const routes: Routes = [
     canActivate: [permissionGuard],
     data: { roles: ['publisher', 'admin'] },
     children: [
-      { path: '', component: Dashboard, title: 'Panel' },
-      { path: 'comics', component: ComicList, title: 'Mis cómics' },
+      {
+        path: '',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+        title: 'Panel',
+      },
+      {
+        path: 'comics',
+        loadComponent: () => import('./pages/admin/comic-list/comic-list').then((m) => m.ComicList),
+        title: 'Mis cómics',
+      },
       {
         path: 'comics/nuevo',
-        component: ComicForm,
+        loadComponent: () => import('./pages/admin/comic-form/comic-form').then((m) => m.ComicForm),
         title: 'Nuevo cómic',
         canDeactivate: [pendingChangesGuard],
       },
       {
         path: 'comics/:id/editar',
-        component: ComicForm,
+        loadComponent: () => import('./pages/admin/comic-form/comic-form').then((m) => m.ComicForm),
         title: 'Editar cómic',
         canDeactivate: [pendingChangesGuard],
       },
       {
         path: 'usuarios',
-        component: UserList,
+        loadComponent: () => import('./pages/admin/user-list/user-list').then((m) => m.UserList),
         title: 'Usuarios',
         canActivate: [permissionGuard],
         data: { roles: ['admin'] },
       },
       // Enlazado desde comic-list como /panel/comics/:id/capitulos (publicador o admin)
-      { path: 'comics/:id/capitulos', component: ChapterManager, title: 'Capítulos' },
+      {
+        path: 'comics/:id/capitulos',
+        loadComponent: () =>
+          import('./pages/admin/chapter-manager/chapter-manager').then((m) => m.ChapterManager),
+        title: 'Capítulos',
+      },
       // Enlazado desde el dashboard como /panel/tags (solo admin)
       {
         path: 'tags',
-        component: TagManager,
+        loadComponent: () =>
+          import('./pages/admin/tag-manager/tag-manager').then((m) => m.TagManager),
         title: 'Tags',
         canActivate: [permissionGuard],
         data: { roles: ['admin'] },
@@ -80,7 +106,14 @@ export const routes: Routes = [
     ],
   },
 
-  { path: 'acceso-denegado', component: Forbidden, title: 'Acceso denegado' },
-  // { path: '**', redirectTo: '' }
-  { path: '**', component: NotFound },
+  {
+    path: 'acceso-denegado',
+    loadComponent: () => import('./pages/forbidden/forbidden/forbidden').then((m) => m.Forbidden),
+    title: 'Acceso denegado',
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+    title: 'No encontrado',
+  },
 ];

@@ -41,7 +41,9 @@
     "seed": "tsx backend/src/scripts/seed.ts",
     "dev": "concurrently -n backend,web \"npm:api:auth\" \"npm:start\"",
     "sonar": "dotenv -e .env -- sonar-scanner-npm",
-    "calidad": "npm run lint && npm run test:coverage && npm run sonar"
+    "calidad": "npm run lint && npm run test:coverage && npm run sonar",
+    "e2e": "playwright test -c playwright.e2e.config.ts",
+    "e2e:report": "playwright show-report docs/e2e-report"
   },
   "private": true,
   "packageManager": "npm@10.9.3",
