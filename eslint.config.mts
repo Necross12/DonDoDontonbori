@@ -19,7 +19,7 @@ export default defineConfig([
     // Pruebas que genera playwright-bdd a partir de los .feature
     '.features-gen',
     'test/rendimiento/evidencia',
-    '**/*.spec.ts'
+    '**/*.spec.ts',
   ]),
   {
     files: ['**/*.ts'],
@@ -28,7 +28,7 @@ export default defineConfig([
       tseslint.configs.recommended,
       tseslint.configs.stylistic,
       angular.configs.tsRecommended,
-      sonarjs.configs.recommended
+      sonarjs.configs.recommended,
     ],
     processor: angular.processInlineTemplates,
     rules: {

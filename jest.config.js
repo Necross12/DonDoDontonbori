@@ -40,6 +40,16 @@ const archivosConUmbral = [
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
+const archivosCore = [
+  'src/app/shared/services/auth/auth.ts',
+  'src/app/shared/services/session.ts',
+  'src/app/shared/services/permissions.ts',
+  'src/app/shared/services/files/file-service.ts',
+  'src/app/interceptors/auth-interceptor.ts',
+  'src/app/shared/api/error-interceptor.ts',
+];
+const umbralCore = { lines: 60, branches: 60, functions: 60, statements: 60 };
+
 // M1 · Autenticación y usuarios (KAN-65): componente crítico, al menos 90 % según la estrategia.
 const archivosAutenticacion = [
   'backend/src/controllers/authController.ts',
@@ -56,6 +66,7 @@ const umbralAutenticacion = { lines: 90, branches: 90, functions: 90, statements
 module.exports = {
   collectCoverageFrom: [
     ...archivosConUmbral,
+    ...archivosCore,
     'src/app/pages/register/register.ts',
     // Sin umbral: dos de sus ramas (`?? ''` tras pop() y el respaldo dentro del catch) no se pueden alcanzar
     'src/app/shared/utils/file-name.ts',
@@ -66,6 +77,7 @@ module.exports = {
   coverageReporters: ['text', 'html', 'lcovonly', 'json-summary'],
   coverageThreshold: Object.fromEntries([
     ...archivosConUmbral.map((archivo) => [`./${archivo}`, umbral]),
+    ...archivosCore.map((archivo) => [`./${archivo}`, umbralCore]),
     ...archivosAutenticacion.map((archivo) => [`./${archivo}`, umbralAutenticacion]),
   ]),
   projects: [

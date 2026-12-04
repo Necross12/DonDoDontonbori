@@ -207,6 +207,16 @@ El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requ
 
 Para más detalle sobre la organización, los datos de prueba y la matriz, consulta [test/README.md](./test/README.md) y [test/milestones/M3/README.md](./test/milestones/M3/README.md). La estrategia, los criterios de salida y la matriz de trazabilidad están en `test/milestones/M3/`; los resultados de rendimiento disponibles están en `test/milestones/M7/performance-results.md` (sus mediciones locales no deben interpretarse como resultados de producción).
 
+```bash
+3 terminales
+npm run api # correr api de prubas local
+
+npm run dev # correr correr local host
+
+npm test # correr las pruebas
+
+```
+
 ## Estructura del proyecto
 
 ```text
@@ -284,6 +294,8 @@ API propia en Node/Express (`backend/`) con MongoDB (Mongoose) y JWT. Se eligió
 Sin sesión, la API responde 401; sin permiso, responde 403.
 
 #### Roles y permisos
+
+`permissionGuard` cumple dos funciones en las rutas protegidas: primero exige una sesión autenticada y después, si la ruta declara `roles`, comprueba que el rol de la sesión esté permitido. Si falla la autenticación redirige a `/login` conservando la URL de retorno; si falla el rol, redirige a `/acceso-denegado`.
 
 | Acción                                      | Visitante | Lector (`reader`) | Publicador (`publisher`) | Admin (`admin`) |
 | ------------------------------------------- | :-------: | :---------------: | :----------------------: | :-------------: |
