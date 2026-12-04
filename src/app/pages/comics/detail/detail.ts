@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject } from '@angular/core';
+import { Component, DestroyRef, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ChapterItem } from '../../../shared/components/chapter-item/chapter-item';
@@ -17,6 +17,7 @@ import { Realtime } from '../../../shared/services/realtime/realtime';
   imports: [ChapterItem, DataState, Heart, Viewers, RouterLink],
   templateUrl: './detail.html',
   styleUrl: './detail.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Detail {
   private readonly route = inject(ActivatedRoute);

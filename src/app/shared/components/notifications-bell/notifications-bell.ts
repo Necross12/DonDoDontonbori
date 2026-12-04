@@ -1,4 +1,12 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationsServices } from '../../services/notifications-services';
 import { NotificationItem } from '../notification-item/notification-item';
@@ -13,6 +21,7 @@ import { NotificationItem } from '../notification-item/notification-item';
     '(document:keydown.escape)': 'closeAndRestoreFocus()',
     '(document:click)': 'closeIfOutside($event)',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsBell {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);

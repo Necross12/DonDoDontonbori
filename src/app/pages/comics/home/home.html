@@ -21,8 +21,8 @@
     />
   } @else {
     <div class="comic-grid">
-      @for (comic of view().items; track comic.id) {
-        <app-comic-card [comic]="comic" />
+      @for (comic of view().items; track comic.id; let i = $index) {
+        <app-comic-card [comic]="comic" [priority]="view().page === 1 && i < priorityCovers" />
       }
     </div>
     <app-pagination

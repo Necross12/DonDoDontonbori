@@ -35,8 +35,9 @@ export class SearchServices {
     this.text.set('');
   }
 
-  apply(comics: readonly Comic[]): Comic[] {
-    const query = this.normalize(this.text());
+  /** `text` es opcional: el catálogo pasa su versión con debounce; por defecto usa el texto actual. */
+  apply(comics: readonly Comic[], text: string = this.text()): Comic[] {
+    const query = this.normalize(text);
     if (!query) {
       return [...comics];
     }

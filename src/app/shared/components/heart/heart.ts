@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { FavoritesServices } from '../../services/favorites-services';
 import { Session } from '../../services/session';
 import { Toast } from '../../services/toast/toast';
@@ -7,6 +7,7 @@ import { Toast } from '../../services/toast/toast';
   selector: 'app-heart',
   templateUrl: './heart.html',
   styleUrl: './heart.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Heart {
   readonly comicId = input.required<string>();

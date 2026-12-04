@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Chapter } from '../../models/chapter';
 import { Viewers } from '../viewers/viewers';
@@ -8,6 +8,7 @@ import { Viewers } from '../viewers/viewers';
   imports: [RouterLink, Viewers],
   templateUrl: './chapter-item.html',
   styleUrl: './chapter-item.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChapterItem {
   readonly comicId = input.required<string>();

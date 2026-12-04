@@ -12,16 +12,37 @@
     } @else if (coverState() === 'error') {
       <output class="cover-status">No se pudo cargar la portada.</output>
     }
-    <img
-      #cover
-      class="cover"
-      [class.is-loaded]="coverState() === 'loaded'"
-      [src]="comic().cover"
-      [alt]="'Portada de ' + comic().title"
-      loading="lazy"
-      (load)="coverState.set('loaded')"
-      (error)="coverState.set('error')"
-    />
+    @if (inlineCover()) {
+      <!-- data URL: ya viene dentro del JSON, solo se reserva el espacio (CLS) y se marca prioridad -->
+      <img
+        #cover
+        class="cover"
+        width="400"
+        height="600"
+        decoding="async"
+        [class.is-loaded]="coverState() === 'loaded'"
+        [src]="comic().cover"
+        [alt]="'Portada de ' + comic().title"
+        [attr.loading]="priority() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="priority() ? 'high' : null"
+        (load)="coverState.set('loaded')"
+        (error)="coverState.set('error')"
+      />
+    } @else {
+      <!-- fill: ocupa .cover-link (aspect-ratio 2/3), así no hay salto de layout -->
+      <img
+        #cover
+        class="cover"
+        fill
+        sizes="(max-width: 480px) 100vw, (max-width: 1024px) 33vw, 20vw"
+        [class.is-loaded]="coverState() === 'loaded'"
+        [ngSrc]="comic().cover"
+        [priority]="priority()"
+        [alt]="'Portada de ' + comic().title"
+        (load)="coverState.set('loaded')"
+        (error)="coverState.set('error')"
+      />
+    }
   </a>
   <div class="body">
     <h3 class="title">{{ comic().title }}</h3>

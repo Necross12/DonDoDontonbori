@@ -1,4 +1,11 @@
-import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { distinctUntilChanged, map } from 'rxjs';
@@ -13,6 +20,7 @@ import { loadResource } from '../../../shared/utils/load-resource';
   imports: [DataState, PdfViewer, RouterLink],
   templateUrl: './reader.html',
   styleUrl: './reader.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reader {
   private readonly route = inject(ActivatedRoute);

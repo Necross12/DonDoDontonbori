@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HasRole } from '../../shared/directives/has-role/has-role';
 
@@ -7,6 +7,7 @@ import { HasRole } from '../../shared/directives/has-role/has-role';
   imports: [RouterLink, HasRole],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard {
   readonly stats = [
