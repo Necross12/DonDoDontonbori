@@ -42,6 +42,26 @@ describe('Header', () => {
     expect(component).toBeTruthy();
   });
 
+  it('abre y cierra el menú con estado accesible actualizado', () => {
+    const toggle = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
+    const nav = fixture.nativeElement.querySelector('#primary-nav') as HTMLUListElement;
+
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Abrir menú');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(nav.classList.contains('is-open')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Cerrar menú');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(nav.classList.contains('is-open')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('muestra la campanita solo con sesión', async () => {
     const bell = () => fixture.nativeElement.querySelector('app-notifications-bell');
     expect(bell()).toBeNull();

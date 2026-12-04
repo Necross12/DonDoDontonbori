@@ -21,6 +21,13 @@
   text-align: center;
 }
 
+.current {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pager {
   display: flex;
   gap: 1rem;

@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { Confirm } from '../../services/confirm/confirm';
 
 @Component({
@@ -13,6 +13,15 @@ import { Confirm } from '../../services/confirm/confirm';
 export class ConfirmDialog {
   protected readonly confirm = inject(Confirm);
   private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
+  private readonly denyButton = viewChild<ElementRef<HTMLButtonElement>>('denyButton');
+
+  constructor() {
+    effect(() => {
+      if (this.confirm.message() !== null) {
+        queueMicrotask(() => this.denyButton()?.nativeElement.focus());
+      }
+    });
+  }
 
   // Escape o un clic en el fondo equivalen a responder "No"
   protected dismiss(): void {

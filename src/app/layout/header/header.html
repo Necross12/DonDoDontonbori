@@ -1,5 +1,24 @@
 <nav class="navbar">
-  <a class="logo" routerLink="/">{{ appTitle() }}</a>
+  <a class="logo" routerLink="/" (click)="closeMenu()">{{ appTitle() }}</a>
+
+  <button
+    type="button"
+    class="menu-toggle"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="primary-nav"
+    [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+    (click)="toggleMenu()"
+  >
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path
+        d="M3 6h18M3 12h18M3 18h18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>
 
   <form class="search-form" (submit)="$event.preventDefault()">
     <div class="search-container">
@@ -30,22 +49,24 @@
     </div>
   </form>
 
-  <ul class="nav-links">
+  <ul id="primary-nav" class="nav-links" [class.is-open]="menuOpen()">
     <li>
-      <a routerLink="/catalogo" routerLinkActive="active">Catálogo</a>
+      <a routerLink="/catalogo" routerLinkActive="active" (click)="closeMenu()">Catálogo</a>
     </li>
     <li>
-      <a routerLink="/favoritos" routerLinkActive="active">Favoritos</a>
+      <a routerLink="/favoritos" routerLinkActive="active" (click)="closeMenu()">Favoritos</a>
     </li>
     <li *appHasRole="['publisher', 'admin']">
-      <a routerLink="/panel" routerLinkActive="active">Panel</a>
+      <a routerLink="/panel" routerLinkActive="active" (click)="closeMenu()">Panel</a>
     </li>
     @if (session.isLoggedIn()) {
       <li><app-notifications-bell /></li>
       <li><app-connection-status /></li>
       <li><button type="button" class="btn btn-logout" (click)="logout()">Salir</button></li>
     } @else {
-      <li><a class="btn btn-primary" routerLink="/login">Iniciar sesión</a></li>
+      <li>
+        <a class="btn btn-primary" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
+      </li>
     }
   </ul>
 </nav>

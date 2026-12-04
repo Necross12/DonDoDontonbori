@@ -17,6 +17,7 @@ import { pendingChangesGuard } from './shared/guards/pending-changes-guard';
 import { permissionGuard } from './shared/guards/permission-guard';
 import { ChapterManager } from './pages/admin/chapter-manager/chapter-manager';
 import { TagManager } from './pages/admin/tag-manager/tag-manager';
+import { NotFound } from './pages/not-found/not-found';
 
 export const routes: Routes = [
   { path: '', component: Landing, title: 'DonDoDontonbori' },
@@ -81,4 +82,5 @@ export const routes: Routes = [
 
   { path: 'acceso-denegado', component: Forbidden, title: 'Acceso denegado' },
   // { path: '**', redirectTo: '' }
+  { path: '**', component: NotFound },
 ];

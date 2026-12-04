@@ -12,3 +12,7 @@
     color: var(--accent);
   }
 }
+
+.status h1:focus-visible {
+  outline: none;
+}

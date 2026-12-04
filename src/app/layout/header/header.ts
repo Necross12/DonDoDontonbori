@@ -1,6 +1,6 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { HasRole } from '../../shared/directives/has-role/has-role';
 import { SearchServices } from '../../shared/services/search-services';
@@ -28,11 +28,21 @@ export class Header {
   readonly appTitle = input<string>('DonDoDontonbori');
   protected readonly search = inject(SearchServices);
   protected readonly session = inject(Session);
-  private readonly router = inject(Router);
   private readonly toast = inject(Toast);
+
+  protected readonly menuOpen = signal(false);
+
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
 
   async logout(): Promise<void> {
     await this.auth.logout();
     this.toast.show('Cerraste sesión.', 'info');
+    this.closeMenu();
   }
 }

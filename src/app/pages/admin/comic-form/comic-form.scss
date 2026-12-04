@@ -33,3 +33,9 @@
     flex-basis: 100%;
   }
 }
+
+@media (max-width: 375px) {
+  .cover-preview {
+    width: 110px;
+  }
+}
