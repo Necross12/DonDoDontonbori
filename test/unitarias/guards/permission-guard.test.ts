@@ -49,4 +49,18 @@ describe('permissionGuard (NAV-02, NAV-03)', () => {
   it('permite cualquier sesión cuando la ruta no declara roles', () => {
     expect(entrar('reader', '/favoritos', {})).toBe('permitido');
   });
+
+  it('deja pasar a un usuario autenticado con rol permitido', () => {
+    expect(entrar('publisher', '/panel/comics/nuevo', { roles: ['publisher', 'admin'] })).toBe(
+      'permitido',
+    );
+  });
+
+  it('no deja pasar a un visitante aunque el rol visitor figure entre los permitidos', () => {
+    expect(entrar('visitor', '/panel', { roles: ['visitor'] })).toBe('/login?returnUrl=%2Fpanel');
+  });
+
+  it('no deja pasar a una sesión autenticada con un rol no permitido', () => {
+    expect(entrar('reader', '/panel', { roles: ['publisher', 'admin'] })).toBe('/acceso-denegado');
+  });
 });

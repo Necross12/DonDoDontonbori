@@ -4,12 +4,16 @@ se crea la clase con sus dependencias falsas y se usa su FormGroup directamente.
 PAN-08 revisa el lado del componente (hasPendingChanges); el guard que pregunta antes de salir
 ya se prueba en test/unitarias/guards/pending-changes-guard.test.ts.
 */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ComicForm } from '../../../src/app/pages/admin/comic-form/comic-form';
 import { ApiError } from '../../../src/app/shared/api/api-error';
+import { DataState } from '../../../src/app/shared/components/data-state/data-state';
+import { FormField } from '../../../src/app/shared/components/form-field/form-field';
 import type { Comic } from '../../../src/app/shared/models/comic';
 import { ComicRepository } from '../../../src/app/shared/repositories/comic-repository';
 import { ComicStore } from '../../../src/app/shared/services/comic-store';
@@ -68,7 +72,61 @@ describe('Formulario de cómic', () => {
     return TestBed.runInInjectionContext(() => new ComicForm()) as unknown as FormularioDePrueba;
   }
 
-  /** Llena todos los campos con datos válidos y espera al validador asíncrono del título. */
+  async function abrirFixtureDOM(): Promise<ComponentFixture<ComicForm>> {
+    jest.useRealTimers();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: 'ben-10-dynamite' }) } },
+        },
+        { provide: Router, useValue: router },
+        { provide: ComicRepository, useValue: repositorio },
+        { provide: ComicStore, useValue: store },
+        { provide: Toast, useValue: toast },
+        { provide: TagServices, useValue: tags },
+      ],
+    });
+    TestBed.overrideComponent(ComicForm, {
+      set: {
+        template: readFileSync(
+          join('src', 'app', 'pages', 'admin', 'comic-form', 'comic-form.html'),
+          'utf8',
+        ),
+        templateUrl: undefined,
+        styleUrl: undefined,
+      },
+    });
+    TestBed.overrideComponent(FormField, {
+      set: {
+        template: readFileSync(
+          join('src', 'app', 'shared', 'components', 'form-field', 'form-field.html'),
+          'utf8',
+        ),
+        templateUrl: undefined,
+        styleUrl: undefined,
+      },
+    });
+    TestBed.overrideComponent(DataState, {
+      set: {
+        template: readFileSync(
+          join('src', 'app', 'shared', 'components', 'data-state', 'data-state.html'),
+          'utf8',
+        ),
+        templateUrl: undefined,
+        styleUrl: undefined,
+      },
+    });
+
+    const fixture = TestBed.createComponent(ComicForm);
+    TestBed.tick();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  // Llena todos los campos con datos válidos y espera al validador asíncrono del título.
   function llenar(formulario: FormularioDePrueba): void {
     formulario.form.setValue({
       title: '  Cómic de Prueba  ',
@@ -290,6 +348,44 @@ describe('Formulario de cómic', () => {
     await primero;
 
     expect(store.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza en el DOM el error del título inválido después de intentar enviar', async () => {
+    repositorio.getById.mockReturnValue(of(comicGuardado));
+    const fixture = await abrirFixtureDOM();
+    fixture.componentInstance.form.controls.title.setValue('');
+    fixture.detectChanges();
+
+    await (fixture.componentInstance as unknown as { submit(): Promise<void> }).submit();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const error = fixture.nativeElement
+      .querySelector('#comic-title')
+      ?.closest('.field')
+      ?.querySelector('[role="alert"]');
+    expect(error?.textContent).toContain('Este campo es obligatorio.');
+  });
+
+  it('deshabilita en el DOM el botón mientras se guarda el cómic', async () => {
+    let terminar!: () => void;
+    store.update.mockReturnValue(new Promise<void>((resolve) => (terminar = resolve)));
+    repositorio.getById.mockReturnValue(of(comicGuardado));
+    const fixture = await abrirFixtureDOM();
+    const boton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+    const guardado = (
+      fixture.componentInstance as unknown as {
+        submit(): Promise<void>;
+      }
+    ).submit();
+    fixture.detectChanges();
+
+    expect(boton.disabled).toBe(true);
+
+    terminar();
+    await guardado;
+    fixture.detectChanges();
   });
 
   it('un error que no es Error muestra un mensaje genérico', async () => {
