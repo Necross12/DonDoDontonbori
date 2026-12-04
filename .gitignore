@@ -74,7 +74,8 @@ node_modules/
 /playwright/.auth/
 /.scannerwork/
 /Instrucones/
-/docs/
+/docs/*
+!/docs/lighthouse/
 
 # Pruebas generadas por playwright-bdd (bddgen) a partir de los .feature
 /.features-gen/
