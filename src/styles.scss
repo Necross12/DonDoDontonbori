@@ -1,3 +1,5 @@
+@use 'sass:meta';
+
 :root {
   color-scheme: dark;
   --bg: #111318;
@@ -215,6 +217,10 @@ h3 {
     font-weight: 600;
   }
 }
+
+// Tablas del panel en celular (≤ 480 px): cada fila se vuelve una tarjeta y cada celda muestra
+// su encabezado desde data-label. Se carga aquí, después de .table, para que sus reglas ganen.
+@include meta.load-css('app/table-responsive');
 
 .badge {
   padding: 0.15rem 0.6rem;

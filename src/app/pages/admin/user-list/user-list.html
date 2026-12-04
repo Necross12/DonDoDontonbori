@@ -29,13 +29,13 @@
         <tbody>
           @for (user of users(); track user.id) {
             <tr>
-              <td>{{ user.name }}</td>
-              <td>{{ user.email }}</td>
-              <td>
+              <td data-label="Nombre">{{ user.name }}</td>
+              <td data-label="Correo">{{ user.email }}</td>
+              <td data-label="Rol">
                 <span class="badge">{{ roleLabel(user.role) }}</span>
               </td>
-              <td>{{ user.status === 'active' ? 'Activa' : 'Suspendida' }}</td>
-              <td class="row">
+              <td data-label="Estado">{{ user.status === 'active' ? 'Activa' : 'Suspendida' }}</td>
+              <td class="row" data-label="Acciones">
                 @if (user.role !== 'admin') {
                   <button
                     type="button"
