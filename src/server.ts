@@ -5,6 +5,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
+import compression from 'compression';
 import express from 'express';
 import { join } from 'node:path';
 
@@ -12,6 +13,12 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+/**
+ * Comprime con brotli o gzip (según Accept-Encoding) el JS, CSS y el HTML renderizado.
+ * Optimización de la Entrega 5: menos bytes transferidos en FCP/LCP sobre todo en móvil.
+ */
+app.use(compression());
 
 /**
  * Example Express Rest API endpoints can be defined here.
