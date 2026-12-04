@@ -26,7 +26,7 @@ Números tomados de GitHub, solo de mis PRs de esta materia: #16 `test/auth` y #
 - **Líneas eliminadas:** 0
 - **Archivos modificados:** 9
 - **PRs creados:** 1: #22 (mergeados)
-`feat/catalogo-pruebas-unitarias` (abierto)
+  `feat/catalogo-pruebas-unitarias` (abierto)
 - **PRs revisados:** 1: #22. Fueron revisadps y los integraron a `main`; la retroalimentación la dimos por el grupo de WhatsApp del equipo, no como comentarios en GitHub.
 
 ### Contribuciones a pruebas
@@ -38,6 +38,7 @@ Números tomados de GitHub, solo de mis PRs de esta materia: #16 `test/auth` y #
 - **CI y pruebas estáticas:** 5 workflows de GitHub Actions, ESLint y pre-commit.
 
 ## 3. Retos enfrentados
+
 ## Retos enfrentados
 
 Durante el desarrollo surgieron problemas con el entorno de trabajo, principalmente por archivos que desaparecieron localmente, posiblemente debido a la sincronización de OneDrive, y por dependencias desactualizadas que generaban conflictos. También fue necesario identificar y documentar un posible defecto en la función `paginate` al recibir valores inválidos como `NaN`. Otro reto fue asegurar que los casos diseñados en las pruebas de caja negra coincidieran con los implementados en código y alcanzar el porcentaje de cobertura requerido sin modificar innecesariamente la lógica del proyecto.

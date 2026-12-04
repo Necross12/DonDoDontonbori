@@ -28,6 +28,7 @@ La disponibilidad de los enlaces depende de los servicios externos y de la confi
 - [Mockups y vistas principales](#mockups-y-vistas-principales)
 - [Usuarios de prueba](#usuarios-de-prueba)
 - [Arquitectura y notas del proyecto](#arquitectura-y-notas-del-proyecto)
+- [Rendimiento y accesibilidad (Lighthouse)](#rendimiento-y-accesibilidad-lighthouse)
 - [Contribuir](#contribuir)
 - [Historial de entregas académicas](#historial-de-entregas-académicas)
 
@@ -433,6 +434,67 @@ En una entrega anterior, el catálogo se conectaba a json-server (`api/db.json`)
 Plan de migración que se siguió hacia la API real: (1) la app solo dependía de la clase abstracta `ComicRepository`; (2) se ajustó `environment.apiUrl` y se adaptaron rutas y formas de respuesta en `HttpComicRepository`/`comic.mapper.ts`, manteniendo el mismo contrato; (3) `ApiError` y el interceptor ya traducían los códigos HTTP estándar, así que la UI no cambió; (4) la búsqueda y paginación, hechas en el cliente para un catálogo pequeño, se moverían al servidor (`?_page&_limit&q`) si el catálogo creciera, tocando solo `ComicStore`.
 
 Ese servicio no autenticaba ni validaba permisos y no es el backend principal actual; `api/db.json` y `npm run api` se conservan como material/utilidad heredada. La API Express actual centraliza validación, autorización y persistencia.
+
+## Rendimiento y accesibilidad (Lighthouse)
+
+Metas en modo móvil con build de producción: **Accesibilidad ≥ 90** y **Rendimiento ≥ 80**. La metodología y el proceso actualizado están en [test/lighthouse/README.md](test/lighthouse/README.md). Los JSON y capturas que sí se suben al repositorio están en `test/lighthouse/resultador/` y `test/lighthouse/capturas/`.
+
+### Resultados disponibles (una corrida por archivo; móvil)
+
+Los archivos actuales `antes` son de Render y los `despues` son de localhost:4200. No hay reportes de las otras dos combinaciones (antes-local y después-Render), así que las columnas no son una comparación controlada del mismo entorno ni una mediana.
+
+| Vista                                       | Fase / entorno  | Perf. | Acc. | Best practices | SEO |   FCP |    LCP |    TBT |   CLS |
+| ------------------------------------------- | --------------- | ----: | ---: | -------------: | --: | ----: | -----: | -----: | ----: |
+| `/comics/scott-pilgrim-vs-the-world/leer/3` | Antes · Render  |    70 |  100 |            100 |  82 | 1,8 s |  4,1 s | 590 ms | 0,064 |
+| `/comics/scott-pilgrim-vs-the-world/leer/3` | Después · local |    66 |  100 |            100 |  82 | 3,3 s |  3,3 s | 650 ms | 0,068 |
+| `/catalogo`                                 | Antes · Render  |    65 |   98 |            100 |  83 | 1,9 s |  4,9 s | 640 ms |     0 |
+| `/catalogo`                                 | Después · local |    43 |   98 |            100 |  83 | 6,6 s | 14,2 s | 620 ms |     0 |
+| `/panel/tags`                               | Antes · Render  |    73 |  100 |            100 |  82 | 1,9 s |  3,3 s | 740 ms |     0 |
+| `/panel/tags`                               | Después · local |    56 |  100 |            100 |  82 | 3,0 s |  7,1 s | 600 ms |     0 |
+
+Fuente: `test/lighthouse/resultador/{antes,despues}/{comic,catalogo,tag}.json` (04/12/2026; Lighthouse 13.5.0, Chrome 158, móvil, throttling simulado). Las categorías se expresan sobre 100; FCP, LCP, TBT y CLS usan el valor mostrado por Lighthouse (`displayValue`). Los informes incluyen **LCP** y **CLS**, pero no la auditoría **INP**. **TBT no es un Core Web Vital**; es una métrica de laboratorio, no un sustituto de INP. No hay evidencia timespan de INP en los archivos actuales.
+
+En estos seis informes, Accesibilidad cumple la meta ≥ 90; Rendimiento queda por debajo de ≥ 80 en todos. La puntuación de Rendimiento local es menor en las tres páginas; el LCP local mejora en el lector, pero empeora en catálogo y tags. La comparación mezcla entornos y solo tiene una corrida por informe. Dado que la máquina local puede estar saturada, esas diferencias pueden ser ruido y **no demuestran una regresión**. Para una conclusión antes/después hay que repetir las mismas páginas y categorías en ambos entornos bajo condiciones comparables.
+
+### Optimización 1 · Carga diferida de rutas con `loadComponent`
+
+- **Qué:** las 17 rutas de [app.routes.ts](src/app/app.routes.ts) pasaron de `component: X` (importado arriba del archivo) a `loadComponent: () => import(...)`.
+- **Por qué:** con imports estáticos, el chunk `main` incluía el panel, el lector, el gestor de capítulos y los formularios aunque el usuario solo visitara el catálogo. Ahora cada pantalla es un chunk que se baja al navegar a ella.
+- **Cómo se midió:** `ng build --configuration production` sobre el mismo código, cambiando solo `app.routes.ts`. Los tamaños de bundle son una medición de compilación separada; no hay archivos de evidencia de bundle en `test/lighthouse/`. En Lighthouse se puede revisar la auditoría _Reduce unused JavaScript_.
+
+| Métrica (build de producción)         | Antes (rutas ansiosas) | Después (`loadComponent`)              | Cambio      |
+| ------------------------------------- | ---------------------- | -------------------------------------- | ----------- |
+| Chunk `main`                          | 530.58 kB              | 25.15 kB                               | −95 %       |
+| Bundle inicial total (sin comprimir)  | 533.63 kB              | 454.29 kB                              | **−14.9 %** |
+| Bundle inicial (transferencia estim.) | 135.75 kB              | 130.26 kB                              | −4.0 %      |
+| Chunks diferidos                      | 0                      | 27 (p. ej. `chapter-manager` 17.44 kB) | —           |
+
+El ahorro transferido es moderado porque el grueso del bundle inicial es Angular, el router, `socket.io-client` y los servicios compartidos, que la app necesita desde el arranque (sesión, tiempo real, notificaciones).
+
+### Optimización 2 · `NgOptimizedImage` y prioridad de imágenes
+
+- **Qué:** en [comic-card](src/app/shared/components/comic-card/comic-card.html) las portadas con URL usan `NgOptimizedImage` (`ngSrc` + `fill`), y las dos primeras portadas de la primera página del catálogo reciben `priority` (sin lazy y con `fetchpriority="high"`); el resto se carga en diferido. Las portadas guardadas como data URL (base64, que `NgOptimizedImage` no admite) usan `<img>` nativo con `width`/`height`, `loading` y `fetchpriority` equivalentes. En el detalle, la portada usa `fetchpriority="high"`; en el lector solo la primera página se carga de inmediato y el resto con `loading="lazy"`; en el gestor de capítulos las miniaturas de vista previa usan `loading="lazy"` y `decoding="async"`.
+- **Por qué:** antes todas las portadas tenían `loading="lazy"`, incluida la que es el elemento LCP, lo que retrasa la primera pintura útil. En los reportes actuales CLS es 0 en catálogo y tags; en el lector es 0,064 antes y 0,068 después, no cero.
+- **Cómo medir:** Lighthouse navegación en `/catalogo` → **LCP** y la auditoría _Largest Contentful Paint element_ (debe señalar la primera portada, sin la advertencia _"LCP image was lazily loaded"_); **CLS** en el mismo reporte.
+
+### Optimización 3 · `debounceTime` en la búsqueda y `OnPush` en todos los componentes
+
+- **Qué:** el catálogo ([home.ts](src/app/pages/comics/home/home.ts)) filtra con el texto de búsqueda tras **300 ms** sin escribir (si el texto queda vacío, se aplica al instante). El servicio `SearchServices` no cambió de comportamiento: `apply()` solo recibe un parámetro opcional con el texto ya filtrado por el debounce. Además, los 18 componentes que faltaban ahora usan `ChangeDetectionStrategy.OnPush` (32 de 32).
+- **Por qué:** sin debounce, cada tecla filtraba toda la lista, reiniciaba la paginación y re-pintaba la rejilla de tarjetas. La app es zoneless y todo su estado está en signals, así que `OnPush` no rompe la reactividad: Angular solo revisa un componente cuando cambia un signal que lee, una entrada o un evento propio.
+- **Cómo medir:** Lighthouse **timespan** escribiendo un tag con el criterio "Género" → **INP**; complementar con DevTools → Performance y contar las _long tasks_. Esta interacción no está medida en los JSON actuales: son informes de navegación y no contienen INP.
+
+### Auditoría de imágenes y subida de archivos
+
+| Hallazgo                                                                                                         | Impacto                                                                                                    | Estado                                                      |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Portadas subidas desde el panel se guardan como data URL base64 dentro del documento del cómic (hasta ~1 MB c/u) | El JSON de `/comics` crece con cada portada; no hay caché HTTP por imagen y `loading="lazy"` no ahorra red | Pendiente: subirlas a S3 como los capítulos (cambio de API) |
+| Primera portada del catálogo con `loading="lazy"`                                                                | LCP más tardío                                                                                             | Corregido (`priority`)                                      |
+| Portada del detalle sin prioridad                                                                                | LCP más tardío en `/comics/:id`                                                                            | Corregido (`fetchpriority="high"`)                          |
+| Lector descargaba todas las páginas de un capítulo a la vez                                                      | Mucha red y memoria en capítulos largos                                                                    | Corregido (`loading="lazy"` desde la 2.ª)                   |
+| Vista previa de hasta 80 imágenes pintadas de golpe al elegir archivos                                           | Bloqueo del hilo principal en el gestor de capítulos                                                       | Mitigado (`lazy` + `decoding="async"`)                      |
+| Sin total de peso al elegir imágenes; progreso de subida no anunciado a lectores de pantalla                     | UX y accesibilidad                                                                                         | Corregido (resumen "N imágenes · X MB" y `aria-live`)       |
+| Validación de formato (JPEG/PNG/PDF), tamaño (8 MB / 50 MB), máximo 80 imágenes, barra de progreso y cancelación | —                                                                                                          | Ya existía; se conservó                                     |
+| `server.ts` sin compresión gzip/brotli                                                                           | JS y JSON más pesados en red                                                                               | Pendiente: middleware `compression`                         |
 
 ## Contribuir
 
