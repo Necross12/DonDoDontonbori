@@ -1,0 +1,213 @@
+@startuml Equipo01_Caso1_Despues
+title Caso 1 - Despues: Factory Method en tres niveles (contenido > tipo de medio > capitulo)
+top to bottom direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 12
+skinparam nodesep 14
+skinparam ranksep 34
+skinparam packageStyle rectangle
+skinparam ArrowColor #333333
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  StereotypeFontSize 10
+}
+skinparam package {
+  FontStyle bold
+  BorderColor #888888
+  BackgroundColor #FFFFFF
+}
+
+legend top right
+  <b>Leyenda</b>
+  <back:#FFFFFF>      </back> Clase existente (se mantiene o se modifica)
+  <back:#BBDEFB>      </back> Clase nueva: refactor que introduce el patron
+  <back:#FFE0B2>      </back> Clase nueva: ejemplo de extension futura
+  <color:#C62828>{rol: ...}</color> = rol del participante en Factory Method (GoF)
+  ──▷ herencia   ┈┈> crea / usa   ──> asociacion
+endlegend
+
+' ============ CLIENTES (existentes) ============
+class "comicController.ts\n<color:#C62828><size:10>{rol: Client}</size></color>" as ComicController <<module>> {
+  +createComic(req: Request, res: Response): Promise<void>
+}
+class "chapterController.ts\n<color:#C62828><size:10>{rol: Client}</size></color>" as ChapterController <<module>> {
+  +addChapter(req: Request, res: Response): Promise<void>
+}
+class "multer.ts" as UploadConfig <<module>> {
+  +uploadChapter(factory: ChapterFactory): RequestHandler
+}
+
+' ============ NIVEL 1 ============
+package "NIVEL 1 · Fabrica de contenido (datos generales)" {
+  abstract class "ContentFactory\n<color:#C62828><size:10>{rol: Creator (nivel 1)}</size></color>" as ContentFactory #BBDEFB {
+    +publish(input: ContentInput): Content
+    #buildGeneralData(input: ContentInput): GeneralData
+    {abstract} #createMediaTypeFactory(input: ContentInput): MediaTypeFactory
+  }
+  class "DefaultContentFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 1)}</size></color>" as DefaultContentFactory #BBDEFB {
+    -mediaTypes: Map<string, MediaTypeFactory>
+    #createMediaTypeFactory(input: ContentInput): MediaTypeFactory
+  }
+  class GeneralData #BBDEFB {
+    +id: string
+    +creator: string
+    +distributor: string
+    +artists: string[]
+    +redirectUrl: string
+    +tags: string[]
+  }
+}
+
+' ============ NIVEL 2 ============
+package "NIVEL 2 · Fabrica de tipo de medio (datos de agrupacion)" {
+  abstract class "MediaTypeFactory\n<color:#C62828><size:10>{rol: Creator (nivel 2) / Product (nivel 1)}</size></color>" as MediaTypeFactory #BBDEFB {
+    +create(data: GeneralData, input: ContentInput): Content
+    {abstract} #createGrouping(input: ContentInput): Grouping
+    {abstract} #createChapterFactory(format: ChapterFormat): ChapterFactory
+  }
+  class "ComicFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 2)}</size></color>" as ComicFactory #BBDEFB {
+    #createGrouping(input: ContentInput): Grouping
+    #createChapterFactory(format: ChapterFormat): ChapterFactory
+  }
+  class "BookFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 2)}</size></color>" as BookFactory #FFE0B2
+  class "AudioBookFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 2)}</size></color>" as AudioBookFactory #FFE0B2
+  class "LightNovelFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 2)}</size></color>" as LightNovelFactory #FFE0B2
+
+  class "Content\n<color:#C62828><size:10>{rol: Product (nivel 2)}</size></color>" as Content #BBDEFB {
+    #general: GeneralData
+    #grouping: Grouping
+    #chapters: Chapter[]
+  }
+  class "Grouping\n<color:#C62828><size:10>{rol: Product (nivel 2)}</size></color>" as Grouping #BBDEFB {
+    +name: string
+  }
+  class "Comic\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 2)}</size></color>" as Comic {
+    -kind: ComicKind
+  }
+  enum ComicKind #BBDEFB {
+    comic
+    manga
+    graphicNovel
+    oneShot
+  }
+}
+
+' ============ NIVEL 3 ============
+package "NIVEL 3 · Fabrica de capitulo (formato / extension)" {
+  abstract class "ChapterFactory\n<color:#C62828><size:10>{rol: Creator (nivel 3) / Product (nivel 2)}</size></color>" as ChapterFactory #BBDEFB {
+    +addChapter(content: Content, input: ChapterInput): Chapter
+    #validateFile(file: UploadedFile): void
+    {abstract} #createChapter(input: ChapterInput): Chapter
+    {abstract} +allowedExtensions(): string[]
+    {abstract} +maxSizeBytes(): number
+  }
+  class "ImageChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as ImageChapterFactory <<jpg, png>> #BBDEFB {
+    #createChapter(input: ChapterInput): ImageChapter
+  }
+  class "PdfChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as PdfChapterFactory <<pdf>> #BBDEFB {
+    #createChapter(input: ChapterInput): PdfChapter
+  }
+  class "MarkdownChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as MarkdownChapterFactory <<md>> #FFE0B2
+  class "TextChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as TextChapterFactory <<txt>> #FFE0B2
+  class "WordChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as WordChapterFactory <<doc, docx>> #FFE0B2
+  class "AudioChapterFactory\n<color:#C62828><size:10>{rol: ConcreteCreator (nivel 3)}</size></color>" as AudioChapterFactory <<mp3>> #FFE0B2
+
+  abstract class "Chapter (antes IChapter)\n<color:#C62828><size:10>{rol: Product (nivel 3)}</size></color>" as Chapter {
+    #number: number
+    #title: string
+    #tags: string[]
+    #format: ChapterFormat
+    +validate(): void
+  }
+  class "ImageChapter\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 3)}</size></color>" as ImageChapter #BBDEFB {
+    -imageUrls: string[]
+    +reorder(newOrder: number[]): void
+  }
+  class "PdfChapter\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 3)}</size></color>" as PdfChapter #BBDEFB {
+    -pdfUrl: string
+    -fileName: string
+  }
+  class "TextChapter\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 3)}</size></color>" as TextChapter #FFE0B2 {
+    -textUrl: string
+  }
+  class "DocumentChapter\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 3)}</size></color>" as DocumentChapter #FFE0B2 {
+    -documentUrl: string
+  }
+  class "MediaChapter\n<color:#C62828><size:10>{rol: ConcreteProduct (nivel 3)}</size></color>" as MediaChapter #FFE0B2 {
+    -mediaUrl: string
+    -durationSeconds: number
+  }
+  enum "ChapterFormat (antes ChapterType)" as ChapterFormat {
+    images
+    pdf
+    markdown
+    text
+    word
+    audio
+  }
+}
+
+' ---- Clientes ----
+ComicController --> "1" ContentFactory : publish()
+ChapterController --> "1" ChapterFactory : addChapter()
+UploadConfig ..> ChapterFactory : allowedExtensions()\nmaxSizeBytes()
+
+' ---- Nivel 1 ----
+ContentFactory <|-- DefaultContentFactory
+ContentFactory ..> GeneralData : crea
+DefaultContentFactory --> "1..*" MediaTypeFactory : mediaTypes
+
+' ---- Nivel 2 ----
+MediaTypeFactory <|-- ComicFactory
+MediaTypeFactory <|-- BookFactory
+MediaTypeFactory <|-- AudioBookFactory
+MediaTypeFactory <|-- LightNovelFactory
+MediaTypeFactory ..> Content : crea
+MediaTypeFactory ..> Grouping : crea
+MediaTypeFactory ..> ChapterFactory : crea
+Content "1" o-- "1" Grouping : grouping
+Content "1" --> "1" GeneralData : general
+Content <|-- Comic
+Comic --> "1" ComicKind : kind
+
+' ---- Nivel 3 ----
+ChapterFactory <|-- ImageChapterFactory
+ChapterFactory <|-- PdfChapterFactory
+ChapterFactory <|-- MarkdownChapterFactory
+ChapterFactory <|-- TextChapterFactory
+ChapterFactory <|-- WordChapterFactory
+ChapterFactory <|-- AudioChapterFactory
+
+ImageChapterFactory ..> ImageChapter : crea
+PdfChapterFactory ..> PdfChapter : crea
+MarkdownChapterFactory ..> TextChapter : crea
+TextChapterFactory ..> TextChapter : crea
+WordChapterFactory ..> DocumentChapter : crea
+AudioChapterFactory ..> MediaChapter : crea
+
+Chapter <|-- ImageChapter
+Chapter <|-- PdfChapter
+Chapter <|-- TextChapter
+Chapter <|-- DocumentChapter
+Chapter <|-- MediaChapter
+Chapter --> "1" ChapterFormat : format
+Content "1" *-- "0..*" Chapter : chapters
+
+note bottom of ImageChapter
+  Solo las imagenes se pueden reordenar;
+  el PDF es estable y de solo consulta.
+end note
+note bottom of ComicKind
+  Solo metadato: no genera subfabricas.
+  Lo que cambia la ejecucion es el formato del capitulo.
+end note
+note right of ChapterController
+  addImageChapter y addPdfChapter se unen en addChapter:
+  obtiene la ChapterFactory del formato desde el
+  MediaTypeFactory del contenido y le delega crear el capitulo.
+end note
+@enduml
