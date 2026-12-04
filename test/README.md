@@ -135,7 +135,7 @@ Copy-Item .env.e2e.example .env.e2e    # macOS/Linux: cp .env.e2e.example .env.e
 | `E2E_PUBLISHER_EMAIL` / `E2E_PUBLISHER_PASSWORD` | Usuario de prueba con rol publicador                                                 |
 | `E2E_READER_EMAIL` / `E2E_READER_PASSWORD`       | Usuario de prueba con rol lector                                                     |
 
-Las cuentas son las de [Usuarios de prueba](#usuarios-de-prueba). `.env.e2e` está en `.gitignore`: no se sube al repositorio.
+Las cuentas son las de [Usuarios de prueba](../README.md#usuarios-de-prueba). `.env.e2e` está en `.gitignore`: no se sube al repositorio.
 
 #### Datos previos
 

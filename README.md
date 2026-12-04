@@ -29,6 +29,8 @@ La disponibilidad de los enlaces depende de los servicios externos y de la confi
 - [Usuarios de prueba](#usuarios-de-prueba)
 - [Arquitectura y notas del proyecto](#arquitectura-y-notas-del-proyecto)
 - [Rendimiento y accesibilidad (Lighthouse)](#rendimiento-y-accesibilidad-lighthouse)
+- [Problemas conocidos](#problemas-conocidos)
+- [Alcance por materia](#alcance-por-materia)
 - [Contribuir](#contribuir)
 - [Historial de entregas académicas](#historial-de-entregas-académicas)
 
@@ -147,6 +149,19 @@ npm start
 
 `npm start` (y `npm run build`) generan los archivos de entorno del frontend mediante `scripts/set-env.mjs`. El comando `npm run api` inicia el json-server heredado en el puerto 3001 y no es necesario para el flujo normal con la API Express.
 
+### 4. Probar el build de producción (SSR) en local
+
+Es el modo que se usa para medir con Lighthouse: sirve el build de producción con el servidor SSR (`src/server.ts`, que comprime las respuestas), no el servidor de desarrollo. En PowerShell, con dos terminales:
+
+```powershell
+# Terminal 1: backend
+npx tsx backend/src/app.ts
+
+# Terminal 2: build de producción y servidor SSR en http://localhost:4200
+$env:NODE_ENV = "production"; npm run build
+$env:PORT = "4200"; npm run serve:ssr:DonDoDontonbori
+```
+
 ### Comandos útiles
 
 ```bash
@@ -156,7 +171,9 @@ npm run test                     # Jest (unitarias e integración) y luego Playw
 npm run test:unit                # solo unitarias Jest
 npm run test:integration         # solo integración Jest
 npm run test:jest -- --ci        # Jest con cobertura
-npm run test:playwright          # aceptación Playwright y escenarios Gherkin
+npm run test:playwright          # aceptación Playwright y escenarios Gherkin (API local en memoria)
+npm run e2e                      # e2e Playwright contra la API real (requiere .env.e2e)
+npm run e2e:report               # abrir el reporte HTML de las e2e
 npm run test:angular -- --watch=false   # specs Angular/Vitest
 npm run lint                     # ESLint
 npm run test:docs                # generar reportes de Jest y Playwright
@@ -204,19 +221,34 @@ Las pruebas principales del curso están en `test/`:
 
 El workflow valida el resumen global de cobertura generado por Jest: mínimo 90% de líneas y 85% de ramas. Además, Jest conserva umbrales individuales de 80% para líneas, ramas, funciones y sentencias en los archivos enumerados en `jest.config.js`. El workflow falla si no se cumple cualquiera de las dos validaciones.
 
-El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requests hacia `main` y en push a `main`. El reporte se publica como artefacto del workflow. Playwright y ESLint tienen workflows separados; los specs Angular con Vitest también se ejecutan en CI. Los reportes locales se generan bajo `docs/` y no se versionan.
+El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requests hacia `main` y en push a `main`. El reporte se publica como artefacto del workflow. Playwright y ESLint tienen workflows separados; los specs Angular con Vitest también se ejecutan en CI. El workflow `.github/workflows/ci.yml` reúne en cada pull request hacia `main` la instalación, el lint, el build de producción y las pruebas unitarias y de componentes; un PR con ese workflow en rojo no se fusiona. Los reportes locales se generan bajo `docs/` y no se versionan, salvo `docs/lighthouse/`.
 
 Para más detalle sobre la organización, los datos de prueba y la matriz, consulta [test/README.md](./test/README.md) y [test/milestones/M3/README.md](./test/milestones/M3/README.md). La estrategia, los criterios de salida y la matriz de trazabilidad están en `test/milestones/M3/`; los resultados de rendimiento disponibles están en `test/milestones/M7/performance-results.md` (sus mediciones locales no deben interpretarse como resultados de producción).
 
-```bash
-3 terminales
-npm run api # correr api de prubas local
+### Cómo correr cada tipo de prueba
 
-npm run dev # correr correr local host
+| Tipo                        | Herramienta                 | Comando                                 | Contra qué corre                                         |
+| --------------------------- | --------------------------- | --------------------------------------- | -------------------------------------------------------- |
+| Unitarias y de componentes  | Jest                        | `npm run test:unit`                     | Respuestas de la API simuladas (`HttpTestingController`) |
+| Cobertura                   | Jest                        | `npm run test:coverage`                 | Igual que las unitarias, más integración                 |
+| Integración del backend     | Jest + Supertest            | `npm run test:integration`              | API con MongoDB en memoria                               |
+| Aceptación (BDD)            | Playwright + playwright-bdd | `npm run test:playwright`               | API con MongoDB en memoria (la levanta Playwright)       |
+| **e2e (Entrega 5)**         | Playwright                  | `npm run e2e`                           | **API real** (`E2E_API_URL`)                             |
+| Specs generados por Angular | Vitest                      | `npm run test:angular -- --watch=false` | Sin red                                                  |
 
-npm test # correr las pruebas
+`npm test` corre Jest (unitarias e integración) y después la aceptación de Playwright; no incluye las e2e contra la API real.
 
-```
+### Pruebas e2e contra la API real
+
+1. Copia `.env.e2e.example` a `.env.e2e` (está en `.gitignore`) y llena:
+   - `E2E_BASE_URL`: la aplicación (`https://dondodontonbori.onrender.com` o `http://localhost:4200`).
+   - `E2E_API_URL`: el **backend** (`https://dondodontonbori-backend.onrender.com` o `http://localhost:3000`), no la URL del frontend.
+   - Correo y contraseña de un usuario de cada rol (ver [Usuarios de prueba](#usuarios-de-prueba)).
+2. Datos previos: los tres usuarios deben existir en esa API y debe haber al menos un tag.
+3. Si la API está en Render, ábrela una vez antes para despertarla.
+4. `npx playwright install chromium` (solo la primera vez), luego `npm run e2e` y `npm run e2e:report`.
+
+Los cuatro flujos (CRUD, sesión y redirección, permisos y tiempo real), cómo crean y limpian sus datos y sus limitaciones están en [test/README.md › Pruebas e2e contra la API real](./test/README.md#pruebas-e2e-contra-la-api-real). Todos corren contra la API real; ninguno usa el servidor de prueba.
 
 ## Estructura del proyecto
 
@@ -226,6 +258,8 @@ npm test # correr las pruebas
 ├── api/                     # Datos del json-server heredado
 ├── backend/
 │   └── src/                 # API Express, controladores, modelos y middleware
+├── docs/
+│   └── lighthouse/          # Reportes de Lighthouse (única carpeta de docs/ que se versiona)
 ├── public/
 │   ├── comics/              # Portadas y archivos públicos de cómics
 │   └── recursos/            # Recursos gráficos
@@ -236,6 +270,7 @@ npm test # correr las pruebas
 ├── test/
 │   ├── aceptacion/
 │   ├── compartido/
+│   ├── e2e/                 # e2e contra la API real (playwright.e2e.config.ts)
 │   ├── integracion/
 │   ├── milestones/
 │   ├── rendimiento/
@@ -437,7 +472,7 @@ Ese servicio no autenticaba ni validaba permisos y no es el backend principal ac
 
 ## Rendimiento y accesibilidad (Lighthouse)
 
-Metas en modo móvil con build de producción: **Accesibilidad ≥ 90** y **Rendimiento ≥ 80**. La metodología y el proceso actualizado están en [test/lighthouse/README.md](test/lighthouse/README.md). Los JSON y capturas que sí se suben al repositorio están en `test/lighthouse/resultador/` y `test/lighthouse/capturas/`.
+Metas en modo móvil con build de producción: **Accesibilidad ≥ 90** y **Rendimiento ≥ 80**. La metodología, el proceso y las mediciones pendientes están en [docs/lighthouse/README.md](docs/lighthouse/README.md). Los JSON y capturas están en `docs/lighthouse/resultados/` y `docs/lighthouse/capturas/`.
 
 ### Resultados disponibles (una corrida por archivo; móvil)
 
@@ -452,15 +487,24 @@ Los archivos actuales `antes` son de Render y los `despues` son de localhost:420
 | `/panel/tags`                               | Antes · Render  |    73 |  100 |            100 |  82 | 1,9 s |  3,3 s | 740 ms |     0 |
 | `/panel/tags`                               | Después · local |    56 |  100 |            100 |  82 | 3,0 s |  7,1 s | 600 ms |     0 |
 
-Fuente: `test/lighthouse/resultador/{antes,despues}/{comic,catalogo,tag}.json` (04/12/2026; Lighthouse 13.5.0, Chrome 158, móvil, throttling simulado). Las categorías se expresan sobre 100; FCP, LCP, TBT y CLS usan el valor mostrado por Lighthouse (`displayValue`). Los informes incluyen **LCP** y **CLS**, pero no la auditoría **INP**. **TBT no es un Core Web Vital**; es una métrica de laboratorio, no un sustituto de INP. No hay evidencia timespan de INP en los archivos actuales.
+Fuente: `docs/lighthouse/resultados/{antes,despues}/{comic,catalogo,tag}.json` (04/12/2026; Lighthouse 13.5.0, Chrome 158, móvil, throttling simulado). Las categorías se expresan sobre 100; FCP, LCP, TBT y CLS usan el valor mostrado por Lighthouse (`displayValue`). Los informes incluyen **LCP** y **CLS**, pero no la auditoría **INP**. **TBT no es un Core Web Vital**; es una métrica de laboratorio, no un sustituto de INP. No hay evidencia timespan de INP en los archivos actuales.
 
 En estos seis informes, Accesibilidad cumple la meta ≥ 90; Rendimiento queda por debajo de ≥ 80 en todos. La puntuación de Rendimiento local es menor en las tres páginas; el LCP local mejora en el lector, pero empeora en catálogo y tags. La comparación mezcla entornos y solo tiene una corrida por informe. Dado que la máquina local puede estar saturada, esas diferencias pueden ser ruido y **no demuestran una regresión**. Para una conclusión antes/después hay que repetir las mismas páginas y categorías en ambos entornos bajo condiciones comparables.
+
+### Por qué Rendimiento no llega a 80
+
+La meta de Accesibilidad (≥ 90) se cumple en las tres vistas. La de Rendimiento (≥ 80) no se cumple en ninguna. Las causas que muestran los reportes y la revisión del código son:
+
+1. **Portadas en base64 dentro del JSON de `/comics`.** Las portadas subidas desde el panel se guardan como data URL (hasta ~1 MB cada una) en el documento del cómic. El catálogo descarga todas en una sola respuesta antes de pintar, lo que retrasa el LCP. El navegador no puede cachearlas ni cargarlas en diferido. Corregirlo requiere cambiar la API para subirlas a S3 como los capítulos; queda en [Problemas conocidos](#problemas-conocidos).
+2. **Plan gratuito de Render.** El servicio tiene poca CPU y se duerme tras 15 minutos sin uso. La primera petición puede tardar decenas de segundos y el SSR responde más lento que en una máquina local.
+3. **Lighthouse móvil simula un teléfono de gama media con red 4G lenta.** El JavaScript inicial que la app necesita desde el arranque (Angular, router, `socket.io-client`, sesión y notificaciones) pesa por sí solo cerca de 130 kB transferidos, y eso genera el TBT de 600–740 ms que se ve en los reportes.
+4. **Respuestas sin comprimir en local.** Render comprime en su proxy (en el reporte "antes", `main.js` de 526 kB viajó en 160 kB), pero el servidor SSR local no comprimía nada. En el reporte "después" (local), Lighthouse marca _Ninguna compresión aplicada_ y el HTML de `/catalogo` pesó **926 kB**, porque el SSR incrusta en la página la respuesta de `/comics` con las portadas en base64. Esto explica buena parte de por qué el "después" local salió peor que el "antes" en Render. La optimización 4 lo corrige.
 
 ### Optimización 1 · Carga diferida de rutas con `loadComponent`
 
 - **Qué:** las 17 rutas de [app.routes.ts](src/app/app.routes.ts) pasaron de `component: X` (importado arriba del archivo) a `loadComponent: () => import(...)`.
 - **Por qué:** con imports estáticos, el chunk `main` incluía el panel, el lector, el gestor de capítulos y los formularios aunque el usuario solo visitara el catálogo. Ahora cada pantalla es un chunk que se baja al navegar a ella.
-- **Cómo se midió:** `ng build --configuration production` sobre el mismo código, cambiando solo `app.routes.ts`. Los tamaños de bundle son una medición de compilación separada; no hay archivos de evidencia de bundle en `test/lighthouse/`. En Lighthouse se puede revisar la auditoría _Reduce unused JavaScript_.
+- **Cómo se midió:** `ng build --configuration production` sobre el mismo código, cambiando solo `app.routes.ts`. Los tamaños de bundle son una medición de compilación separada; no hay archivos de evidencia de bundle en `docs/lighthouse/`. En Lighthouse se puede revisar la auditoría _Reduce unused JavaScript_.
 
 | Métrica (build de producción)         | Antes (rutas ansiosas) | Después (`loadComponent`)              | Cambio      |
 | ------------------------------------- | ---------------------- | -------------------------------------- | ----------- |
@@ -483,6 +527,20 @@ El ahorro transferido es moderado porque el grueso del bundle inicial es Angular
 - **Por qué:** sin debounce, cada tecla filtraba toda la lista, reiniciaba la paginación y re-pintaba la rejilla de tarjetas. La app es zoneless y todo su estado está en signals, así que `OnPush` no rompe la reactividad: Angular solo revisa un componente cuando cambia un signal que lee, una entrada o un evento propio.
 - **Cómo medir:** Lighthouse **timespan** escribiendo un tag con el criterio "Género" → **INP**; complementar con DevTools → Performance y contar las _long tasks_. Esta interacción no está medida en los JSON actuales: son informes de navegación y no contienen INP.
 
+### Optimización 4 · Compresión gzip/brotli en el servidor SSR
+
+- **Qué:** [src/server.ts](src/server.ts) usa el middleware `compression`, que comprime con brotli o gzip (según el encabezado `Accept-Encoding` del navegador) el JS, el CSS y el HTML renderizado.
+- **Por qué:** el servidor Express del SSR servía todo sin comprimir. Render comprime en su proxy, pero cualquier otro entorno (local, otro hosting) no, y Lighthouse lo marcaba en el reporte local (_Ninguna compresión aplicada_, 620 kB desperdiciados en `/catalogo`). En móvil, con red lenta simulada, cada kB transferido retrasa el FCP y el LCP. Con la compresión en la aplicación, el resultado ya no depende del hosting.
+- **Cómo se midió:** build de producción servido con `npm run serve:ssr:DonDoDontonbori`. Se descargaron con `curl` los archivos que referencia el HTML de `/catalogo`, sin `Accept-Encoding` y con `Accept-Encoding: gzip`.
+
+| Recurso (build de producción)            | Antes (sin compresión) | Después (gzip) | Cambio    |
+| ---------------------------------------- | ---------------------: | -------------: | --------- |
+| JS y CSS iniciales de `/catalogo` (18)   |               107.5 kB |        35.2 kB | **−67 %** |
+| Chunk `main`                             |                25.1 kB |         7.6 kB | −70 %     |
+| HTML renderizado de `/catalogo` (brotli) |                15.0 kB |         4.4 kB | −70 %     |
+
+El efecto en las puntuaciones se verá en las mediciones de Lighthouse que aún faltan (ver [docs/lighthouse/README.md](docs/lighthouse/README.md#mediciones-pendientes)).
+
 ### Auditoría de imágenes y subida de archivos
 
 | Hallazgo                                                                                                         | Impacto                                                                                                    | Estado                                                      |
@@ -494,7 +552,36 @@ El ahorro transferido es moderado porque el grueso del bundle inicial es Angular
 | Vista previa de hasta 80 imágenes pintadas de golpe al elegir archivos                                           | Bloqueo del hilo principal en el gestor de capítulos                                                       | Mitigado (`lazy` + `decoding="async"`)                      |
 | Sin total de peso al elegir imágenes; progreso de subida no anunciado a lectores de pantalla                     | UX y accesibilidad                                                                                         | Corregido (resumen "N imágenes · X MB" y `aria-live`)       |
 | Validación de formato (JPEG/PNG/PDF), tamaño (8 MB / 50 MB), máximo 80 imágenes, barra de progreso y cancelación | —                                                                                                          | Ya existía; se conservó                                     |
-| `server.ts` sin compresión gzip/brotli                                                                           | JS y JSON más pesados en red                                                                               | Pendiente: middleware `compression`                         |
+| `server.ts` sin compresión gzip/brotli                                                                           | JS y JSON más pesados en red                                                                               | Corregido (optimización 4)                                  |
+
+## Problemas conocidos
+
+| Problema                                                                                                  | Efecto                                                                             | Estado / qué haría falta                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Las portadas subidas desde el panel se guardan en base64 dentro del documento del cómic                   | `/comics` crece con cada portada; peor LCP en el catálogo y sin caché por imagen   | Requiere cambio de API: subirlas a S3 como los capítulos y guardar solo la URL                                      |
+| Rendimiento de Lighthouse por debajo de 80 en las vistas medidas                                          | No se cumple la meta de rendimiento                                                | Causas en [Por qué Rendimiento no llega a 80](#por-qué-rendimiento-no-llega-a-80)                                   |
+| Los reportes "antes" (Render) y "después" (local) de Lighthouse no son del mismo entorno                  | La comparación no es controlada                                                    | Repetir las corridas en el mismo entorno ([mediciones pendientes](docs/lighthouse/README.md#mediciones-pendientes)) |
+| El HTML renderizado de `/catalogo` incluye la respuesta de `/comics` con las portadas en base64 (~0.9 MB) | HTML muy pesado en la primera carga, aunque ahora viaja comprimido                 | Se resuelve con el cambio de portadas a S3                                                                          |
+| Render (plan gratuito) se duerme tras 15 min sin uso                                                      | La primera carga y la primera prueba e2e pueden tardar cerca de un minuto          | Abrir el frontend y el backend antes de medir, probar o presentar                                                   |
+| La API limita el inicio de sesión a 20 intentos cada 15 minutos por IP                                    | Encadenar muchas corridas e2e puede dar 429                                        | Esperar entre corridas                                                                                              |
+| Si una corrida e2e se interrumpe, pueden quedar cómics con "E2E" en el título                             | Datos de prueba sobrantes en la base                                               | Borrarlos a mano desde el panel                                                                                     |
+| Las tablas del panel se muestran como tarjetas a ≤ 480 px                                                 | Se pierde la vista de columnas en celular (se conserva el encabezado de cada dato) | Decisión de diseño para evitar el scroll horizontal                                                                 |
+
+## Alcance por materia
+
+Este proyecto se comparte entre cuatro materias: Diseño de Software, Calidad de Software, Pruebas de Software y Desarrollo en el Cliente. Lo siguiente está en el repositorio por otras materias y **no aplica** a Desarrollo en el Cliente (acordado con el profesor):
+
+| Elemento                                                                   | Materia                                                                                 |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `test/rendimiento/` (JMeter: carga, estrés y picos)                        | Pruebas / Calidad                                                                       |
+| `test/milestones/` (estrategia, plan, casos, matriz, reflexiones)          | Pruebas de Software                                                                     |
+| `test/integracion/` y `test/aceptacion/` con MongoDB en memoria            | Pruebas de Software                                                                     |
+| SonarQube (`sonar-project.properties`, `npm run sonar`, `npm run calidad`) | Calidad de Software                                                                     |
+| Diagramas `.puml` y carpeta `diseño/`                                      | Diseño de Software                                                                      |
+| `api/db.json` y `npm run api` (json-server)                                | Etapa heredada; no se usa                                                               |
+| Variables del backend en `.env.example` (Mongo, JWT, AWS, Google)          | Backend; el cliente solo usa `API_URL`, `AUTH_URL`, `REALTIME_URL` y `GOOGLE_CLIENT_ID` |
+
+Para esta materia, la documentación del proyecto se mantiene en Google Drive (enlace en [documentacion.md](./documentacion.md)), con autorización del profesor en lugar de `documentacion.docx`/`.pdf`.
 
 ## Contribuir
 
