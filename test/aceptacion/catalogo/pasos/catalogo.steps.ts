@@ -36,9 +36,13 @@ Then('el botón {string} de la paginación está habilitado', async ({ catalogo 
 Then(
   'todos los cómics de la página son de la editorial {string}',
   async ({ catalogo }, editorial: string) => {
-    await expect(catalogo.editoriales().first()).toHaveText(editorial);
-    const editoriales = await catalogo.editoriales().allTextContents();
-    expect(editoriales.length).toBeGreaterThan(0);
-    expect(editoriales.map((texto) => texto.trim())).toEqual(editoriales.map(() => editorial));
+    const editoriales = catalogo.editoriales();
+    await expect(editoriales.first()).toHaveText(editorial);
+    await expect
+      .poll(async () => {
+        const textos = (await editoriales.allTextContents()).map((t) => t.trim());
+        return textos.length > 0 && textos.every((t) => t === editorial);
+      })
+      .toBe(true);
   },
 );
