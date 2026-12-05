@@ -66,6 +66,8 @@ io.on('connection', (socket) => {
 });
 
 app.disable('x-powered-by');
+// Detrás de un proxy (Render) req.ip sería la del proxy; con esto se toma la IP real del cliente
+if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet());
 app.use(
   cors({
