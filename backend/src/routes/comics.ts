@@ -3,6 +3,7 @@ import {
   createComic,
   deleteComic,
   getComic,
+  getComicCover,
   getComics,
   updateComic,
 } from '../controllers/comicController';
@@ -27,6 +28,7 @@ const router = Router();
 
 router.get('/', getComics);
 router.get('/:id', getComic);
+router.get('/:id/portada', getComicCover);
 router.post(
   '/',
   checkToken,

@@ -9,7 +9,7 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../src/environments/environment';
-import { toComic } from '../../../src/app/shared/api/comic.mapper';
+import { resolveCover, toComic } from '../../../src/app/shared/api/comic.mapper';
 import { Chapter } from '../../../src/app/shared/models/chapter';
 import { Comic } from '../../../src/app/shared/models/comic';
 import { Involved } from '../../../src/app/shared/models/involved/involved';
@@ -80,6 +80,32 @@ describe('toComic (DET-06)', () => {
     const numeros = toComic(dtoDePrueba('desordenado')).chapters.map((c) => c.number);
 
     expect(numeros).toEqual([3, 1, 2]);
+  });
+});
+
+describe('resolveCover (portadas servidas por la API)', () => {
+  it('POR-10 la ruta /comics/:id/portada de la API se completa con la URL del backend', () => {
+    expect(resolveCover('/comics/ben-10/portada?v=1700000000000')).toBe(
+      `${environment.authUrl}/comics/ben-10/portada?v=1700000000000`,
+    );
+  });
+
+  it.each([
+    ['un recurso del propio frontend', '/recursos/portada-default.jpg'],
+    ['una URL absoluta de S3', 'https://bucket.s3.amazonaws.com/comics/ben-10/portada.jpg'],
+    ['una data URL', 'data:image/png;base64,iVBORw0KGgo='],
+    ['una ruta parecida que no es la de la API', '/comics/ben-10/portadas/1.jpg'],
+  ])('POR-10 %s se deja igual', (_caso, cover) => {
+    expect(resolveCover(cover)).toBe(cover);
+  });
+
+  it('POR-10 toComic usa la portada ya resuelta', () => {
+    const comic = toComic({
+      ...dtoDePrueba('completo'),
+      cover: '/comics/absolute-batman/portada?v=1',
+    });
+
+    expect(comic.cover).toBe(`${environment.authUrl}/comics/absolute-batman/portada?v=1`);
   });
 });
 

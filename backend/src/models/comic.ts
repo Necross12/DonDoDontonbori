@@ -1,4 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
+import { coverPath, isInlineCover } from '../utils/cover';
 
 export const COMIC_STATUSES = ['ongoing', 'paused', 'completed'] as const;
 
@@ -74,6 +75,12 @@ const comicSchema = new Schema<IComic>(
         out['id'] = out['_id'];
         delete out['_id'];
         delete out['__v'];
+        // La imagen en base64 se sirve aparte (GET /comics/:id/portada) para no inflar el JSON
+        if (isInlineCover(out['cover'])) {
+          const updatedAt = out['updatedAt'];
+          const version = updatedAt instanceof Date ? updatedAt.getTime() : 0;
+          out['cover'] = coverPath(String(out['id']), version);
+        }
         const owner = out['owner'];
         if (owner instanceof mongoose.Types.ObjectId || typeof owner === 'string') {
           const ownerId = owner.toString();
