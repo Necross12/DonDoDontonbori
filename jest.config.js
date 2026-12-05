@@ -37,6 +37,8 @@ const archivosConUmbral = [
   'src/app/shared/services/comic-store.ts',
   'src/app/shared/utils/paginate.ts',
   'src/app/shared/utils/slugify.ts',
+  // Optimización de la Entrega 5 (preconnect a la API)
+  'src/app/shared/utils/preconnect.ts',
 ];
 const umbral = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
