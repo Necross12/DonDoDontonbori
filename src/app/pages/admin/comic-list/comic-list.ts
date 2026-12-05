@@ -1,4 +1,11 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../shared/api/api-error';
 import { DataState } from '../../../shared/components/data-state/data-state';
@@ -16,6 +23,7 @@ import { Permissions } from '../../../shared/services/permissions';
   selector: 'app-comic-list',
   imports: [DataState, HasRole, Pagination, RouterLink],
   templateUrl: './comic-list.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComicList {
   protected readonly store = inject(ComicStore);

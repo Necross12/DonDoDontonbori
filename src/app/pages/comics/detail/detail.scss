@@ -168,3 +168,8 @@
   display: inline-flex;
   margin: -0.25rem 0 1.25rem;
 }
+
+.dialog {
+  max-height: 90vh;
+  overflow-y: auto;
+}

@@ -12,7 +12,8 @@
 } @else if (comic(); as c) {
   <section class="detail">
     <div class="cover-column">
-      <img class="cover" [src]="c.cover" [alt]="'Portada de ' + c.title" />
+      <!-- Portada = elemento LCP del detalle: se pide con prioridad alta -->
+      <img class="cover" fetchpriority="high" [src]="c.cover" [alt]="'Portada de ' + c.title" />
       <div class="actions">
         <app-heart [comicId]="c.id" />
         <a class="btn-back" routerLink="/catalogo">Volver a la lista</a>

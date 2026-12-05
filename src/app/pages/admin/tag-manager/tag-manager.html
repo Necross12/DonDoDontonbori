@@ -42,7 +42,7 @@
         <tbody>
           @for (tag of store.tags(); track tag.id) {
             <tr>
-              <td>
+              <td data-label="Nombre">
                 @if (editingId() === tag.id) {
                   <label class="visually-hidden" for="tag-edit-name">Editar nombre del tag</label>
                   <input
@@ -55,7 +55,7 @@
                   {{ tag.name }}
                 }
               </td>
-              <td class="row">
+              <td class="row" data-label="Acciones">
                 @if (editingId() === tag.id) {
                   <button
                     type="button"

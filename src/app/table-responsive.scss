@@ -1,0 +1,63 @@
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 480px) {
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .table {
+    display: block;
+
+    // los labels de cada celda reemplazan el thead
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr {
+      display: block;
+      width: 100%;
+    }
+
+    tr {
+      margin-bottom: 0.75rem;
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.4rem 0;
+      border: none;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        margin-right: auto;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-align: left;
+      }
+    }
+
+    td.row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.4rem;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+}

@@ -37,13 +37,13 @@
         <tbody>
           @for (comic of view().items; track comic.id) {
             <tr>
-              <td>{{ comic.title }}</td>
-              <td>{{ comic.publisher }}</td>
-              <td>{{ comic.chapters.length }}</td>
-              <td>
+              <td data-label="Título">{{ comic.title }}</td>
+              <td data-label="Editorial">{{ comic.publisher }}</td>
+              <td data-label="Capítulos">{{ comic.chapters.length }}</td>
+              <td data-label="Estado">
                 <span class="badge">{{ comic.statusLabel }}</span>
               </td>
-              <td class="row">
+              <td class="row" data-label="Acciones">
                 <a class="btn" [routerLink]="['/comics', comic.id]">Ver</a>
                 <a class="btn" [routerLink]="['/panel/comics', comic.id, 'editar']">Editar</a>
                 <a class="btn" [routerLink]="['/panel/comics', comic.id, 'capitulos']">Capítulos</a>

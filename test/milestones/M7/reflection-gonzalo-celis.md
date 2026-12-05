@@ -26,7 +26,7 @@ Números tomados de GitHub, solo de mis PRs de esta materia: #16 `test/auth` y #
 - **Líneas eliminadas:** 0
 - **Archivos modificados:** 9
 - **PRs creados:** 1: #22 (mergeados)
-`feat/catalogo-pruebas-unitarias` (abierto)
+  `feat/catalogo-pruebas-unitarias` (abierto)
 - **PRs revisados:** 1: #22. Fueron revisadps y los integraron a `main`; la retroalimentación la dimos por el grupo de WhatsApp del equipo, no como comentarios en GitHub.
 
 ### Contribuciones a pruebas
@@ -38,6 +38,7 @@ Números tomados de GitHub, solo de mis PRs de esta materia: #16 `test/auth` y #
 - **CI y pruebas estáticas:** 5 workflows de GitHub Actions, ESLint y pre-commit.
 
 ## 3. Retos enfrentados
+
 ## Retos enfrentados
 
 Durante el desarrollo surgieron problemas con el entorno de trabajo, principalmente por archivos que desaparecieron localmente, posiblemente debido a la sincronización de OneDrive, y por dependencias desactualizadas que generaban conflictos. También fue necesario identificar y documentar un posible defecto en la función `paginate` al recibir valores inválidos como `NaN`. Otro reto fue asegurar que los casos diseñados en las pruebas de caja negra coincidieran con los implementados en código y alcanzar el porcentaje de cobertura requerido sin modificar innecesariamente la lógica del proyecto.
@@ -90,7 +91,7 @@ No sé si esté bien decirlo, pero me siento muy orgulloso de este proyecto, aun
 ## 6. Qué se pudo mejorar
 
 1. **Documentación:** en su mayoría se hizo rápido, sin cumplir del todo con lo que se pedía, tanto en el código como en las pruebas. Mejoré mucho respecto a mis otros trabajos, pero aún me falta.
-2. **Completar el módulo al 100 %:** quedaron pendientes los casos de caja negra detallados con la plantilla y la tabla de decisión (KAN-73), y el `.feature` de autenticación con 3 escenarios (KAN-84).
+2. **Completar el módulo al 100 %:** quedaron pendientes los casos de caja negra detallados con la plantilla y la tabla de decisión (KAN-73), y el `.feature` de autenticación coy-cierren 3 escenarios (KAN-84).
 3. **Comunicación de ideas:** al ser de quienes diseñan y planifican las tareas, suelo sobreestimar las habilidades de los demás y no siempre comunico bien las cosas. No fue un problema grave porque el equipo fue paciente y comunicaba sus dudas, pero debo mejorarlo.
 4. **Ser más consciente de los tiempos:** estimar mejor cuánto toma cada tarea, tanto mía como del equipo.
 

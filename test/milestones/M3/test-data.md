@@ -30,7 +30,7 @@ Están en `test/compartido/datos/usuarios.csv` (columna `grupo`: `base` son las 
 
 | Rol               | Correo                   | Contraseña       | Estado | Para qué                                           |
 | ----------------- | ------------------------ | ---------------- | ------ | -------------------------------------------------- |
-| Administrador     | `admin@dondo.test`       | `Admin12345`     | active | Permisos de admin: tags, usuarios, eliminar cómics |
+| Administrador     | ` .test`                 | `Admin12345`     | active | Permisos de admin: tags, usuarios, eliminar cómics |
 | Publicador        | `publicador@dondo.test`  | `Publisher12345` | active | Dueño de los cómics que se crean en las pruebas    |
 | Lector            | `lector@dondo.test`      | `Reader12345`    | active | Favoritos, lector, accesos denegados               |
 | Publicador 2      | `publicador2@dondo.test` | `Publisher2345`  | active | No es dueño: PAN-02 y UP-05 (403)                  |

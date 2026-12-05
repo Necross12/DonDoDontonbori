@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AppNotification,
@@ -13,6 +13,7 @@ import {
   imports: [DatePipe, NgTemplateOutlet, RouterLink],
   templateUrl: './notification-item.html',
   styleUrl: './notification-item.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationItem {
   private readonly notifications = inject(NotificationsServices);

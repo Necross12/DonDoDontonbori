@@ -38,8 +38,15 @@
         <app-pdf-viewer class="viewer" [url]="ch.pdfUrl!" [title]="c.title + ' - ' + ch.label" />
       } @else {
         <div class="image-strip viewer">
-          @for (url of ch.imageUrls; track url) {
-            <img [src]="url" [alt]="c.title + ' - ' + ch.label" />
+          @for (url of ch.imageUrls; track url; let first = $first) {
+            <!-- Solo la primera página es inmediata; el resto se descarga al acercarse con el scroll -->
+            <img
+              decoding="async"
+              [src]="url"
+              [alt]="c.title + ' - ' + ch.label"
+              [attr.loading]="first ? 'eager' : 'lazy'"
+              [attr.fetchpriority]="first ? 'high' : null"
+            />
           }
         </div>
       }

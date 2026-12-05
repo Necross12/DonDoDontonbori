@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'blob:']);
@@ -15,6 +15,7 @@ function isAllowedUrl(url: string): boolean {
   selector: 'app-pdf-viewer',
   templateUrl: './pdf-viewer.html',
   styleUrl: './pdf-viewer.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PdfViewer {
   readonly url = input.required<string>();

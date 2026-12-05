@@ -1,4 +1,5 @@
 <button
+  #trigger
   type="button"
   class="bell"
   aria-haspopup="dialog"
@@ -16,7 +17,7 @@
 
 @if (isOpen()) {
   <dialog class="panel" open aria-label="Notificaciones">
-    <h2>Notificaciones</h2>
+    <h2 #panelHeading tabindex="-1">Notificaciones</h2>
 
     <div class="list">
       @for (item of notifications.recent(); track item.id) {

@@ -127,3 +127,38 @@
     transition: width 0.2s ease;
   }
 }
+@media (max-width: 480px) {
+  .row:not(.type-toggle) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .type-toggle {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .dropzone {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .preview-grid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 0.4rem;
+  }
+
+  .chapter-order li {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .info {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .row {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+}

@@ -177,10 +177,19 @@
           <p class="error" role="alert">{{ msg }}</p>
         }
 
+        @if (type() === 'images' && files().length > 0) {
+          <p class="muted" aria-live="polite">
+            {{ files().length }}
+            {{ files().length === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas' }} ·
+            {{ formatBytes(totalBytes()) }}
+          </p>
+        }
+
         @if (previews().length > 0) {
+          <!-- Hasta 80 miniaturas: lazy + decoding async para no bloquear el hilo principal -->
           <div class="preview-grid">
             @for (url of previews(); track url; let i = $index) {
-              <img [src]="url" [alt]="'Página ' + (i + 1)" />
+              <img loading="lazy" decoding="async" [src]="url" [alt]="'Página ' + (i + 1)" />
             }
           </div>
         } @else if (files().length > 0) {
@@ -194,7 +203,7 @@
             [value]="progress()"
             max="100"
           ></progress>
-          <p class="muted">Subiendo… {{ progress() }}%</p>
+          <p class="muted" aria-live="polite">Subiendo… {{ progress() }}%</p>
           <button type="button" class="btn" (click)="cancelUpload()">Cancelar subida</button>
         } @else {
           <button

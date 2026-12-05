@@ -9,9 +9,6 @@ Característica: Favoritos y rutas protegidas
   Quiero guardar mis cómics favoritos y que la aplicación me lleve a donde corresponde
   Para no perderme entre las rutas que necesitan sesión o permisos
 
-  # Falla a propósito (@fail) mientras KAN-27 no active la página 404: la ruta "**" sigue
-  # comentada en app.routes.ts. Cuando se corrija, Playwright avisará y hay que quitar la etiqueta.
-  @fail
   Escenario: NAV-01 una ruta inexistente muestra la página 404
     Cuando abro la ruta "/xyz"
     Entonces se muestra la página de error "404"

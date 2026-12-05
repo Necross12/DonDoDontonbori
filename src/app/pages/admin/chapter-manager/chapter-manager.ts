@@ -79,6 +79,11 @@ export class ChapterManager {
   protected readonly busyNumber = signal<number | null>(null);
   protected readonly downloadingNumber = signal<number | null>(null);
 
+  /** Peso total de lo seleccionado, para que el usuario sepa cuánto va a subir. */
+  protected readonly totalBytes = computed(() =>
+    this.files().reduce((sum, file) => sum + file.size, 0),
+  );
+
   protected readonly formatBytes = formatBytes;
 
   private upload$?: Subscription;
