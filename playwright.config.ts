@@ -22,8 +22,10 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   /* Retry on CI only */
   retries: process.env['CI'] ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env['CI'] ? 1 : undefined,
+  /* Un solo worker también en local: todas las pruebas comparten la API en memoria y las cuentas
+     de prueba; si AUTH-11 cierra la sesión del lector mientras FAV-01 o NAV-02 la usan, el
+     backend invalida ese token (tokenVersion) y la prueba falla al azar. */
+  workers: 1,
   reporter: documentar
     ? [['list'], ['html', { outputFolder: './docs/playwright', open: 'never' }]]
     : 'list',
