@@ -142,17 +142,16 @@ describe('Detalle del cómic', () => {
     expect(texto(pagina.querySelector('[role="status"]'))).toBe('Cargando cómic…');
   });
 
-  it('DET-05 si la API responde 404 muestra "Cómic no encontrado." sin botón de reintentar', async () => {
+  it('DET-05 si la API responde 404 muestra la página 404', async () => {
     dobles.repositorio.getById.mockReturnValue(
       throwError(() => new ApiError('Cómic no encontrado.', 404)),
     );
 
     const pagina = await abrir('no-existe');
-    const alerta = pagina.querySelector('[role="alert"]');
 
-    expect(texto(alerta?.querySelector('p'))).toBe('Cómic no encontrado.');
-    expect(alerta?.querySelectorAll('button')).toHaveLength(0);
-    expect(alerta?.querySelector('a')?.getAttribute('href')).toBe('/catalogo');
+    expect(texto(pagina.querySelector('h1'))).toBe('404');
+    expect(pagina.querySelector('app-not-found')).toBeTruthy();
+    expect(pagina.querySelector('a')?.getAttribute('href')).toBe('/catalogo');
   });
 
   it('con un error del servidor muestra el mensaje y "Reintentar" vuelve a pedir el cómic', async () => {
