@@ -63,6 +63,22 @@ export const chapterOrderSchema = z
   .object({ order: z.array(z.coerce.number().int().positive()).min(1) })
   .strict();
 
+// Renombrar/renumerar un capítulo ya existente: al menos uno de los dos campos
+export const chapterRenameSchema = z
+  .object({
+    title: z.string().trim().min(1).max(120).optional(),
+    number: z.coerce.number().int().positive().optional(),
+  })
+  .strict()
+  .refine((data) => data.title !== undefined || data.number !== undefined, {
+    message: 'Debes indicar un nuevo título o un nuevo número.',
+  });
+
+// Reordenar las páginas (imágenes) de un capítulo: nuevo orden expresado como índices actuales
+export const pageOrderSchema = z
+  .object({ order: z.array(z.coerce.number().int().min(0)).min(1) })
+  .strict();
+
 export const comicUpdateSchema = comicInputSchema.partial();
 
 export type ComicInput = z.infer<typeof comicInputSchema>;
