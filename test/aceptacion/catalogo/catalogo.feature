@@ -27,5 +27,5 @@ Característica: Buscar en el catálogo
     Y el botón "Anterior" de la paginación está habilitado
 
   Escenario: CAT-04 buscar por editorial
-    Cuando busco "Kodansha" por "Editorial"
-    Entonces todos los cómics de la página son de la editorial "Kodansha"
+    Cuando busco "Oni Press" por "Editorial"
+    Entonces todos los cómics de la página son de la editorial "Oni Press"
