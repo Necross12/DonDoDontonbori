@@ -12,11 +12,10 @@ interface IGoogleApi {
       renderButton: (
         host: HTMLElement,
         options: {
-          type: 'standard';
+          type: 'icon';
           size: 'large';
           theme: 'outline';
-          text: 'continue_with';
-          shape: 'pill';
+          shape: 'circle';
         },
       ) => void;
     };
@@ -41,12 +40,17 @@ export class GoogleIdentity {
       },
     });
 
+    /*
+     type: 'icon' + shape: 'circle' es la única combinación de Google Identity Services que
+     produce un botón realmente circular (con 'standard' el shape 'circle' se ignora y Google
+     sigue dibujando un botón rectangular con texto).
+    */
+
     google.accounts.id.renderButton(host, {
-      type: 'standard',
+      type: 'icon',
       size: 'large',
       theme: 'outline',
-      text: 'continue_with',
-      shape: 'pill',
+      shape: 'circle',
     });
   }
 

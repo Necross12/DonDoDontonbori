@@ -1,4 +1,4 @@
-import { computed } from '@angular/core';
+import { computed, effect, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   BehaviorSubject,
@@ -35,10 +35,22 @@ function toLoadable<T>(source$: Observable<T>): Observable<Loadable<T>> {
 /** Carga un recurso según una clave (ej. el :id de la ruta), con loading, error y reintento. */
 export function loadResource<T>(key$: Observable<string>, fetcher: (key: string) => Observable<T>) {
   const refresh$ = new BehaviorSubject<void>(undefined);
-  const state = toSignal(
+  const fetched = toSignal(
     combineLatest([key$, refresh$]).pipe(switchMap(([key]) => toLoadable(fetcher(key)))),
     { initialValue: LOADING as Loadable<T> },
   );
+
+  /* 
+  Dato aplicado desde fuera del fetch normal (p. ej. un evento de socket). Cualquier fetch
+   real (nueva key o reload()) lo descarta para no quedarse pegado a algo viejo.
+   */
+  const override = signal<Loadable<T> | null>(null);
+  effect(() => {
+    fetched();
+    override.set(null);
+  });
+
+  const state = computed(() => override() ?? fetched());
 
   return {
     loading: computed(() => state().status === 'loading'),
@@ -51,5 +63,11 @@ export function loadResource<T>(key$: Observable<string>, fetcher: (key: string)
       return s.status === 'error' ? s.error : null;
     }),
     reload: () => refresh$.next(),
+    /**
+     * Aplica un dato recibido fuera del fetch normal (p. ej. 'comic:updated' por socket) sin
+     * disparar una nueva petición HTTP. Se descarta en cuanto haya un fetch real (reload o
+     * cambio de key).
+     */
+    applyExternal: (data: T) => override.set({ status: 'success', data }),
   };
 }

@@ -1,0 +1,19 @@
+.recap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .recap {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+}

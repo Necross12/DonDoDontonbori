@@ -52,9 +52,9 @@ describe('Validación de archivos PDF de capítulos', () => {
     return file;
   }
 
-  it('acepta un archivo PDF válido dentro del límite de 50 MB', () => {
+  it('acepta un archivo PDF válido dentro del límite de 110 MB', () => {
     const manager = crear();
-    const file = fileSize(50_000_000);
+    const file = fileSize(110_000_000);
     manager.type.set('pdf');
 
     manager.onFilesSelected(fileList(file));
@@ -73,13 +73,13 @@ describe('Validación de archivos PDF de capítulos', () => {
     expect(manager.files()).toEqual([]);
   });
 
-  it('rechaza un PDF que excede 50 MB', () => {
+  it('rechaza un PDF que excede 110 MB', () => {
     const manager = crear();
     manager.type.set('pdf');
 
-    manager.onFilesSelected(fileList(fileSize(50_000_001)));
+    manager.onFilesSelected(fileList(fileSize(110_000_001)));
 
-    expect(manager.fileError()).toBe('El PDF no debe pesar más de 50 MB.');
+    expect(manager.fileError()).toBe('El PDF no debe pesar más de 110 MB.');
     expect(manager.files()).toEqual([]);
   });
 });

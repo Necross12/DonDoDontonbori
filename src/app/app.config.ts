@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -26,7 +26,12 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor])),
+    /*
+     Sin withFetch(): el backend de fetch no reporta progreso real de subida (UploadProgress
+     siempre llega vacío), así que la barra de "Subiendo..." se quedaba en 0%. Con el backend
+     XHR por defecto, reportProgress: true sí entrega eventos reales (ver HttpChapterRepository).
+     */
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     { provide: ComicRepository, useClass: HttpComicRepository },
     { provide: TagRepository, useClass: HttpTagRepository },
     { provide: ChapterRepository, useClass: HttpChapterRepository },

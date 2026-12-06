@@ -4,6 +4,15 @@
     <a class="btn btn-primary" routerLink="/panel/comics/nuevo">Nuevo cómic</a>
   </div>
 
+  <div class="stats recap">
+    @for (item of recap(); track item.label) {
+      <article class="card">
+        <strong class="stat-value">{{ item.value }}</strong>
+        <span class="muted">{{ item.label }}</span>
+      </article>
+    }
+  </div>
+
   @if (store.isLoading()) {
     <app-data-state kind="loading" message="Cargando cómics…" />
   } @else if (store.status() === 'error') {

@@ -16,6 +16,12 @@ export interface IChapter {
   type: ChapterType;
   pdfUrl?: string;
   imageUrls?: string[];
+  /*
+  Peso (bytes) de cada entrada de imageUrls, en el mismo orden. Se usa para poder recalcular
+  size` al reemplazar, agregar o quitar una sola página sin tener que volver a pedirle el
+  peso a S3. Los capítulos creados antes de esto no lo tienen (queda undefined).
+  */
+  imageSizes?: number[];
   fileName?: string; // nombre original del PDF
   size?: number; // bytes (PDF, o suma de las imágenes)
 }
@@ -42,6 +48,7 @@ const chapterSchema = new Schema<IChapter>(
     type: { type: String, enum: CHAPTER_TYPES.map((t) => t.value), default: 'pdf' },
     pdfUrl: String,
     imageUrls: { type: [String], default: undefined },
+    imageSizes: { type: [Number], default: undefined },
     fileName: String,
     size: Number,
   },

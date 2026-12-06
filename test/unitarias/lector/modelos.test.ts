@@ -118,8 +118,8 @@ describe('Comic', () => {
   it('DET-01 separa escritores y dibujantes, también si una persona hace las dos cosas', () => {
     const initialD = comicCompartido('initial-d');
 
-    expect(initialD.writers.map((p) => p.name)).toEqual(['Shuichi Shigeno']);
-    expect(initialD.artists.map((p) => p.name)).toEqual(['Shuichi Shigeno']);
+    expect(initialD.writers.map((p) => p.name)).toEqual(['Shūichi Shigeno']);
+    expect(initialD.artists.map((p) => p.name)).toEqual(['Shūichi Shigeno']);
   });
 
   it('DET-04 un cómic sin personas no tiene escritores ni dibujantes', () => {

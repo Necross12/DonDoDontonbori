@@ -11,6 +11,7 @@ import { ChapterItem } from '../../../src/app/shared/components/chapter-item/cha
 import { PdfViewer } from '../../../src/app/shared/components/pdf-viewer/pdf-viewer';
 import { Chapter } from '../../../src/app/shared/models/chapter';
 import type { ChapterType } from '../../../src/app/shared/models/chapter-type';
+import { ReadStatus } from '../../../src/app/shared/services/read-status';
 import { lista } from '../../compartido/leer-csv';
 import { datosCsv, opcional, texto, usarPlantillasReales } from './apoyo';
 
@@ -42,9 +43,42 @@ describe('ChapterItem', () => {
     );
     expect(texto(elemento.querySelector('.label'))).toBe(fila['label']);
     expect(texto(elemento.querySelector('.title'))).toBe(fila['title']);
-    expect(elemento.querySelector('.cta')?.getAttribute('aria-label')).toBe(
-      `Leer ${fila['label']}`,
-    );
+    // El ojo va fuera del enlace: es un control aparte para marcar leído/no leído
+    expect(elemento.querySelector('a .badge-read')).toBeFalsy();
+    expect(elemento.querySelector('.cta .badge-read')).toBeTruthy();
+  });
+
+  describe('estado de lectura', () => {
+    beforeEach(() => globalThis.localStorage?.removeItem('dondo.leidos'));
+
+    const pintar = async () => {
+      const fixture = TestBed.createComponent(ChapterItem);
+      fixture.componentRef.setInput('comicId', 'initial-d');
+      fixture.componentRef.setInput('chapter', new Chapter(1, 'Capítulo 1', undefined, 'images'));
+      await fixture.whenStable();
+      return (fixture.nativeElement as HTMLElement).querySelector('.badge-read');
+    };
+
+    it('muestra "no leído" si el capítulo no se ha abierto', async () => {
+      expect((await pintar())?.getAttribute('class')).not.toContain('is-read');
+    });
+
+    it('muestra "leído" si el capítulo ya se abrió en este navegador', async () => {
+      TestBed.inject(ReadStatus).markRead('initial-d', 1);
+
+      expect((await pintar())?.getAttribute('class')).toContain('is-read');
+    });
+
+    it('el ojo alterna el estado sin abrir el capítulo', async () => {
+      const ojo = (await pintar()) as HTMLElement;
+      const estado = TestBed.inject(ReadStatus);
+
+      expect(ojo.getAttribute('aria-label')).toBe('Marcar como leído');
+      ojo.click();
+      expect(estado.isRead('initial-d', 1)).toBe(true);
+      ojo.click();
+      expect(estado.isRead('initial-d', 1)).toBe(false);
+    });
   });
 });
 

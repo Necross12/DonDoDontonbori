@@ -11,17 +11,29 @@ import { checkToken } from '../middleware/checkToken';
 import { requireRole } from '../middleware/requireRole';
 import { validate } from '../middleware/validate';
 import {
+  addChapterPages,
   addImageChapter,
   addPdfChapter,
   removeChapter,
+  removeChapterPage,
+  renameChapter,
+  reorderChapterPages,
   reorderChapters,
+  replaceChapterPage,
 } from '../controllers/chapterController';
-import { uploadChapterImages, uploadChapterPdf } from '../config/multer';
+import {
+  uploadChapterImages,
+  uploadChapterImagesAppend,
+  uploadChapterPdf,
+  uploadSinglePage,
+} from '../config/multer';
 import {
   chapterMetaSchema,
   chapterOrderSchema,
+  chapterRenameSchema,
   comicInputSchema,
   comicUpdateSchema,
+  pageOrderSchema,
 } from '../validators/schemas';
 
 const router = Router();
@@ -73,11 +85,57 @@ router.patch(
   validate(chapterOrderSchema),
   reorderChapters,
 );
+
+/*
+ IMPORTANTE: va antes de '/:id/capitulos/:number' para que "orden" (arriba) no quede
+ atrapada por el parámetro dinámico — Express resuelve por orden de registro.
+ */
+router.patch(
+  '/:id/capitulos/:number',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  validate(chapterRenameSchema),
+  renameChapter,
+);
+
 router.delete(
   '/:id/capitulos/:number',
   checkToken,
   requireRole('publisher', 'admin'),
   removeChapter,
+);
+
+// Páginas sueltas dentro de un capítulo de imágenes ya existente
+
+router.post(
+  '/:id/capitulos/:number/paginas',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  uploadChapterImagesAppend,
+  addChapterPages,
+);
+
+router.put(
+  '/:id/capitulos/:number/paginas/:index',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  uploadSinglePage,
+  replaceChapterPage,
+);
+
+router.delete(
+  '/:id/capitulos/:number/paginas/:index',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  removeChapterPage,
+);
+
+router.patch(
+  '/:id/capitulos/:number/paginas/orden',
+  checkToken,
+  requireRole('publisher', 'admin'),
+  validate(pageOrderSchema),
+  reorderChapterPages,
 );
 
 export default router;

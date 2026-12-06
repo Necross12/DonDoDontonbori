@@ -28,4 +28,4 @@ Característica: Buscar en el catálogo
 
   Escenario: CAT-04 buscar por editorial
     Cuando busco "Kodansha" por "Editorial"
-    Entonces todos los cómics de la página son de la editorial "Kodansha"
+    Entonces todos los cómics de la página son de la editorial "Kōdansha"

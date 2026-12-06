@@ -1,7 +1,14 @@
-<a class="chapter" [routerLink]="['/comics', comicId(), 'leer', chapter().number]">
-  <span class="label">{{ chapter().label }}</span>
-  <span class="title">{{ chapter().title }}</span>
-  <span class="cta" [attr.aria-label]="'Leer ' + chapter().label">
-    <app-viewers mode="read-status" />
+<div class="chapter">
+  <a class="link" [routerLink]="['/comics', comicId(), 'leer', chapter().number]">
+    <span class="label">{{ chapter().label }}</span>
+    <span class="title">{{ chapter().title }}</span>
+  </a>
+  <span class="cta">
+    <app-viewers
+      mode="read-status"
+      [readState]="readState()"
+      [clickable]="true"
+      (toggleRead)="toggleRead()"
+    />
   </span>
-</a>
+</div>

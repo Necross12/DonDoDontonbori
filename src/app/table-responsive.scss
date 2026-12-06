@@ -3,7 +3,15 @@
   -webkit-overflow-scrolling: touch;
 }
 
-@media (max-width: 480px) {
+/*
+  Antes este breakpoint era 480px, pensado solo para celular. El glitch visual reportado en
+  /panel/comics ocurrió en PC, con dos pestañas lado a lado en un monitor ancho: el viewport
+  real de la pestaña queda angosto (unos cientos de px) pero sigue siendo "desktop" para
+  cualquier media query de 480px, así que la tabla intentaba mostrarse completa, apretada, en
+  vez de pasar al modo tarjeta. Subir el corte a 700px cubre ese caso intermedio sin afectar
+  pantallas de escritorio normales (>700px de ancho de ventana).
+*/
+@media (max-width: 700px) {
   .table-wrap {
     overflow-x: visible;
   }

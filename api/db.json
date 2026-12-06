@@ -40,12 +40,12 @@
       "title": "Initial D",
       "description": "Takumi Fujiwara es un joven repartidor de tofu que se ve envuelto en el mundo de las carreras callejeras en las montañas de Gunma, Japón.",
       "cover": "/comics/initial-d/cover/initial-d.jpg",
-      "publisher": "Kodansha",
+      "publisher": "Kōdansha",
       "status": "ongoing",
       "genres": ["Deportes", "Acción", "Drama"],
       "involved": [
-        { "name": "Shuichi Shigeno", "role": "writer" },
-        { "name": "Shuichi Shigeno", "role": "artist" }
+        { "name": "Shūichi Shigeno", "role": "writer" },
+        { "name": "Shūichi Shigeno", "role": "artist" }
       ],
       "chapters": [
         {

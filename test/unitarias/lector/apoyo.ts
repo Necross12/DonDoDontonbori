@@ -87,7 +87,17 @@ export function crearDobles() {
     join: jest.fn(),
     leave: jest.fn(),
   };
-  const tiempoReal = { reconnected$: new Subject<void>() };
+  // Un Subject por evento ('comic:updated', 'comic:deleted'...) para emitirlos desde la prueba
+  const eventos = new Map<string, Subject<unknown>>();
+  const evento = (nombre: string): Subject<unknown> => {
+    if (!eventos.has(nombre)) eventos.set(nombre, new Subject<unknown>());
+    return eventos.get(nombre) as Subject<unknown>;
+  };
+  const tiempoReal = {
+    reconnected$: new Subject<void>(),
+    on: jest.fn((nombre: string) => evento(nombre).asObservable()),
+    emitir: (nombre: string, payload: unknown) => evento(nombre).next(payload),
+  };
   const toast = { show: jest.fn() };
 
   const providers: Provider[] = [

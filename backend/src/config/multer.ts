@@ -27,7 +27,14 @@ export const upload = multer({
 
 // ===== Capítulos de cómic: imágenes y PDF siempre aislados (nunca mezclados) =====
 
-export const MAX_SIZE = 110 * 1024 * 1024; // 50 MiB
+// Unidades decimales (1 MB = 1 000 000 B), iguales a las que valida el frontend en
+// chapter-manager.ts, para que un archivo aceptado allá nunca se rechace aquí.
+export const MAX_IMAGE_SIZE = 8_000_000; // 8 MB por imagen individual
+// Mismo margen para imágenes y PDF: el capítulo completo (todas sus páginas, o el PDF único)
+// no debe pesar más de 110 MB. El PDF más pesado que tenemos hoy ronda los 70 MB, así que
+// 110 MB deja colchón sin ser excesivo.
+export const MAX_CHAPTER_TOTAL_SIZE = 110_000_000; // 110 MB por capítulo (suma total)
+export const MAX_PDF_SIZE = MAX_CHAPTER_TOTAL_SIZE; // el PDF es un solo archivo: su tope = el del capítulo
 export const MAX_IMAGES_PER_CHAPTER = 250;
 
 const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png'];
@@ -53,8 +60,7 @@ function toClientError(
 
 const imagesUpload = multer({
   storage,
-  // eslint-disable-next-line sonarjs/content-length -- Multer limita cada archivo a 8 MiB y la cantidad a 80.
-  limits: { fileSize: MAX_SIZE, files: MAX_IMAGES_PER_CHAPTER },
+  limits: { fileSize: MAX_IMAGE_SIZE, files: MAX_IMAGES_PER_CHAPTER },
   fileFilter: (req, file, cb) => {
     if (!isAllowed(file, IMAGE_MIME_TYPES, IMAGE_EXTENSIONS))
       return cb(new Error('Solo se permiten imágenes JPEG, JPG o PNG.'));
@@ -64,8 +70,8 @@ const imagesUpload = multer({
 
 const pdfUpload = multer({
   storage,
-  // eslint-disable-next-line sonarjs/content-length -- Multer limita el PDF a 50 MiB y permite un solo archivo.
-  limits: { fileSize: MAX_SIZE, files: 1 },
+  // eslint-disable-next-line sonarjs/content-length -- Tope de negocio (PDF de capítulo ~70 MB); un solo archivo y el cuerpo se acota antes con rejectOversizedBody.
+  limits: { fileSize: MAX_PDF_SIZE, files: 1 },
   fileFilter: (req, file, cb) => {
     if (!isAllowed(file, ['application/pdf'], ['.pdf']))
       return cb(new Error('Solo se permite un archivo PDF.'));
@@ -73,11 +79,44 @@ const pdfUpload = multer({
   },
 }).single('pdf');
 
+// Una sola imagen: para reemplazar una página puntual de un capítulo ya subido.
+const singleImageUpload = multer({
+  storage,
+  limits: { fileSize: MAX_IMAGE_SIZE, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (!isAllowed(file, IMAGE_MIME_TYPES, IMAGE_EXTENSIONS))
+      return cb(new Error('Solo se permiten imágenes JPEG, JPG o PNG.'));
+    cb(null, true);
+  },
+}).single('image');
+
+/*
+Multer usa memoryStorage y solo limita archivo por archivo: 250 imágenes de 8 MB serían ~2 GB
+en RAM por petición. Antes de leer el cuerpo se rechaza lo que declara pesar más que un
+capítulo completo (más un margen para los encabezados multipart).
+*/
+const MULTIPART_OVERHEAD = 1_000_000;
+
+function rejectOversizedBody(req: Request, next: NextFunction): boolean {
+  const declared = Number(req.headers['content-length']);
+  if (declared > MAX_CHAPTER_TOTAL_SIZE + MULTIPART_OVERHEAD) {
+    next(
+      Object.assign(new Error('El capítulo no debe pesar más de 110 MB.'), {
+        status: 413,
+        publicMessage: true,
+      }),
+    );
+    return true;
+  }
+  return false;
+}
+
 export const uploadChapterImages: RequestHandler = (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
+  if (rejectOversizedBody(req, next)) return;
   imagesUpload(req, res, (err: unknown) => {
     if (err) return next(toClientError(err, 'Cada imagen debe pesar máximo 8 MB.'));
     next();
@@ -89,8 +128,27 @@ export const uploadChapterPdf: RequestHandler = (
   res: Response,
   next: NextFunction,
 ) => {
+  if (rejectOversizedBody(req, next)) return;
   pdfUpload(req, res, (err: unknown) => {
-    if (err) return next(toClientError(err, 'El PDF debe pesar máximo 50 MB.'));
+    if (err) return next(toClientError(err, 'El PDF no debe pesar más de 110 MB.'));
+    next();
+  });
+};
+
+/*
+Página suelta: agregar una imagen al final de un capítulo existente (mismo límite por archivo
+que una imagen normal; el total de 110 MB del capítulo se valida en el controlador, porque ahí
+sí se conoce cuánto pesa ya lo que existe).
+*/
+export const uploadChapterImagesAppend: RequestHandler = uploadChapterImages;
+
+export const uploadSinglePage: RequestHandler = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  singleImageUpload(req, res, (err: unknown) => {
+    if (err) return next(toClientError(err, 'La imagen debe pesar máximo 8 MB.'));
     next();
   });
 };

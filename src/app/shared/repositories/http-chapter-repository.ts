@@ -22,7 +22,7 @@ export class HttpChapterRepository extends ChapterRepository {
     form.append('number', String(number));
     form.append('title', title);
     files.forEach((file) => form.append('images', file));
-    return this.upload(`${this.url}/${encodeURIComponent(comicId)}/capitulos/imagenes`, form);
+    return this.upload(`${this.chapterUrl(comicId)}/imagenes`, form);
   }
 
   uploadPdf(
@@ -35,19 +35,59 @@ export class HttpChapterRepository extends ChapterRepository {
     form.append('number', String(number));
     form.append('title', title);
     form.append('pdf', file);
-    return this.upload(`${this.url}/${encodeURIComponent(comicId)}/capitulos/pdf`, form);
+    return this.upload(`${this.chapterUrl(comicId)}/pdf`, form);
   }
 
   reorder(comicId: string, order: number[]): Observable<Comic> {
     return this.http
-      .patch<ComicDto>(`${this.url}/${encodeURIComponent(comicId)}/capitulos/orden`, { order })
+      .patch<ComicDto>(`${this.chapterUrl(comicId)}/orden`, { order })
       .pipe(map(toComic));
   }
 
   remove(comicId: string, number: number): Observable<Comic> {
+    return this.http.delete<ComicDto>(`${this.chapterUrl(comicId)}/${number}`).pipe(map(toComic));
+  }
+
+  rename(
+    comicId: string,
+    number: number,
+    changes: { title?: string; number?: number },
+  ): Observable<Comic> {
     return this.http
-      .delete<ComicDto>(`${this.url}/${encodeURIComponent(comicId)}/capitulos/${number}`)
+      .patch<ComicDto>(`${this.chapterUrl(comicId)}/${number}`, changes)
       .pipe(map(toComic));
+  }
+
+  addPages(comicId: string, number: number, files: File[]): Observable<Comic> {
+    const form = new FormData();
+    files.forEach((file) => form.append('images', file));
+    return this.http
+      .post<ComicDto>(`${this.chapterUrl(comicId)}/${number}/paginas`, form)
+      .pipe(map(toComic));
+  }
+
+  replacePage(comicId: string, number: number, index: number, file: File): Observable<Comic> {
+    const form = new FormData();
+    form.append('image', file);
+    return this.http
+      .put<ComicDto>(`${this.chapterUrl(comicId)}/${number}/paginas/${index}`, form)
+      .pipe(map(toComic));
+  }
+
+  removePage(comicId: string, number: number, index: number): Observable<Comic> {
+    return this.http
+      .delete<ComicDto>(`${this.chapterUrl(comicId)}/${number}/paginas/${index}`)
+      .pipe(map(toComic));
+  }
+
+  reorderPages(comicId: string, number: number, order: number[]): Observable<Comic> {
+    return this.http
+      .patch<ComicDto>(`${this.chapterUrl(comicId)}/${number}/paginas/orden`, { order })
+      .pipe(map(toComic));
+  }
+
+  private chapterUrl(comicId: string): string {
+    return `${this.url}/${encodeURIComponent(comicId)}/capitulos`;
   }
 
   // Progreso real de subida (HttpClient con reportProgress) para la barra y el botón de cancelar.
