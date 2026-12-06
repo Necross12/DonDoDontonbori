@@ -83,7 +83,8 @@
 
 .page-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  // Ancho suficiente para que ← Reemplazar ✕ → quepan en una sola línea
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.6rem;
   margin-bottom: 0.75rem;
 }
@@ -112,21 +113,61 @@
   border-radius: 4px;
 }
 
+// Acciones de cada página en una sola línea: ← Reemplazar ✕ →
 .page-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  margin-top: 0.3rem;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
 
   .btn {
-    padding: 0.2rem 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.9rem;
+    height: 1.9rem;
+    padding: 0 0.4rem;
     font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
   }
+}
+
+// Imagen sobre la que se arrastra un archivo: soltarlo la reemplaza
+.thumb-frame {
+  position: relative;
+  border-radius: 6px;
+}
+
+.replace-target .thumb-frame {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.replace-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  background: rgb(0 0 0 / 60%);
+  border-radius: 6px;
+  pointer-events: none;
 }
 
 .add-pages-btn {
   display: inline-block;
+
+  &.drop-active {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 
 .type-toggle {
@@ -165,7 +206,7 @@
 // Selección de imágenes antes de subir: quitar/reordenar sin perder el resto
 .preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 0.5rem;
   margin: 1rem 0;
 }
@@ -182,13 +223,21 @@
 
   .preview-actions {
     display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
     justify-content: center;
-    gap: 0.2rem;
-    margin-top: 0.3rem;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
 
     .btn {
-      padding: 0.2rem 0.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.9rem;
+      height: 1.9rem;
+      padding: 0 0.4rem;
       font-size: 0.75rem;
+      line-height: 1;
     }
   }
 }
@@ -247,9 +296,13 @@
     padding: 1.25rem 0.75rem;
   }
 
-  .preview-grid,
+  .preview-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.4rem;
+  }
+
   .page-grid {
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 0.4rem;
   }
 
@@ -267,5 +320,53 @@
       width: 100%;
       flex-wrap: wrap;
     }
+  }
+}
+
+// Arrastrar imágenes sobre las páginas de un capítulo publicado para agregarlas
+.manage-pages {
+  border-radius: 8px;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition:
+    outline-color 0.2s,
+    background 0.2s;
+
+  &.dragging {
+    background: rgb(255 194 71 / 8%);
+    outline-color: var(--accent);
+  }
+}
+
+.drop-hint {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.85rem;
+}
+
+.small {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.selection-summary {
+  align-items: center;
+  justify-content: space-between;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Vista previa del PDF de un capítulo ya publicado (mismo fondo claro que la del PDF local)
+.pdf-published-preview {
+  height: 520px;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  @media (max-width: 520px) {
+    height: 340px;
   }
 }
