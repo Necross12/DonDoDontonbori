@@ -114,6 +114,15 @@
                       <button type="button" class="btn" (click)="toggleManage(chapter)">
                         {{ isManaging(chapter) ? 'Ocultar páginas' : 'Administrar páginas' }}
                       </button>
+                    } @else if (chapter.pdfUrl) {
+                      <button
+                        type="button"
+                        class="btn"
+                        [attr.aria-expanded]="isPreviewingPdf(chapter)"
+                        (click)="togglePdfPreview(chapter)"
+                      >
+                        {{ isPreviewingPdf(chapter) ? 'Ocultar PDF' : 'Ver PDF' }}
+                      </button>
                     }
                     <button
                       type="button"
@@ -144,13 +153,39 @@
                   </span>
                 </div>
 
+                @if (chapter.type === 'pdf' && chapter.pdfUrl && isPreviewingPdf(chapter)) {
+                  <div class="pdf-published-preview">
+                    <app-pdf-viewer
+                      [url]="chapter.pdfUrl"
+                      [title]="'Previsualización de ' + chapter.label"
+                    />
+                  </div>
+                }
+
                 @if (chapter.type === 'images' && isManaging(chapter)) {
-                  <div class="manage-pages">
+                  <div
+                    class="manage-pages"
+                    [class.dragging]="isPageDropTarget(chapter)"
+                    (dragover)="onPagesDragOver(chapter, $event)"
+                    (dragleave)="onPagesDragLeave($event)"
+                    (drop)="onPagesDrop(chapter, $event)"
+                  >
                     <div class="page-grid">
                       @for (url of chapter.imageUrls; track url; let i = $index) {
-                        <div class="page-thumb">
-                          <img [src]="url" [alt]="'Página ' + (i + 1)" loading="lazy" />
-                          <span class="page-number">{{ i + 1 }}</span>
+                        <div
+                          class="page-thumb"
+                          [class.replace-target]="isReplaceTarget(pageDropKey(chapter, i))"
+                          (dragover)="onReplaceDragOver(pageDropKey(chapter, i), $event)"
+                          (dragleave)="onReplaceDragLeave($event)"
+                          (drop)="onPageDrop(chapter, i, $event)"
+                        >
+                          <div class="thumb-frame">
+                            <img [src]="url" [alt]="'Página ' + (i + 1)" loading="lazy" />
+                            <span class="page-number">{{ i + 1 }}</span>
+                            @if (isReplaceTarget(pageDropKey(chapter, i))) {
+                              <span class="replace-overlay">Soltar para reemplazar</span>
+                            }
+                          </div>
                           <div class="page-actions">
                             <button
                               type="button"
@@ -200,7 +235,10 @@
                       }
                     </div>
 
-                    <label class="btn add-pages-btn">
+                    <label
+                      class="btn add-pages-btn"
+                      [class.drop-active]="isPageDropTarget(chapter)"
+                    >
                       {{ isPageBusy(chapter.number, -1) ? 'Agregando…' : '+ Agregar páginas' }}
                       <input
                         type="file"
@@ -214,6 +252,13 @@
                         "
                       />
                     </label>
+                    <p class="muted drop-hint">
+                      {{
+                        isPageDropTarget(chapter)
+                          ? 'Suelta las imágenes para agregarlas al final'
+                          : 'Arrastra imágenes sobre una página para reemplazarla, o aquí abajo para agregarlas al final.'
+                      }}
+                    </p>
                     <p class="muted">
                       {{ chapter.pageCount }} / {{ maxImages }} páginas ·
                       {{ formatBytes(chapter.size) }} de 110 MB
@@ -289,14 +334,28 @@
                 : 'Arrastra ' + (type() === 'images' ? 'las imágenes' : 'el PDF') + ' aquí, o'
             }}
           </p>
+          @if (type() === 'images') {
+            <p class="muted small">
+              Puedes seleccionar muchas a la vez (Ctrl o Shift + clic) y agregar más en varias
+              tandas.
+            </p>
+          }
           <label class="btn">
-            Elegir {{ type() === 'images' ? 'imágenes' : 'archivo' }}
+            {{
+              type() === 'pdf'
+                ? files().length > 0
+                  ? 'Cambiar archivo'
+                  : 'Elegir archivo'
+                : files().length > 0
+                  ? 'Agregar más imágenes'
+                  : 'Elegir imágenes'
+            }}
             <input
               type="file"
               hidden
               [multiple]="type() === 'images'"
               [accept]="type() === 'images' ? 'image/png,image/jpeg' : 'application/pdf'"
-              (change)="onFilesSelected($any($event.target).files)"
+              (change)="onFilesSelected($any($event.target).files); $any($event.target).value = ''"
             />
           </label>
         </div>
@@ -306,11 +365,16 @@
         }
 
         @if (type() === 'images' && files().length > 0) {
-          <p class="muted" aria-live="polite">
-            {{ files().length }}
-            {{ files().length === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas' }} ·
-            {{ formatBytes(totalBytes()) }} de 110 MB
-          </p>
+          <div class="row selection-summary">
+            <p class="muted" aria-live="polite">
+              {{ files().length }}
+              {{ files().length === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas' }} ·
+              {{ formatBytes(totalBytes()) }} de 110 MB
+            </p>
+            <button type="button" class="btn" [disabled]="uploading()" (click)="clearFiles()">
+              Quitar todas
+            </button>
+          </div>
         }
 
         @if (previews().length > 0) {
@@ -318,8 +382,19 @@
                Cada una se puede quitar o reordenar antes de subir, sin perder las demás. -->
           <div class="preview-grid">
             @for (url of previews(); track url; let i = $index) {
-              <div class="preview-item">
-                <img loading="lazy" decoding="async" [src]="url" [alt]="'Página ' + (i + 1)" />
+              <div
+                class="preview-item"
+                [class.replace-target]="isReplaceTarget(selectedDropKey(i))"
+                (dragover)="onReplaceDragOver(selectedDropKey(i), $event)"
+                (dragleave)="onReplaceDragLeave($event)"
+                (drop)="onSelectedDrop(i, $event)"
+              >
+                <div class="thumb-frame">
+                  <img loading="lazy" decoding="async" [src]="url" [alt]="'Página ' + (i + 1)" />
+                  @if (isReplaceTarget(selectedDropKey(i))) {
+                    <span class="replace-overlay">Soltar para reemplazar</span>
+                  }
+                </div>
                 <div class="preview-actions">
                   <button
                     type="button"

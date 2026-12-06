@@ -72,7 +72,8 @@ app.use(helmet());
 app.use(
   cors({
     origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    // PUT: reemplazar una página de un capítulo (PUT /comics/:id/capitulos/:n/paginas/:i)
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );

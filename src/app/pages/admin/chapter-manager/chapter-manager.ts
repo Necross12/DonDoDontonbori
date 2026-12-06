@@ -16,6 +16,7 @@ import { ApiError } from '../../../shared/api/api-error';
 import { ComicDto } from '../../../shared/api/comic.dto';
 import { toComic } from '../../../shared/api/comic.mapper';
 import { DataState } from '../../../shared/components/data-state/data-state';
+import { PdfViewer } from '../../../shared/components/pdf-viewer/pdf-viewer';
 import { Chapter } from '../../../shared/models/chapter';
 import type { ChapterType } from '../../../shared/models/chapter-type';
 import { Comic } from '../../../shared/models/comic';
@@ -36,9 +37,40 @@ const MAX_IMAGE_BYTES = 8_000_000; // 8 MB por página
 const MAX_CHAPTER_TOTAL_BYTES = 110_000_000;
 const MAX_IMAGES_PER_CHAPTER = 250;
 
+const isImage = (file: File) => file.type === 'image/jpeg' || file.type === 'image/png';
+
+/** Mismo archivo elegido dos veces (nombre, tamaño y fecha iguales). */
+const sameFile = (a: File, b: File) =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+
+/**
+ * Valida imágenes nuevas contra las que ya hay (en la selección o en el capítulo publicado).
+ * Devuelve el mensaje de error o null si todo está bien.
+ */
+function validateImages(
+  added: readonly File[],
+  existing: readonly { size: number }[] | { count: number; bytes: number },
+): string | null {
+  const count = 'count' in existing ? existing.count : existing.length;
+  const bytes = 'bytes' in existing ? existing.bytes : existing.reduce((sum, f) => sum + f.size, 0);
+
+  if (!added.every(isImage)) {
+    return 'Solo se aceptan imágenes JPEG o PNG; no se pueden mezclar con otros formatos.';
+  }
+  if (count + added.length > MAX_IMAGES_PER_CHAPTER) {
+    return `Un capítulo admite máximo ${MAX_IMAGES_PER_CHAPTER} imágenes.`;
+  }
+  const oversized = added.find((f) => f.size > MAX_IMAGE_BYTES);
+  if (oversized) return `"${oversized.name}" pesa más de 8 MB.`;
+  if (bytes + added.reduce((sum, f) => sum + f.size, 0) > MAX_CHAPTER_TOTAL_BYTES) {
+    return 'El capítulo (todas las imágenes juntas) no debe pesar más de 110 MB.';
+  }
+  return null;
+}
+
 @Component({
   selector: 'app-chapter-manager',
-  imports: [DataState, FormsModule, RouterLink],
+  imports: [DataState, FormsModule, PdfViewer, RouterLink],
   templateUrl: './chapter-manager.html',
   styleUrl: './chapter-manager.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,6 +145,13 @@ export class ChapterManager {
   // Administrar páginas de un capítulo de imágenes ya publicado
   protected readonly managingNumber = signal<number | null>(null);
   protected readonly pageBusyKey = signal<string | null>(null);
+  /** Capítulo sobre el que se están arrastrando imágenes para agregarlas como páginas. */
+  protected readonly pageDropNumber = signal<number | null>(null);
+  /** Imagen (publicada o seleccionada) sobre la que se está arrastrando un archivo para reemplazarla. */
+  protected readonly replaceTargetKey = signal<string | null>(null);
+
+  // Vista previa del PDF de un capítulo ya publicado
+  protected readonly pdfPreviewNumber = signal<number | null>(null);
 
   private upload$?: Subscription;
 
@@ -171,58 +210,48 @@ export class ChapterManager {
 
   private setFiles(list: File[]): void {
     this.fileError.set(null);
-    this.releasePreviews();
+    if (this.type() === 'pdf') this.setPdf(list[0]);
+    else this.addImages(list);
+  }
+
+  /** Un capítulo PDF es un solo archivo: elegir otro reemplaza al anterior. */
+  private setPdf(file: File | undefined): void {
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      this.fileError.set('Solo se acepta un archivo PDF.');
+      return;
+    }
+
+    if (file.size > MAX_CHAPTER_TOTAL_BYTES) {
+      this.fileError.set('El PDF no debe pesar más de 110 MB.');
+      return;
+    }
+
     this.releasePdfPreview();
+    this.files.set([file]);
+    this.previews.set([]);
+    // Previsualización real del PDF seleccionado (antes de subir): el navegador lo renderiza
+    // nativamente dentro del iframe, así el publicador confirma que es el archivo correcto.
+    this.pdfPreviewUrl.set(URL.createObjectURL(file));
+  }
 
-    if (this.type() === 'pdf') {
-      const file = list[0];
-      if (!file) return;
-
-      if (file.type !== 'application/pdf') {
-        this.fileError.set('Solo se acepta un archivo PDF.');
-        return;
-      }
-
-      if (file.size > MAX_CHAPTER_TOTAL_BYTES) {
-        this.fileError.set('El PDF no debe pesar más de 110 MB.');
-        return;
-      }
-
-      this.files.set([file]);
-      this.previews.set([]);
-      // Previsualización real del PDF seleccionado (antes de subir): el navegador lo renderiza
-      // nativamente dentro del iframe, así el publicador confirma que es el archivo correcto.
-      this.pdfPreviewUrl.set(URL.createObjectURL(file));
+  /**
+   * Las imágenes se SUMAN a lo ya seleccionado: se pueden elegir o arrastrar en varias tandas
+   * (o muchas de una vez) sin perder las anteriores. Las repetidas se ignoran.
+   */
+  private addImages(list: File[]): void {
+    if (list.length === 0) return;
+    const current = this.files();
+    const fresh = list.filter((f) => !current.some((c) => sameFile(c, f)));
+    const error = validateImages(fresh, current);
+    if (error) {
+      this.fileError.set(error);
       return;
     }
 
-    const images = list.filter((f) => f.type === 'image/jpeg' || f.type === 'image/png');
-    if (images.length !== list.length) {
-      this.fileError.set(
-        'Solo se aceptan imágenes JPEG o PNG; no se pueden mezclar con otros formatos.',
-      );
-      return;
-    }
-
-    if (images.length > MAX_IMAGES_PER_CHAPTER) {
-      this.fileError.set(`Un capítulo admite máximo ${MAX_IMAGES_PER_CHAPTER} imágenes.`);
-      return;
-    }
-
-    const oversized = images.find((f) => f.size > MAX_IMAGE_BYTES);
-    if (oversized) {
-      this.fileError.set(`"${oversized.name}" pesa más de 8 MB.`);
-      return;
-    }
-
-    const totalSize = images.reduce((sum, f) => sum + f.size, 0);
-    if (totalSize > MAX_CHAPTER_TOTAL_BYTES) {
-      this.fileError.set('El capítulo (todas las imágenes juntas) no debe pesar más de 110 MB.');
-      return;
-    }
-
-    this.files.set(images);
-    this.previews.set(images.map((f) => URL.createObjectURL(f)));
+    this.files.set([...current, ...fresh]);
+    this.previews.set([...this.previews(), ...fresh.map((f) => URL.createObjectURL(f))]);
   }
 
   private releasePreviews(): void {
@@ -269,6 +298,69 @@ export class ChapterManager {
     [previews[index], previews[target]] = [previews[target], previews[index]];
     this.files.set(files);
     this.previews.set(previews);
+  }
+
+  /** Cambia una imagen de la selección por otra (al soltar un archivo encima de ella). */
+  protected replaceSelectedImage(index: number, file: File | undefined): void {
+    const files = [...this.files()];
+    if (!file || index < 0 || index >= files.length || this.uploading()) return;
+
+    const others = files.filter((_, i) => i !== index);
+    const error = validateImages([file], others);
+    if (error) {
+      this.fileError.set(error);
+      return;
+    }
+
+    const previews = [...this.previews()];
+    URL.revokeObjectURL(previews[index]);
+    files[index] = file;
+    previews[index] = URL.createObjectURL(file);
+    this.fileError.set(null);
+    this.files.set(files);
+    this.previews.set(previews);
+  }
+
+  // Soltar archivos encima de una imagen concreta: la reemplaza (y no la agrega)
+
+  protected onReplaceDragOver(key: string, event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation(); // la zona de "agregar" que la contiene no debe encenderse
+    this.replaceTargetKey.set(key);
+    this.pageDropNumber.set(null);
+  }
+
+  protected onReplaceDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (target?.contains(event.relatedTarget as Node | null)) return;
+    this.replaceTargetKey.set(null);
+  }
+
+  protected isReplaceTarget(key: string): boolean {
+    return this.replaceTargetKey() === key;
+  }
+
+  protected onSelectedDrop(index: number, event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.replaceTargetKey.set(null);
+    this.replaceSelectedImage(index, event.dataTransfer?.files?.[0]);
+  }
+
+  protected onPageDrop(chapter: Chapter, index: number, event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.replaceTargetKey.set(null);
+    this.pageDropNumber.set(null);
+    void this.replacePage(chapter, index, event.dataTransfer?.files ?? null);
+  }
+
+  protected pageDropKey(chapter: Chapter, index: number): string {
+    return `pagina:${chapter.number}:${index}`;
+  }
+
+  protected selectedDropKey(index: number): string {
+    return `seleccion:${index}`;
   }
 
   // Subida con progreso y cancelación
@@ -474,6 +566,14 @@ export class ChapterManager {
     return this.managingNumber() === chapter.number;
   }
 
+  protected togglePdfPreview(chapter: Chapter): void {
+    this.pdfPreviewNumber.update((current) => (current === chapter.number ? null : chapter.number));
+  }
+
+  protected isPreviewingPdf(chapter: Chapter): boolean {
+    return this.pdfPreviewNumber() === chapter.number;
+  }
+
   private pageKey(number: number, index: number): string {
     return `${number}:${index}`;
   }
@@ -511,8 +611,13 @@ export class ChapterManager {
     fileList: FileList | null,
   ): Promise<void> {
     const comic = this.comic();
-    const file = fileList?.item(0);
+    const file = fileList?.[0];
     if (!comic || !file || !this.canManage()) return;
+    if (this.isPageBusy(chapter.number, index)) return;
+    if (!isImage(file)) {
+      this.toast.show('Solo se aceptan imágenes JPEG o PNG.', 'error');
+      return;
+    }
     if (file.size > MAX_IMAGE_BYTES) {
       this.toast.show('La imagen no debe pesar más de 8 MB.', 'error');
       return;
@@ -536,14 +641,42 @@ export class ChapterManager {
     }
   }
 
+  // Arrastrar imágenes sobre las páginas de un capítulo publicado para agregarlas al final
+
+  protected onPagesDragOver(chapter: Chapter, event: DragEvent): void {
+    event.preventDefault();
+    this.pageDropNumber.set(chapter.number);
+  }
+
+  protected onPagesDragLeave(event: DragEvent): void {
+    // dragleave también se dispara al pasar sobre un hijo; solo se apaga al salir de la zona
+    const zone = event.currentTarget as HTMLElement | null;
+    if (zone?.contains(event.relatedTarget as Node | null)) return;
+    this.pageDropNumber.set(null);
+  }
+
+  protected onPagesDrop(chapter: Chapter, event: DragEvent): void {
+    event.preventDefault();
+    this.pageDropNumber.set(null);
+    void this.addPagesToChapter(chapter, event.dataTransfer?.files ?? null);
+  }
+
+  protected isPageDropTarget(chapter: Chapter): boolean {
+    return this.pageDropNumber() === chapter.number;
+  }
+
   protected async addPagesToChapter(chapter: Chapter, fileList: FileList | null): Promise<void> {
     const comic = this.comic();
     const files = fileList ? Array.from(fileList) : [];
     if (!comic || files.length === 0 || !this.canManage()) return;
+    if (this.isPageBusy(chapter.number, -1)) return;
 
-    const oversized = files.find((f) => f.size > MAX_IMAGE_BYTES);
-    if (oversized) {
-      this.toast.show(`"${oversized.name}" pesa más de 8 MB.`, 'error');
+    const error = validateImages(files, {
+      count: chapter.imageUrls?.length ?? 0,
+      bytes: chapter.size ?? 0,
+    });
+    if (error) {
+      this.toast.show(error, 'error');
       return;
     }
     if (!this.realtime.ensureConnected('agregar páginas')) return;
