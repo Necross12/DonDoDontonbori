@@ -7,6 +7,7 @@ import {
   computed,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -26,6 +27,14 @@ export class ComicCard {
   readonly viewerCount = input<number | null>(null);
   /** true para las portadas visibles al cargar (candidatas a LCP): sin lazy y con fetchpriority alta. */
   readonly priority = input(false);
+
+  /**
+   * La prioridad de la portada se decide una sola vez, al pintar la tarjeta. El catálogo reutiliza
+   * la tarjeta de un cómic (track comic.id) cuando el filtro o la página lo mueven de posición, y
+   * con eso `priority` cambia; NgOptimizedImage no acepta ese cambio después de iniciar (NG02953)
+   * y en desarrollo lanza un error que corta el render: quedaban tarjetas en blanco.
+   */
+  protected readonly loadPriority = computed(() => untracked(this.priority));
 
   /**
    * Las portadas subidas desde el panel se guardan como data URL (base64). NgOptimizedImage no las

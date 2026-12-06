@@ -40,6 +40,24 @@ describe('ComicCard', () => {
     expect(fixture.nativeElement.querySelector('img').classList).toContain('is-loaded');
   });
 
+  // CAT-04: al filtrar, el catálogo reutiliza la tarjeta en otra posición y `priority` cambia.
+  // NgOptimizedImage lanzaba NG02953 y el error cortaba el render (tarjetas en blanco).
+  it('no falla si la tarjeta cambia de prioridad después de pintarse', async () => {
+    const prioritaria = TestBed.createComponent(ComicCard);
+    prioritaria.componentRef.setInput(
+      'comic',
+      new Comic('comic-2', 'Otro cómic', 'Descripción', '/cover-2.jpg', 'Editorial', [], [], []),
+    );
+    prioritaria.componentRef.setInput('priority', true);
+    prioritaria.detectChanges();
+    await prioritaria.whenStable();
+
+    prioritaria.componentRef.setInput('priority', false);
+
+    expect(() => prioritaria.detectChanges()).not.toThrow();
+    expect(prioritaria.nativeElement.querySelector('.title')?.textContent).toContain('Otro cómic');
+  });
+
   it('muestra un mensaje si la portada no se puede cargar', () => {
     fixture.nativeElement.querySelector('img').dispatchEvent(new Event('error'));
     fixture.detectChanges();
