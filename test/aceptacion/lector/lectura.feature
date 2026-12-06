@@ -12,7 +12,7 @@ Característica: Leer un cómic desde su detalle
   Escenario: DET-01 ver el detalle de un cómic
     Cuando abro el detalle del cómic "initial-d"
     Entonces veo el título "Initial D" con su portada y su sinopsis
-    Y la ficha dice "Kodansha" en "Editorial" y "En publicación" en "Estado"
+    Y la ficha dice "Kōdansha" en "Editorial" y "En publicación" en "Estado"
     Y veo 18 capítulos, del "Capítulo 01" al "Capítulo 18"
 
   Escenario: LEC-06 leer el primer capítulo desde el detalle
@@ -41,3 +41,12 @@ Característica: Leer un cómic desde su detalle
   Escenario: DET-02 un cómic que no existe muestra la página 404
     Cuando abro el detalle del cómic "no-existe"
     Entonces veo la página 404
+
+  Escenario: DET-03 marcar un capítulo como leído desde el detalle sin abrirlo
+    Cuando abro el detalle del cómic "initial-d"
+    Entonces el capítulo 1 aparece como "No leído"
+    Cuando presiono el ojo del capítulo 1
+    Entonces el capítulo 1 aparece como "Leído"
+    Y sigo en el detalle del cómic "initial-d"
+    Cuando presiono el ojo del capítulo 1
+    Entonces el capítulo 1 aparece como "No leído"

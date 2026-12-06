@@ -43,6 +43,25 @@ Then('veo la página 404', async ({ detalle }) => {
   await expect(detalle.paginaNoEncontrada).toBeVisible();
 });
 
+When('presiono el ojo del capítulo {int}', async ({ detalle }, numero: number) => {
+  await detalle.alternarLecturaDelCapitulo(numero - 1);
+});
+
+Then(
+  'el capítulo {int} aparece como {string}',
+  async ({ detalle }, numero: number, estado: string) => {
+    const ojo = detalle.estadoDelCapitulo(numero - 1);
+    const leido = estado === 'Leído';
+    await expect(ojo).toHaveAttribute('aria-pressed', String(leido));
+    if (leido) await expect(ojo).toHaveClass(/is-read/);
+    else await expect(ojo).not.toHaveClass(/is-read/);
+  },
+);
+
+Then('sigo en el detalle del cómic {string}', async ({ page }, id: string) => {
+  await expect(page).toHaveURL(new RegExp(`/comics/${id}$`));
+});
+
 // --- Lector ----------------------------------------------------------------------------------
 
 Given(

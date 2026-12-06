@@ -86,3 +86,4 @@ docs/notas/
 .env.e2e
 test-results/
 docs/e2e-report/
+.tsupgrader/

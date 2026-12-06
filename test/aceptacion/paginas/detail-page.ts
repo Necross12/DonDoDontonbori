@@ -33,6 +33,15 @@ export class DetailPage {
     return this.capitulos.nth(posicion).locator('.label');
   }
 
+  estadoDelCapitulo(posicion: number): Locator {
+    return this.capitulos.nth(posicion).locator('.badge-read');
+  }
+
+  /** El ojo de la fila alterna leído/no leído sin abrir el capítulo. */
+  async alternarLecturaDelCapitulo(posicion: number): Promise<void> {
+    await this.estadoDelCapitulo(posicion).click();
+  }
+
   async elegirCapitulo(etiqueta: string): Promise<void> {
     await this.capitulos.getByRole('link').filter({ hasText: etiqueta }).click();
   }

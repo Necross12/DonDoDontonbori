@@ -1,11 +1,9 @@
 .chapter {
   display: grid;
-  grid-template-columns: 8rem 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  color: var(--text);
-  text-decoration: none;
+  padding-right: 16px;
   border-bottom: 1px solid var(--border);
   transition: background 0.2s ease;
 
@@ -16,6 +14,17 @@
   &:hover {
     background: var(--surface-hover);
   }
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 12px 16px;
+  color: var(--text);
+  text-decoration: none;
 
   &:focus-visible {
     outline: 2px solid var(--accent);
@@ -43,8 +52,8 @@
 }
 
 @media (max-width: 520px) {
-  .chapter {
-    grid-template-columns: 1fr auto;
+  .link {
+    grid-template-columns: 1fr;
   }
 
   .title {

@@ -19,8 +19,9 @@ export class Viewers {
    */
   readonly readState = input<'unread' | 'read'>('unread');
   /**
-   * true solo donde el ícono vive fuera de un <a>/<button> (p. ej. el lector); dentro de
-   * chapter-item/notification-item va en false para no anidar controles interactivos.
+   * true solo donde el ícono vive fuera de un <a>/<button> (el lector y chapter-item, donde
+   * el ojo va junto al enlace); dentro de notification-item va en false para no anidar
+   * controles interactivos.
    * */
   readonly clickable = input<boolean>(false);
   readonly toggleRead = output<void>();
@@ -46,6 +47,6 @@ export class Viewers {
   /* 🐍⚠️ En el futuro hacer que si se presiona el botón se cambie de visto a no visto y al reves
    para que cada quien pueda tener su progreso ⚠️🐍
    -> hecho: ver ReadStatus (shared/services/read-status.ts). El toggle real vive donde el
-   ícono es clicable (hoy: el lector); en las listas (chapter-item) solo se muestra el estado.
+   ícono es clicable: dentro del lector y en la lista de capítulos del detalle (chapter-item).
    */
 }

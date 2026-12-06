@@ -20,4 +20,9 @@ export class ChapterItem {
   protected readonly readState = computed(() =>
     this.readStatus.isRead(this.comicId(), this.chapter().number) ? 'read' : 'unread',
   );
+
+  /** El ojo alterna el estado sin abrir el capítulo; es el mismo estado que cambia el lector. */
+  protected toggleRead(): void {
+    this.readStatus.toggle(this.comicId(), this.chapter().number);
+  }
 }

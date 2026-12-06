@@ -57,7 +57,7 @@ Las pruebas de un defecto abierto usan `it.failing` (Jest) o `@fail` (playwright
 
 | Cómic             | Por qué (clase o límite)                                   | Esperado                                                        |
 | ----------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| `initial-d`       | 18 capítulos; la misma persona es escritor y dibujante     | 200; "Kodansha", "En publicación", del "Capítulo 01" al "18"    |
+| `initial-d`       | 18 capítulos; la misma persona es escritor y dibujante     | 200; "Kōdansha", "En publicación", del "Capítulo 01" al "18"    |
 | `ben-10-dynamite` | Estado `completed`                                         | 200; "Finalizado"                                               |
 | `absolute-batman` | Un escritor y un dibujante distintos; capítulo de imágenes | "Escritor", "Dibujante" y "Géneros" en singular/plural correcto |
 | `varios-autores`  | 2 escritores, 2 dibujantes y 1 género (límite del plural)  | "Escritores", "Dibujantes", "Género"                            |

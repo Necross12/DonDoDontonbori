@@ -43,12 +43,14 @@ describe('ChapterItem', () => {
     );
     expect(texto(elemento.querySelector('.label'))).toBe(fila['label']);
     expect(texto(elemento.querySelector('.title'))).toBe(fila['title']);
-    expect(elemento.querySelector('.cta')?.getAttribute('aria-label')).toBe(
-      `Leer ${fila['label']}`,
-    );
+    // El ojo va fuera del enlace: es un control aparte para marcar leído/no leído
+    expect(elemento.querySelector('a .badge-read')).toBeFalsy();
+    expect(elemento.querySelector('.cta .badge-read')).toBeTruthy();
   });
 
   describe('estado de lectura', () => {
+    beforeEach(() => globalThis.localStorage?.removeItem('dondo.leidos'));
+
     const pintar = async () => {
       const fixture = TestBed.createComponent(ChapterItem);
       fixture.componentRef.setInput('comicId', 'initial-d');
@@ -65,6 +67,17 @@ describe('ChapterItem', () => {
       TestBed.inject(ReadStatus).markRead('initial-d', 1);
 
       expect((await pintar())?.getAttribute('class')).toContain('is-read');
+    });
+
+    it('el ojo alterna el estado sin abrir el capítulo', async () => {
+      const ojo = (await pintar()) as HTMLElement;
+      const estado = TestBed.inject(ReadStatus);
+
+      expect(ojo.getAttribute('aria-label')).toBe('Marcar como leído');
+      ojo.click();
+      expect(estado.isRead('initial-d', 1)).toBe(true);
+      ojo.click();
+      expect(estado.isRead('initial-d', 1)).toBe(false);
     });
   });
 });
