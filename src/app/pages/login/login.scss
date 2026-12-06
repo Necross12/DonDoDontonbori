@@ -9,27 +9,8 @@
   text-align: center;
 }
 
-.google-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-}
-
 .google-button {
   display: flex;
   justify-content: center;
   min-height: 44px;
-
-  /* Google dibuja el botón dentro de un iframe propio, fuera del árbol de Angular; ::ng-deep
-   es necesario aquí para que el recorte circular también aplique a ese iframe.
-   eslint-disable-next-line
-   */
-  ::ng-deep iframe {
-    border-radius: 50%;
-  }
-}
-
-.google-caption {
-  font-size: 0.85rem;
 }
