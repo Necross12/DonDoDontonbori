@@ -4,6 +4,7 @@ import { map } from 'rxjs';
 import { ChapterItem } from '../../../shared/components/chapter-item/chapter-item';
 import { DataState } from '../../../shared/components/data-state/data-state';
 import { Heart } from '../../../shared/components/heart/heart';
+import { NotFound } from '../../not-found/not-found';
 import { ComicRepository } from '../../../shared/repositories/comic-repository';
 import { Room } from '../../../shared/services/room';
 import { Toast } from '../../../shared/services/toast/toast';
@@ -14,7 +15,7 @@ import { Realtime } from '../../../shared/services/realtime/realtime';
 
 @Component({
   selector: 'app-detail',
-  imports: [ChapterItem, DataState, Heart, Viewers, RouterLink],
+  imports: [ChapterItem, DataState, Heart, NotFound, Viewers, RouterLink],
   templateUrl: './detail.html',
   styleUrl: './detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

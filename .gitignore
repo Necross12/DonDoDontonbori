@@ -74,8 +74,10 @@ node_modules/
 /playwright/.auth/
 /.scannerwork/
 /Instrucones/
-/docs/*
-!/docs/lighthouse/
+docs/capturas/
+docs/jest/
+docs/playwright/
+docs/notas/
 
 # Pruebas generadas por playwright-bdd (bddgen) a partir de los .feature
 /.features-gen/

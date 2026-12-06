@@ -20,6 +20,7 @@ import { DataState } from '../../../src/app/shared/components/data-state/data-st
 import { Heart } from '../../../src/app/shared/components/heart/heart';
 import { PdfViewer } from '../../../src/app/shared/components/pdf-viewer/pdf-viewer';
 import { Viewers } from '../../../src/app/shared/components/viewers/viewers';
+import { NotFound } from '../../../src/app/pages/not-found/not-found';
 import type { Comic } from '../../../src/app/shared/models/comic';
 import { ComicRepository } from '../../../src/app/shared/repositories/comic-repository';
 import { FavoritesServices } from '../../../src/app/shared/services/favorites-services';
@@ -61,6 +62,7 @@ const plantillas: [Type<unknown>, string][] = [
   [Heart, 'src/app/shared/components/heart/heart.html'],
   [PdfViewer, 'src/app/shared/components/pdf-viewer/pdf-viewer.html'],
   [Viewers, 'src/app/shared/components/viewers/viewers.html'],
+  [NotFound, 'src/app/pages/not-found/not-found.html'],
 ];
 
 /** Cambia templateUrl por el HTML real de cada componente. Se llama después de configurar TestBed. */

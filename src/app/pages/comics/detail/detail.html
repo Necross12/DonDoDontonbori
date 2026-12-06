@@ -1,14 +1,13 @@
 @if (loading()) {
   <app-data-state kind="loading" message="Cargando cómic…" />
 } @else if (error(); as err) {
-  <app-data-state
-    kind="error"
-    [message]="err.isNotFound ? 'Cómic no encontrado.' : err.message"
-    [retryable]="!err.isNotFound"
-    (retry)="reload()"
-  >
-    <a class="btn-back" routerLink="/catalogo">Volver a la lista</a>
-  </app-data-state>
+  @if (err.isNotFound) {
+    <app-not-found />
+  } @else {
+    <app-data-state kind="error" [message]="err.message" [retryable]="true" (retry)="reload()">
+      <a class="btn-back" routerLink="/catalogo">Volver a la lista</a>
+    </app-data-state>
+  }
 } @else if (comic(); as c) {
   <section class="detail">
     <div class="cover-column">

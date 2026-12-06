@@ -23,6 +23,7 @@ export class CatalogoPage {
 
   async abrir(): Promise<void> {
     await this.page.goto('/catalogo');
+    await this.page.waitForLoadState('networkidle');
     await this.tarjetas.first().waitFor();
   }
 

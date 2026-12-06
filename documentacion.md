@@ -1,7 +1,23 @@
-# Documentacion
+# Documentación
 
-Estamos trabajando en google drive
-Linl de la documentacion: https://docs.google.com/document/d/10p145iQ0mnN6RWqQqyKrQB48n9i2jPWnYvoGMpjhG-s/edit?usp=sharing
+El documento del proyecto se trabaja en Google Docs (acordado con el profesor en lugar de `documentacion.docx` o `.pdf`), para facilitar las actualizaciones y evitar conflictos en el repositorio.
+
+Liga de la documentación: https://docs.google.com/document/d/10p145iQ0mnN6RWqQqyKrQB48n9i2jPWnYvoGMpjhG-s/edit?usp=sharing
+
+Las capturas finales que se pegan en el documento se guardan en [docs/evidencias/](docs/evidencias/README.md), con la lista de qué captura pide cada entrega. Los reportes de Lighthouse (JSON, HTML y capturas) están en [docs/lighthouse/](docs/lighthouse/README.md).
+
+## Entrega 5 — Pruebas, optimización y accesibilidad
+
+El detalle está en el [README](README.md): cómo correr cada tipo de prueba, e2e contra la API real, optimizaciones con su medición antes y después, Lighthouse y problemas conocidos. Resumen de lo que debe tener el documento:
+
+| Sección del documento                 | Fuente en el repositorio                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Pruebas unitarias y cobertura         | `npm run test:unit`, `npm run test:jest` (captura en `docs/evidencias/entrega-5/`) |
+| e2e contra la API real (reporte HTML) | `npm run e2e`, `npm run e2e:report`                                                |
+| PR con el workflow de CI en verde     | `.github/workflows/ci.yml`                                                         |
+| Lighthouse antes y después            | `docs/lighthouse/capturas/` y README › Comparación controlada final                |
+| Tamaño del bundle antes y después     | README › Optimización 1                                                            |
+| Aplicación en ancho de celular        | `docs/evidencias/entrega-5/07-…`                                                   |
 
 ## Entrega 4 — Subida de archivos y tiempo real
 

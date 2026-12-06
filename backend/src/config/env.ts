@@ -11,6 +11,13 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('72h'),
   GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID es requerido'),
   CORS_ORIGIN: z.string().default('http://localhost:4200'),
+  // Saltos de proxy de confianza para req.ip (límite de intentos por IP). Render define RENDER=true
+  // y pone un proxy delante: sin esto todos los clientes comparten la IP del proxy y el límite.
+  TRUST_PROXY: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(process.env['RENDER'] ? 1 : 0),
 });
 
 const parsed = schema.safeParse(process.env);

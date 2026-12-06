@@ -27,9 +27,8 @@ export const upload = multer({
 
 // ===== Capítulos de cómic: imágenes y PDF siempre aislados (nunca mezclados) =====
 
-export const MAX_IMAGE_SIZE = 8 * 1024 * 1024; // 8 MiB
-export const MAX_PDF_SIZE = 50 * 1024 * 1024; // 50 MiB
-export const MAX_IMAGES_PER_CHAPTER = 80;
+export const MAX_SIZE = 110 * 1024 * 1024; // 50 MiB
+export const MAX_IMAGES_PER_CHAPTER = 250;
 
 const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png'];
 const IMAGE_EXTENSIONS = ['.jpeg', '.jpg', '.png'];
@@ -55,7 +54,7 @@ function toClientError(
 const imagesUpload = multer({
   storage,
   // eslint-disable-next-line sonarjs/content-length -- Multer limita cada archivo a 8 MiB y la cantidad a 80.
-  limits: { fileSize: MAX_IMAGE_SIZE, files: MAX_IMAGES_PER_CHAPTER },
+  limits: { fileSize: MAX_SIZE, files: MAX_IMAGES_PER_CHAPTER },
   fileFilter: (req, file, cb) => {
     if (!isAllowed(file, IMAGE_MIME_TYPES, IMAGE_EXTENSIONS))
       return cb(new Error('Solo se permiten imágenes JPEG, JPG o PNG.'));
@@ -66,7 +65,7 @@ const imagesUpload = multer({
 const pdfUpload = multer({
   storage,
   // eslint-disable-next-line sonarjs/content-length -- Multer limita el PDF a 50 MiB y permite un solo archivo.
-  limits: { fileSize: MAX_PDF_SIZE, files: 1 },
+  limits: { fileSize: MAX_SIZE, files: 1 },
   fileFilter: (req, file, cb) => {
     if (!isAllowed(file, ['application/pdf'], ['.pdf']))
       return cb(new Error('Solo se permite un archivo PDF.'));

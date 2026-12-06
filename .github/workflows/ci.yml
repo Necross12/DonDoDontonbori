@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
 
+# Mínimo privilegio: el workflow solo lee el repositorio
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -45,5 +49,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cobertura
-          path: docs/coverage
+          # Jest escribe la cobertura en docs/jest/cobertura (coverageDirectory de jest.config.js)
+          path: docs/jest/cobertura
           if-no-files-found: ignore

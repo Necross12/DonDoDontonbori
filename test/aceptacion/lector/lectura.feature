@@ -37,9 +37,7 @@ Característica: Leer un cómic desde su detalle
     Cuando vuelvo al cómic
     Entonces veo el título "Initial D" con su portada y su sinopsis
 
-  # Falla a propósito (@fail) mientras KAN-27 no active la página 404: hoy el detalle muestra
-  # "Cómic no encontrado.". Cuando se corrija, Playwright avisará y hay que quitar la etiqueta.
-  @fail
+  # Un recurso inexistente dentro de una ruta válida también debe mostrar la página 404.
   Escenario: DET-02 un cómic que no existe muestra la página 404
     Cuando abro el detalle del cómic "no-existe"
     Entonces veo la página 404

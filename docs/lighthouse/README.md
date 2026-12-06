@@ -1,6 +1,6 @@
 # Lighthouse
 
-Guía de ejecución y evidencia Lighthouse de la Entrega 5. El enunciado pide los reportes en `docs/lighthouse/`: es la única carpeta de `docs/` que se versiona (`.gitignore` la excluye con `!/docs/lighthouse/`); el resto de `docs/` son reportes generados que no se suben.
+Guía de ejecución y evidencia Lighthouse de la Entrega 5. El enunciado pide los reportes en `docs/lighthouse/`, que se versiona. Los reportes generados de Jest y Playwright (`docs/jest/`, `docs/playwright/`, `docs/capturas/`, `docs/e2e-report/`) están en `.gitignore` y no se suben.
 
 ## Evidencia actual
 
@@ -8,14 +8,31 @@ Guía de ejecución y evidencia Lighthouse de la Entrega 5. El enunciado pide lo
 docs/lighthouse/
 ├── README.md
 ├── resultados/
-│   ├── antes/       # comic.json, catalogo.json, tag.json
-│   └── despues/     # comic.json, catalogo.json, tag.json
+│   ├── antes/       # comic.json, catalogo.json, tag.json (04/12, Render)
+│   │                # antes-local-catalogo.{json,html}, antes-local-detalle.{json,html} (05/12)
+│   └── despues/     # comic.json, catalogo.json, tag.json (04/12, local)
+│                    # despues-local-catalogo.{json,html}, despues-local-detalle.{json,html} (05/12)
 └── capturas/
-    ├── antes/       # comic.png, catalogo.png, tag.png
-    └── despues/     # comic.png, catalogo.png, tag.png
+    ├── antes/       # comic.png, catalogo.png, tag.png, antes-local-catalogo.png, antes-local-detalle.png
+    └── despues/     # comic.png, catalogo.png, tag.png, despues-local-catalogo.png, despues-local-detalle.png
 ```
 
-Los seis JSON disponibles son reportes de **Navigation** en móvil, Lighthouse 13.5.0 y Chrome 158. Cada archivo contiene una sola corrida e incluye las categorías Performance, Accessibility, Best practices y SEO. No hay HTML guardado ni reportes timespan en la estructura actual.
+## Comparación controlada (05/12/2026)
+
+Los archivos `*-local-*` son la comparación en el **mismo entorno**: build de producción con SSR en `localhost:4200` y la API real de `backend/` con MongoDB en memoria (`npx tsx test/compartido/entorno-local.ts`), con las dos portadas base64 de producción cargadas por la API. "Antes" es el commit `b1c9582` compilado en un `git worktree`; "después" es la rama `chore/optimizacion` con las optimizaciones 5 y 6. Se hicieron tres corridas por vista con Lighthouse 13.7.0 por CLI y se guardó la mediana (las tres puntuaciones están en el README principal):
+
+```powershell
+npx lighthouse@13 http://localhost:4200/catalogo --form-factor=mobile --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/lighthouse/resultados/despues/despues-local-catalogo
+```
+
+| Vista       | Antes (Perf. / Acc. / BP / SEO) | Después (Perf. / Acc. / BP / SEO) | LCP antes → después |
+| ----------- | ------------------------------- | --------------------------------- | ------------------- |
+| `/catalogo` | 74 / 98 / 100 / 83              | **97 / 100 / 100 / 100**          | 6,7 s → 2,6 s       |
+| Detalle     | 99 / 100 / 100 / 83             | **100 / 100 / 100 / 100**         | 1,7 s → 0,6 s       |
+
+## Primera medición (04/12/2026)
+
+Los seis JSON originales son reportes de **Navigation** en móvil, Lighthouse 13.5.0 y Chrome 158. Cada archivo contiene una sola corrida e incluye las categorías Performance, Accessibility, Best practices y SEO. No hay HTML guardado ni reportes timespan en la estructura actual.
 
 | Vista          | Producción (Render)                                                             | Local (SSR)                                                      |
 | -------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -71,7 +88,9 @@ El README principal resume las puntuaciones y las métricas de los seis JSON act
 
 ## Mediciones pendientes
 
-Para cerrar la comparación y cubrir las tres secciones de mayor exigencia (subida, catálogo y búsqueda por tags) faltan estas corridas. Usa el mismo entorno en antes y después (de preferencia Render ya despierto) y nombra cada archivo `<fase>-<entorno>-<vista>.json`, por ejemplo `antes-render-catalogo.json`.
+La comparación en local ya está hecha (ver arriba). Falta repetirla en **Render después de desplegar** esta rama (`despues-render-catalogo.json`, `despues-render-detalle.json`) para compararla con los `antes` de Render del 04/12, y medir el panel con sesión.
+
+Para cubrir las tres secciones de mayor exigencia (subida, catálogo y búsqueda por tags) faltan estas corridas. Usa el mismo entorno en antes y después (de preferencia Render ya despierto) y nombra cada archivo `<fase>-<entorno>-<vista>.json`, por ejemplo `antes-render-catalogo.json`.
 
 | Vista                         | URL / acción                                                                 | Modo                                         |
 | ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------- |

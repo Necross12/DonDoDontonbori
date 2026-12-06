@@ -4,6 +4,7 @@ Dandadan, dandadan, dandadan, dandadan, dandadan
 Dandadan, dandadan, dandadan, dandadan, dandadan
 Dandadan, dandadan, dandadan, dandadan, dandadan
 Dandadan, dandadan, dandadan, dandadan, dandadan
+Dandadan, dandadan, dandadan, dandadan, dandadan
 
 ## Descripción
 
@@ -17,8 +18,74 @@ DonDoDontonbori es una aplicación web para descubrir y leer mangas, cómics y n
 
 La disponibilidad de los enlaces depende de los servicios externos y de la configuración de Render, MongoDB, Google y AWS.
 
+Las cuentas para probar cada rol están en [Usuarios de prueba](#usuarios-de-prueba).
+
+## Equipo y colaboradores
+
+Esta sección conserva todas las colaboraciones relevantes por materia y responsabilidad dentro del proyecto.
+
+### Jefe del equipo
+
+| Nombre               | Responsabilidad          | Materia                       | LinkedIn      | GitHub                                     |
+| -------------------- | ------------------------ | ----------------------------- | ------------- | ------------------------------------------ |
+| Diego Orozco Mólgora | Jefe del equipo, QA y QC | Gestión del proyecto, QA y QC | Diego Molgora | [@Necross12](https://github.com/Necross12) |
+
+### Desarrollo
+
+| Nombre                 | Responsabilidad                   | Materia                | LinkedIn               | GitHub                                         |
+| ---------------------- | --------------------------------- | ---------------------- | ---------------------- | ---------------------------------------------- |
+| Diego Orozco Mólgora   | Desarrollo frontend/backend       | Desarrollo de software | Diego Molgora          | [@Necross12](https://github.com/Necross12)     |
+| Gonzalo Celis Elizondo | Desarrollo, arquitectura y diseño | Desarrollo de software | Gonzalo Celis Elizondo | [@ingegonzalo](https://github.com/ingegonzalo) |
+
+### QA
+
+| Nombre               | Responsabilidad             | Materia                                 | LinkedIn      | GitHub                                     |
+| -------------------- | --------------------------- | --------------------------------------- | ------------- | ------------------------------------------ |
+| Diego Orozco Mólgora | Responsable exclusivo de QA | Aseguramiento de la Calidad de Software | Diego Molgora | [@Necross12](https://github.com/Necross12) |
+
+### QC
+
+Los siguientes integrantes participaron en actividades de Control de Calidad:
+
+| Nombre                 | Responsabilidad           | Materia                                   | LinkedIn               | GitHub                                         |
+| ---------------------- | ------------------------- | ----------------------------------------- | ---------------------- | ---------------------------------------------- |
+| Diego Orozco Mólgora   | QC y liderazgo del equipo | Pruebas de Software y Calidad de Software | Diego Molgora          | [@Necross12](https://github.com/Necross12)     |
+| Gonzalo Celis Elizondo | QC                        | Pruebas de Software y Calidad de Software | Gonzalo Celis Elizondo | [@ingegonzalo](https://github.com/ingegonzalo) |
+| Carlos Olmedo          | QC y pruebas              | Pruebas de Software y Calidad de Software | Carlos Olmedo          | [@carloso222](https://github.com/carloso222)   |
+| Diego Gómez Ortiz      | QC y pruebas              | Pruebas de Software y Calidad de Software | Diego Gómez Ortiz      | [@DiegoGom05](https://github.com/DiegoGom05)   |
+| Rogelio Sosa           | QC y pruebas              | Pruebas de Software y Calidad de Software | —                      | [@Rro0O](https://github.com/Rro0O)             |
+
+### Idea original
+
+| Nombre                 | Contribución               | Materia                | LinkedIn               | GitHub                                         |
+| ---------------------- | -------------------------- | ---------------------- | ---------------------- | ---------------------------------------------- |
+| Gonzalo Celis Elizondo | Idea original del proyecto | Desarrollo de software | Gonzalo Celis Elizondo | [@ingegonzalo](https://github.com/ingegonzalo) |
+
+### Arquitectura de la aplicación
+
+| Nombre                           | Contribución                  | Materia                  | LinkedIn                         | GitHub                                         |
+| -------------------------------- | ----------------------------- | ------------------------ | -------------------------------- | ---------------------------------------------- |
+| Gonzalo Celis Elizondo           | Arquitectura de la aplicación | Arquitectura de Software | Gonzalo Celis Elizondo           | [@ingegonzalo](https://github.com/ingegonzalo) |
+| David Eduardo Páez Aguilar       | Arquitectura de la aplicación | Arquitectura de Software | David Eduardo Páez Aguilar       | [@Dakewer](https://github.com/Dakewer)         |
+| Álvaro Sebastián Orozco González | Arquitectura de la aplicación | Arquitectura de Software | Álvaro Sebastián Orozco González | —                                              |
+
+### Diseño de la aplicación
+
+| Nombre                 | Contribución                           | Materia            | LinkedIn               | GitHub                                         |
+| ---------------------- | -------------------------------------- | ------------------ | ---------------------- | ---------------------------------------------- |
+| Diego Orozco Mólgora   | Diseño de la aplicación                | Diseño de Software | Diego Molgora          | [@Necross12](https://github.com/Necross12)     |
+| Gonzalo Celis Elizondo | Diseño de la aplicación y arquitectura | Diseño de Software | Gonzalo Celis Elizondo | [@ingegonzalo](https://github.com/ingegonzalo) |
+
+### Colaboración académica
+
+| Nombre                      | Materia o colaboración | LinkedIn                    | GitHub |
+| --------------------------- | ---------------------- | --------------------------- | ------ |
+| Luis Alberto Sánchez Gatica | Te de manzanilla       | Luis Alberto Sánchez Gatica | —      |
+
 ## Contenido
 
+- [Enlaces](#enlaces)
+- [Equipo y colaboradores](#equipo-y-colaboradores)
 - [Requerimientos](#requerimientos)
 - [Herramientas utilizadas](#herramientas-utilizadas)
 - [Dependencias principales](#dependencias-principales)
@@ -68,7 +135,7 @@ Las versiones exactas están fijadas en [package-lock.json](./package-lock.json)
 
 | Grupo                | Dependencias principales                                                                                      | Uso                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Aplicación           | `@angular/*`, `rxjs`, `bootstrap`, `bootstrap-icons`                                                          | Interfaz web                                               |
+| Aplicación           | `@angular/*`, `rxjs` (estilos propios en SCSS e íconos SVG en línea)                                          | Interfaz web                                               |
 | Backend              | `express`, `mongoose`, `cors`, `helmet`, `express-rate-limit`, `jsonwebtoken`, `bcryptjs`, `zod`, `multer`    | API, autenticación, validación, permisos y archivos        |
 | Integraciones        | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `google-auth-library`, `socket.io`, `socket.io-client` | S3, Google y tiempo real                                   |
 | Pruebas              | `jest`, `ts-jest`, `supertest`, `mongodb-memory-server`, `@playwright/test`, `playwright-bdd`, `vitest`       | Pruebas unitarias, integración, aceptación y specs Angular |
@@ -119,7 +186,7 @@ cp .env.example .env
 | `AWS_SECRET_ACCESS_KEY` | Secreto de la llave anterior                                          |
 | `AWS_BUCKET_NAME`       | Nombre del bucket (ver [Archivos y Amazon S3](#archivos-y-amazon-s3)) |
 
-`PORT` y `JWT_EXPIRES_IN` tienen valores predeterminados en el backend.
+`PORT` y `JWT_EXPIRES_IN` tienen valores predeterminados en el backend. `TRUST_PROXY` (opcional) indica cuántos proxies hay delante de la API para que el límite de intentos de inicio de sesión cuente la IP real de cada cliente; en Render vale `1` sin configurarlo (Render define `RENDER=true`) y en local vale `0`.
 
 **Cliente** (`scripts/set-env.mjs` las convierte en `src/environments/*.ts`):
 
@@ -221,7 +288,7 @@ Las pruebas principales del curso están en `test/`:
 
 El workflow valida el resumen global de cobertura generado por Jest: mínimo 90% de líneas y 85% de ramas. Además, Jest conserva umbrales individuales de 80% para líneas, ramas, funciones y sentencias en los archivos enumerados en `jest.config.js`. El workflow falla si no se cumple cualquiera de las dos validaciones.
 
-El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requests hacia `main` y en push a `main`. El reporte se publica como artefacto del workflow. Playwright y ESLint tienen workflows separados; los specs Angular con Vitest también se ejecutan en CI. El workflow `.github/workflows/ci.yml` reúne en cada pull request hacia `main` la instalación, el lint, el build de producción y las pruebas unitarias y de componentes; un PR con ese workflow en rojo no se fusiona. Los reportes locales se generan bajo `docs/` y no se versionan, salvo `docs/lighthouse/`.
+El workflow `.github/workflows/jest.yml` ejecuta Jest con cobertura en pull requests hacia `main` y en push a `main`. El reporte se publica como artefacto del workflow. Playwright y ESLint tienen workflows separados; los specs Angular con Vitest también se ejecutan en CI. El workflow `.github/workflows/ci.yml` reúne en cada pull request hacia `main` la instalación, el lint, el build de producción y las pruebas unitarias y de componentes; un PR con ese workflow en rojo no se fusiona. Los reportes locales de Jest y Playwright se generan bajo `docs/` (`docs/jest/`, `docs/playwright/`, `docs/capturas/`, `docs/e2e-report/`) y no se versionan; sí se versionan `docs/lighthouse/` y `docs/evidencias/` (capturas finales para el documento del proyecto y el reporte de Pruebas de Software).
 
 Para más detalle sobre la organización, los datos de prueba y la matriz, consulta [test/README.md](./test/README.md) y [test/milestones/M3/README.md](./test/milestones/M3/README.md). La estrategia, los criterios de salida y la matriz de trazabilidad están en `test/milestones/M3/`; los resultados de rendimiento disponibles están en `test/milestones/M7/performance-results.md` (sus mediciones locales no deben interpretarse como resultados de producción).
 
@@ -259,7 +326,8 @@ Los cuatro flujos (CRUD, sesión y redirección, permisos y tiempo real), cómo 
 ├── backend/
 │   └── src/                 # API Express, controladores, modelos y middleware
 ├── docs/
-│   └── lighthouse/          # Reportes de Lighthouse (única carpeta de docs/ que se versiona)
+│   ├── evidencias/          # Capturas finales para el documento y el reporte de Pruebas de Software
+│   └── lighthouse/          # Reportes de Lighthouse (JSON, HTML y capturas)
 ├── public/
 │   ├── comics/              # Portadas y archivos públicos de cómics
 │   └── recursos/            # Recursos gráficos
@@ -355,6 +423,7 @@ Sin sesión, la API responde 401; sin permiso, responde 403.
 | `PATCH`                 | `/users/:id/role`, `/users/:id/status`          | Admin                      |
 | `DELETE`                | `/users/:id`                                    | Admin                      |
 | `GET`                   | `/comics`, `/comics/:id`                        | Público                    |
+| `GET`                   | `/comics/:id/portada`                           | Público                    |
 | `POST`                  | `/comics`                                       | Publicador o admin         |
 | `PATCH`                 | `/comics/:id`                                   | Dueño (publicador) o admin |
 | `DELETE`                | `/comics/:id`                                   | Admin                      |
@@ -367,13 +436,14 @@ Los errores HTTP se presentan con mensajes consistentes: 400/422 para datos inv�
 
 #### Contrato de cómics
 
-| Método   | Ruta          | Función                                |
-| -------- | ------------- | -------------------------------------- |
-| `GET`    | `/comics`     | Lista cómics                           |
-| `GET`    | `/comics/:id` | Obtiene el detalle                     |
-| `POST`   | `/comics`     | Crea un cómic con el permiso requerido |
-| `PATCH`  | `/comics/:id` | Actualiza sus campos                   |
-| `DELETE` | `/comics/:id` | Elimina un cómic (admin)               |
+| Método   | Ruta                  | Función                                                               |
+| -------- | --------------------- | --------------------------------------------------------------------- |
+| `GET`    | `/comics`             | Lista cómics                                                          |
+| `GET`    | `/comics/:id`         | Obtiene el detalle                                                    |
+| `GET`    | `/comics/:id/portada` | Imagen de la portada subida desde el panel (binaria, caché de un año) |
+| `POST`   | `/comics`             | Crea un cómic con el permiso requerido                                |
+| `PATCH`  | `/comics/:id`         | Actualiza sus campos                                                  |
+| `DELETE` | `/comics/:id`         | Elimina un cómic (admin)                                              |
 
 El modelo incluye `id` (slug), `title` (3–80 caracteres), `description` (20–500), `cover`, `publisher`, `status` (`ongoing`, `paused` o `completed`), `genres` (al menos uno), `involved` (escritores y artistas) y `chapters`. Los capítulos incluyen número, título y referencia al PDF o a sus páginas.
 
@@ -474,7 +544,32 @@ Ese servicio no autenticaba ni validaba permisos y no es el backend principal ac
 
 Metas en modo móvil con build de producción: **Accesibilidad ≥ 90** y **Rendimiento ≥ 80**. La metodología, el proceso y las mediciones pendientes están en [docs/lighthouse/README.md](docs/lighthouse/README.md). Los JSON y capturas están en `docs/lighthouse/resultados/` y `docs/lighthouse/capturas/`.
 
-### Resultados disponibles (una corrida por archivo; móvil)
+### Comparación controlada final (05/12/2026; mismo entorno, tres corridas)
+
+Para cerrar la comparación que faltaba se midieron **antes** (commit `b1c9582`, previo a las optimizaciones 5 y 6) y **después** (esta rama) en el mismo entorno: build de producción con SSR en `localhost:4200`, la API real de `backend/` con MongoDB en memoria (`test/compartido/entorno-local.ts`, 103 cómics) y, además, las **dos portadas reales de producción en base64** (Scott Pilgrim y Ben 10, ~430 kB) cargadas por la API. Lighthouse 13.7.0 por CLI, móvil (throttling simulado), sin sesión, tres corridas por vista; se guardó la corrida mediana.
+
+| Vista                                     | Fase    | Perf. (3 corridas) | Acc. | Best practices | SEO |   FCP |   LCP |   TBT | CLS |
+| ----------------------------------------- | ------- | -----------------: | ---: | -------------: | --: | ----: | ----: | ----: | --: |
+| `/catalogo`                               | Antes   |         74, 74, 74 |   98 |            100 |  83 | 2,3 s | 6,7 s |  0 ms |   0 |
+| `/catalogo`                               | Después |     **97, 97, 97** |  100 |            100 | 100 | 0,7 s | 2,6 s | 10 ms |   0 |
+| `/comics/scott-pilgrim-vs-the-world-prod` | Antes   |         99, 99, 99 |  100 |            100 |  83 | 1,7 s | 1,7 s |  0 ms |   0 |
+| `/comics/scott-pilgrim-vs-the-world-prod` | Después |  **100, 100, 100** |  100 |            100 | 100 | 0,6 s | 0,6 s | 10 ms |   0 |
+
+| Peso transferido con los mismos datos          | Antes                    | Después                | Cambio      |
+| ---------------------------------------------- | ------------------------ | ---------------------- | ----------- |
+| `GET /comics` (sin comprimir / gzip)           | 576,0 kB / 324,2 kB      | 150,3 kB / **3,5 kB**  | **−98,9 %** |
+| HTML SSR de `/catalogo` (sin comprimir / gzip) | 649,3 kB / 335,7 kB      | 198,5 kB / **10,1 kB** | **−97,0 %** |
+| `GET /comics` en producción (Render, 3 cómics) | 440 kB (328 kB con gzip) | ~3 kB (estimado)       | —           |
+
+Evidencia: `docs/lighthouse/resultados/{antes,despues}/{antes,despues}-local-{catalogo,detalle}.{json,html}` y `docs/lighthouse/capturas/{antes,despues}/…-local-….png`. La medición de producción ("después · Render") se hace después del despliegue; ver [docs/lighthouse/README.md](docs/lighthouse/README.md#mediciones-pendientes).
+
+Con esto, **las dos vistas cumplen las dos metas** (Rendimiento ≥ 80 y Accesibilidad ≥ 90). El panel (`/panel/tags`) requiere sesión y se renderiza solo en el cliente; su medición sigue pendiente con la misma metodología.
+
+### Por qué bajó el rendimiento entre la primera y la segunda versión
+
+En la primera versión las portadas eran archivos de `public/comics/`. En la segunda se agregó la subida de portadas desde el panel, que las guardaba como data URL base64 **dentro del documento del cómic**. Desde entonces cada respuesta de `/comics` (y cada evento de tiempo real) llevaba todas las portadas completas: en producción, 436 kB de los 440 kB de `/comics` eran las dos portadas. Además, el SSR incrusta esa respuesta en el HTML (transfer state), así que el HTML de `/catalogo` también cargaba las imágenes, el navegador no podía cachearlas ni diferirlas, y el base64 casi no se comprime (gzip solo bajaba de 440 a 328 kB). Las optimizaciones 5 y 6 lo corrigen.
+
+### Resultados de la primera medición (04/12/2026; una corrida por archivo; móvil)
 
 Los archivos actuales `antes` son de Render y los `despues` son de localhost:4200. No hay reportes de las otras dos combinaciones (antes-local y después-Render), así que las columnas no son una comparación controlada del mismo entorno ni una mediana.
 
@@ -491,7 +586,9 @@ Fuente: `docs/lighthouse/resultados/{antes,despues}/{comic,catalogo,tag}.json` (
 
 En estos seis informes, Accesibilidad cumple la meta ≥ 90; Rendimiento queda por debajo de ≥ 80 en todos. La puntuación de Rendimiento local es menor en las tres páginas; el LCP local mejora en el lector, pero empeora en catálogo y tags. La comparación mezcla entornos y solo tiene una corrida por informe. Dado que la máquina local puede estar saturada, esas diferencias pueden ser ruido y **no demuestran una regresión**. Para una conclusión antes/después hay que repetir las mismas páginas y categorías en ambos entornos bajo condiciones comparables.
 
-### Por qué Rendimiento no llega a 80
+### Por qué Rendimiento no llegaba a 80 (primera medición)
+
+> Análisis de la primera medición (04/12). Las causas 1 y 4 se corrigieron con las optimizaciones 4, 5 y 6; ver la [comparación controlada final](#comparación-controlada-final-05122026-mismo-entorno-tres-corridas).
 
 La meta de Accesibilidad (≥ 90) se cumple en las tres vistas. La de Rendimiento (≥ 80) no se cumple en ninguna. Las causas que muestran los reportes y la revisión del código son:
 
@@ -539,33 +636,59 @@ El ahorro transferido es moderado porque el grueso del bundle inicial es Angular
 | Chunk `main`                             |                25.1 kB |         7.6 kB | −70 %     |
 | HTML renderizado de `/catalogo` (brotli) |                15.0 kB |         4.4 kB | −70 %     |
 
-El efecto en las puntuaciones se verá en las mediciones de Lighthouse que aún faltan (ver [docs/lighthouse/README.md](docs/lighthouse/README.md#mediciones-pendientes)).
+El efecto conjunto con las optimizaciones 5 y 6 está en la [comparación controlada final](#comparación-controlada-final-05122026-mismo-entorno-tres-corridas).
+
+### Optimización 5 · Portadas fuera del JSON (`GET /comics/:id/portada`)
+
+- **Qué:** el modelo `Comic` del backend ([backend/src/models/comic.ts](backend/src/models/comic.ts)) ya no serializa la portada base64: en su lugar devuelve `/comics/:id/portada?v=<updatedAt>`. La ruta nueva ([comicController.ts](backend/src/controllers/comicController.ts), `getComicCover`) decodifica la imagen y la sirve binaria con `Cache-Control: public, max-age=31536000, immutable` (el parámetro `v` cambia al editar el cómic) y `Cross-Origin-Resource-Policy: cross-origin` para que el frontend pueda mostrarla desde otro dominio. En el cliente, `resolveCover` ([comic.mapper.ts](src/app/shared/api/comic.mapper.ts)) completa esa ruta con `AUTH_URL`, y la tarjeta usa `NgOptimizedImage` con `priority` para las primeras portadas.
+- **Seguridad:** solo se sirven data URL de imagen rasterizada (JPEG, PNG, WebP, GIF, AVIF); SVG, HTML u otros tipos responden 404. Las portadas que ya son URL no se redirigen (evita una redirección abierta). Al editar sin cambiar la portada, el formulario reenvía la URL y el backend la ignora para no sustituir la imagen por un enlace a sí misma.
+- **Por qué:** es la causa principal de la caída de rendimiento entre la primera y la segunda versión (ver arriba). Ahora `/comics` pesa unos kB, el HTML del SSR ya no incrusta imágenes y cada portada se descarga una sola vez, en diferido salvo las primeras, y queda en caché.
+- **Cómo se midió:** tamaños de `/comics` y del HTML de `/catalogo` con los mismos datos antes y después, y Lighthouse (tres corridas). Pruebas: `test/integracion/comics/portada.test.ts` (POR-01 a POR-09) y `test/unitarias/lector/comic-mapper.test.ts` (POR-10).
+
+### Optimización 6 · Imágenes estáticas, `preconnect`, SEO y orden de encabezados
+
+- **Imágenes:** las portadas semilla de `public/comics/` medían 1200 px de ancho (283 kB y 239 kB) para mostrarse a ~330 px; se redujeron a 600 px, el mismo criterio que `compressImage` del formulario (115 kB y 105 kB). El favicon era el logo de 1024 px (533 kB) y se descargaba en cada visita; ahora es `recursos/favicon.png` de 192 px (35 kB). Se agregó `recursos/portada-default.jpg`, que `DEFAULT_COVER` ya usaba pero no existía (solo había `.png`), por lo que la portada de respaldo daba 404.
+- **`preconnect`:** el componente raíz agrega `<link rel="preconnect">` al dominio de la API ([preconnect.ts](src/app/shared/utils/preconnect.ts)); con SSR sale en el HTML y el navegador abre la conexión mientras descarga el JavaScript. Son dos enlaces porque las peticiones con CORS y las imágenes no comparten conexión.
+- **SEO y accesibilidad:** `meta description` en `index.html`, `public/robots.txt` (antes `/robots.txt` devolvía el HTML de la app) y el título de la tarjeta de cómic pasó de `h3` a `h2` (las páginas tienen `h1`; Lighthouse marcaba _heading-order_). SEO pasó de 83 a 100 y Accesibilidad del catálogo de 98 a 100.
+- **Cómo se midió:** Lighthouse, auditorías _Improve image delivery_, _LCP breakdown_, _meta-description_, _robots-txt_ y _heading-order_.
+
+### Optimización 7 · Dependencias sin uso y auditoría de seguridad
+
+- **Qué:** se quitaron `bootstrap`, `bootstrap-icons`, `passport`, `passport-google-oauth20`, `@types/passport` y `@types/passport-google-oauth20`. Ninguna se importaba: la interfaz usa estilos propios en SCSS e íconos SVG en línea, y el inicio de sesión con Google usa `google-auth-library`. Además, `overrides` fuerza `ws@^8.23.1` y se actualizó `engine.io` a 6.6.13 (dependencias de Socket.IO) para cerrar dos avisos de seguridad de severidad alta (denegación de servicio por memoria).
+- **Por qué:** dependencias que no se usan alargan la instalación en CI y en Render y amplían la superficie de vulnerabilidades. El bundle no cambia (no se importaban), así que la mejora se mide en la instalación y en `npm audit`.
+- **Resultado:** 24 paquetes menos en el árbol de dependencias (2 700 → 2 676 líneas en `npm ls --all`) y ~16 MB menos en `node_modules`; `npm audit --omit=dev` pasó de **5 vulnerabilidades altas a 0**. Las que quedan en `npm audit` son de herramientas de desarrollo (no llegan al servidor ni al navegador); ver [Problemas conocidos](#problemas-conocidos).
 
 ### Auditoría de imágenes y subida de archivos
 
-| Hallazgo                                                                                                         | Impacto                                                                                                    | Estado                                                      |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Portadas subidas desde el panel se guardan como data URL base64 dentro del documento del cómic (hasta ~1 MB c/u) | El JSON de `/comics` crece con cada portada; no hay caché HTTP por imagen y `loading="lazy"` no ahorra red | Pendiente: subirlas a S3 como los capítulos (cambio de API) |
-| Primera portada del catálogo con `loading="lazy"`                                                                | LCP más tardío                                                                                             | Corregido (`priority`)                                      |
-| Portada del detalle sin prioridad                                                                                | LCP más tardío en `/comics/:id`                                                                            | Corregido (`fetchpriority="high"`)                          |
-| Lector descargaba todas las páginas de un capítulo a la vez                                                      | Mucha red y memoria en capítulos largos                                                                    | Corregido (`loading="lazy"` desde la 2.ª)                   |
-| Vista previa de hasta 80 imágenes pintadas de golpe al elegir archivos                                           | Bloqueo del hilo principal en el gestor de capítulos                                                       | Mitigado (`lazy` + `decoding="async"`)                      |
-| Sin total de peso al elegir imágenes; progreso de subida no anunciado a lectores de pantalla                     | UX y accesibilidad                                                                                         | Corregido (resumen "N imágenes · X MB" y `aria-live`)       |
-| Validación de formato (JPEG/PNG/PDF), tamaño (8 MB / 50 MB), máximo 80 imágenes, barra de progreso y cancelación | —                                                                                                          | Ya existía; se conservó                                     |
-| `server.ts` sin compresión gzip/brotli                                                                           | JS y JSON más pesados en red                                                                               | Corregido (optimización 4)                                  |
+| Hallazgo                                                                                                         | Impacto                                                                                                         | Estado                                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Portadas subidas desde el panel se guardan como data URL base64 dentro del documento del cómic (hasta ~1 MB c/u) | El JSON de `/comics` crecía con cada portada; no había caché HTTP por imagen y `loading="lazy"` no ahorraba red | Corregido en la respuesta (optimización 5); guardarlas en S3 queda pendiente |
+| Primera portada del catálogo con `loading="lazy"`                                                                | LCP más tardío                                                                                                  | Corregido (`priority`)                                                       |
+| Portada del detalle sin prioridad                                                                                | LCP más tardío en `/comics/:id`                                                                                 | Corregido (`fetchpriority="high"`)                                           |
+| Lector descargaba todas las páginas de un capítulo a la vez                                                      | Mucha red y memoria en capítulos largos                                                                         | Corregido (`loading="lazy"` desde la 2.ª)                                    |
+| Vista previa de hasta 80 imágenes pintadas de golpe al elegir archivos                                           | Bloqueo del hilo principal en el gestor de capítulos                                                            | Mitigado (`lazy` + `decoding="async"`)                                       |
+| Sin total de peso al elegir imágenes; progreso de subida no anunciado a lectores de pantalla                     | UX y accesibilidad                                                                                              | Corregido (resumen "N imágenes · X MB" y `aria-live`)                        |
+| Validación de formato (JPEG/PNG/PDF), tamaño (8 MB / 50 MB), máximo 80 imágenes, barra de progreso y cancelación | —                                                                                                               | Ya existía; se conservó                                                      |
+| `server.ts` sin compresión gzip/brotli                                                                           | JS y JSON más pesados en red                                                                                    | Corregido (optimización 4)                                                   |
+| Portadas semilla de 1200 px (hasta 283 kB) mostradas a ~330 px y favicon de 1024 px (533 kB)                     | LCP del catálogo y bytes en cada visita                                                                         | Corregido (optimización 6)                                                   |
+| `DEFAULT_COVER` apunta a `/recursos/portada-default.jpg`, que no existía                                         | Portada de respaldo rota (404)                                                                                  | Corregido (se agregó el `.jpg`)                                              |
 
 ## Problemas conocidos
 
-| Problema                                                                                                  | Efecto                                                                             | Estado / qué haría falta                                                                                            |
-| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Las portadas subidas desde el panel se guardan en base64 dentro del documento del cómic                   | `/comics` crece con cada portada; peor LCP en el catálogo y sin caché por imagen   | Requiere cambio de API: subirlas a S3 como los capítulos y guardar solo la URL                                      |
-| Rendimiento de Lighthouse por debajo de 80 en las vistas medidas                                          | No se cumple la meta de rendimiento                                                | Causas en [Por qué Rendimiento no llega a 80](#por-qué-rendimiento-no-llega-a-80)                                   |
-| Los reportes "antes" (Render) y "después" (local) de Lighthouse no son del mismo entorno                  | La comparación no es controlada                                                    | Repetir las corridas en el mismo entorno ([mediciones pendientes](docs/lighthouse/README.md#mediciones-pendientes)) |
-| El HTML renderizado de `/catalogo` incluye la respuesta de `/comics` con las portadas en base64 (~0.9 MB) | HTML muy pesado en la primera carga, aunque ahora viaja comprimido                 | Se resuelve con el cambio de portadas a S3                                                                          |
-| Render (plan gratuito) se duerme tras 15 min sin uso                                                      | La primera carga y la primera prueba e2e pueden tardar cerca de un minuto          | Abrir el frontend y el backend antes de medir, probar o presentar                                                   |
-| La API limita el inicio de sesión a 20 intentos cada 15 minutos por IP                                    | Encadenar muchas corridas e2e puede dar 429                                        | Esperar entre corridas                                                                                              |
-| Si una corrida e2e se interrumpe, pueden quedar cómics con "E2E" en el título                             | Datos de prueba sobrantes en la base                                               | Borrarlos a mano desde el panel                                                                                     |
-| Las tablas del panel se muestran como tarjetas a ≤ 480 px                                                 | Se pierde la vista de columnas en celular (se conserva el encabezado de cada dato) | Decisión de diseño para evitar el scroll horizontal                                                                 |
+| Problema                                                                                                     | Efecto                                                                                | Estado / qué haría falta                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Las portadas subidas desde el panel se siguen guardando en base64 dentro del documento de MongoDB            | Ya no viajan en el JSON (optimización 5), pero el documento sigue pesando hasta ~1 MB | Subirlas a S3 como los capítulos y guardar solo la URL                                                                                             |
+| Rendimiento de Lighthouse por debajo de 80 en la primera medición                                            | Resuelto en local: catálogo 97 y detalle 100 (comparación controlada)                 | Falta repetir en Render después del despliegue y medir `/panel/tags` con sesión                                                                    |
+| Los primeros reportes "antes" (Render) y "después" (local) no son del mismo entorno                          | Esa primera comparación no es controlada                                              | Se agregó una comparación controlada en local; falta la de Render ([pendientes](docs/lighthouse/README.md#mediciones-pendientes))                  |
+| El HTML renderizado de `/catalogo` incluía la respuesta de `/comics` con las portadas en base64 (~0.9 MB)    | HTML muy pesado en la primera carga                                                   | Corregido (optimización 5): 10 kB con gzip                                                                                                         |
+| Render (plan gratuito) se duerme tras 15 min sin uso                                                         | La primera carga y la primera prueba e2e pueden tardar cerca de un minuto             | Abrir el frontend y el backend antes de medir, probar o presentar                                                                                  |
+| La API limita el inicio de sesión a 20 intentos cada 15 minutos por IP                                       | Encadenar muchas corridas e2e puede dar 429                                           | Esperar entre corridas. Antes, sin `trust proxy`, en Render todos los clientes compartían la IP del proxy y el límite; corregido con `TRUST_PROXY` |
+| Al recargar con sesión, la app espera la respuesta de `/auth/me` antes de arrancar (`provideAppInitializer`) | Con la API dormida o lenta, las vistas del cliente (panel) tardan en aparecer         | Mejora futura: restaurar la sesión de forma optimista y validarla en segundo plano                                                                 |
+| El SSR usa el backend XHR de `HttpClient`, que Angular marca como obsoleto                                   | Advertencia en la consola del servidor (no del navegador)                             | Mejora futura: `withFetch()`, comprobando antes que la barra de progreso de subida siga funcionando                                                |
+| En local, el botón de Google muestra un 403 en consola                                                       | `http://localhost:4200` no está autorizado en el cliente de Google                    | Agregar el origen en Google Cloud Console si se necesita probar Google en local; en producción no aparece                                          |
+| Si una corrida e2e se interrumpe, pueden quedar cómics con "E2E" en el título                                | Datos de prueba sobrantes en la base                                                  | Borrarlos a mano desde el panel                                                                                                                    |
+| `npm audit` (incluyendo desarrollo) reporta avisos en herramientas como `cross-spawn`, `tar` o `node-forge`  | Solo afectan a la máquina que corre las herramientas, no a la app desplegada          | Actualizarlas con `npm audit fix` en un PR aparte, después de la entrega, y correr toda la batería de pruebas                                      |
+| Las tablas del panel se muestran como tarjetas a ≤ 480 px                                                    | Se pierde la vista de columnas en celular (se conserva el encabezado de cada dato)    | Decisión de diseño para evitar el scroll horizontal                                                                                                |
 
 ## Alcance por materia
 

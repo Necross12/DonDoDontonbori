@@ -1,6 +1,6 @@
 // ARCHIVO GENERADO por scripts/set-env.mjs desde .env. No editar a mano.
 export const environment = {
-  production: true,
+  production: false,
   apiUrl: 'http://localhost:3001',
   authUrl: 'http://localhost:3000',
   realtimeUrl: 'http://localhost:3000',

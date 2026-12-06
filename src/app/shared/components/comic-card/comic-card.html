@@ -45,7 +45,8 @@
     }
   </a>
   <div class="body">
-    <h3 class="title">{{ comic().title }}</h3>
+    <!-- h2: las páginas que usan la tarjeta (catálogo y favoritos) tienen un h1 (orden de encabezados) -->
+    <h2 class="title">{{ comic().title }}</h2>
     <!-- 🐍⚠️Cambiar a un circulito parder⚠️🐍 -->
     <app-viewers class="card-viewers" mode="viewers" [count]="viewerCount()" [compact]="true" />
     <p class="publisher">{{ comic().publisher }}</p>

@@ -23,8 +23,8 @@ class "chapterController.ts" as ChapterController <<module>> {
 }
 
 class "multer.ts" as UploadConfig <<module>> {
-  -MAX_IMAGE_SIZE: number = 8 MiB
-  -MAX_PDF_SIZE: number = 50 MiB
+  -MAX_SIZE: number = 8 MiB
+  -MAX_SIZE: number = 50 MiB
   -IMAGE_EXTENSIONS: string[] = [.jpeg, .jpg, .png]
   +uploadChapterImages(req: Request, res: Response, next: NextFunction): void
   +uploadChapterPdf(req: Request, res: Response, next: NextFunction): void
