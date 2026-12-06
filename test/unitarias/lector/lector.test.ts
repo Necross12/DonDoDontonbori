@@ -15,6 +15,7 @@ import { NEVER, of, throwError } from 'rxjs';
 import { Reader } from '../../../src/app/pages/comics/reader/reader';
 import { ApiError } from '../../../src/app/shared/api/api-error';
 import { toComic } from '../../../src/app/shared/api/comic.mapper';
+import { ReadStatus } from '../../../src/app/shared/services/read-status';
 import {
   comicCompartido,
   crearDobles,
@@ -123,8 +124,39 @@ describe('Lector de capítulos', () => {
       expect(texto(pagina.querySelector('.viewers'))).toBe('3 leyendo ahora');
     });
 
-    // Defecto KAN-96: la barra del lector repite la etiqueta del capítulo (dos <span class="current">).
-    it.failing('LEC-07 la barra muestra el capítulo actual una sola vez', async () => {
+    describe('estado de lectura (ReadStatus)', () => {
+      const icono = (pagina: HTMLElement) =>
+        pagina.querySelector('.toolbar .badge-read') as HTMLElement;
+
+      it('abrir un capítulo lo marca como leído', async () => {
+        const pagina = await leer('initial-d', 1);
+
+        expect(TestBed.inject(ReadStatus).isRead('initial-d', 1)).toBe(true);
+        expect(icono(pagina).getAttribute('aria-pressed')).toBe('true');
+      });
+
+      it('el ícono de la barra alterna entre leído y no leído', async () => {
+        const pagina = await leer('initial-d', 1);
+
+        icono(pagina).click();
+        harness.detectChanges();
+        expect(TestBed.inject(ReadStatus).isRead('initial-d', 1)).toBe(false);
+        expect(icono(pagina).getAttribute('aria-label')).toBe('Marcar como leído');
+
+        icono(pagina).click();
+        harness.detectChanges();
+        expect(TestBed.inject(ReadStatus).isRead('initial-d', 1)).toBe(true);
+      });
+
+      it('un capítulo que no existe no se marca', async () => {
+        await leer('initial-d', 99);
+
+        expect(TestBed.inject(ReadStatus).isRead('initial-d', 99)).toBe(false);
+      });
+    });
+
+    // Regresión del defecto KAN-96 (ya corregido): la barra repetía la etiqueta del capítulo.
+    it('LEC-07 la barra muestra el capítulo actual una sola vez', async () => {
       const pagina = await leer('initial-d', 1);
 
       expect(pagina.querySelectorAll('.toolbar .current')).toHaveLength(1);

@@ -1,6 +1,7 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Chapter } from '../../models/chapter';
+import { ReadStatus } from '../../services/read-status';
 import { Viewers } from '../viewers/viewers';
 
 @Component({
@@ -13,4 +14,10 @@ import { Viewers } from '../viewers/viewers';
 export class ChapterItem {
   readonly comicId = input.required<string>();
   readonly chapter = input.required<Chapter>();
+
+  private readonly readStatus = inject(ReadStatus);
+
+  protected readonly readState = computed(() =>
+    this.readStatus.isRead(this.comicId(), this.chapter().number) ? 'read' : 'unread',
+  );
 }

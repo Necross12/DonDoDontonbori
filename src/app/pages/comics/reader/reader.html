@@ -14,9 +14,14 @@
     <section class="reader">
       <header class="toolbar">
         <a class="link" [routerLink]="['/comics', c.id]">Volver a {{ c.title }}</a>
-        <span class="current">{{ ch.label }}</span>
         <div class="current-info">
           <span class="current">{{ ch.label }}</span>
+          <app-viewers
+            mode="read-status"
+            [readState]="isRead() ? 'read' : 'unread'"
+            [clickable]="true"
+            (toggleRead)="toggleRead()"
+          />
           @if (viewerCount(); as count) {
             @if (count >= 1) {
               <span class="viewers">{{ count }} leyendo ahora</span>

@@ -11,6 +11,7 @@ import { ChapterItem } from '../../../src/app/shared/components/chapter-item/cha
 import { PdfViewer } from '../../../src/app/shared/components/pdf-viewer/pdf-viewer';
 import { Chapter } from '../../../src/app/shared/models/chapter';
 import type { ChapterType } from '../../../src/app/shared/models/chapter-type';
+import { ReadStatus } from '../../../src/app/shared/services/read-status';
 import { lista } from '../../compartido/leer-csv';
 import { datosCsv, opcional, texto, usarPlantillasReales } from './apoyo';
 
@@ -45,6 +46,26 @@ describe('ChapterItem', () => {
     expect(elemento.querySelector('.cta')?.getAttribute('aria-label')).toBe(
       `Leer ${fila['label']}`,
     );
+  });
+
+  describe('estado de lectura', () => {
+    const pintar = async () => {
+      const fixture = TestBed.createComponent(ChapterItem);
+      fixture.componentRef.setInput('comicId', 'initial-d');
+      fixture.componentRef.setInput('chapter', new Chapter(1, 'Capítulo 1', undefined, 'images'));
+      await fixture.whenStable();
+      return (fixture.nativeElement as HTMLElement).querySelector('.badge-read');
+    };
+
+    it('muestra "no leído" si el capítulo no se ha abierto', async () => {
+      expect((await pintar())?.getAttribute('class')).not.toContain('is-read');
+    });
+
+    it('muestra "leído" si el capítulo ya se abrió en este navegador', async () => {
+      TestBed.inject(ReadStatus).markRead('initial-d', 1);
+
+      expect((await pintar())?.getAttribute('class')).toContain('is-read');
+    });
   });
 });
 
