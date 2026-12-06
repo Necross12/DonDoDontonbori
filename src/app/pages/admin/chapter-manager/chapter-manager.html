@@ -30,68 +30,196 @@
               let last = $last
             ) {
               <li>
-                @if (chapter.thumbnail; as thumb) {
-                  <img
-                    class="thumb"
-                    [src]="thumb"
-                    [alt]="'Miniatura de ' + chapter.label"
-                    loading="lazy"
-                  />
-                } @else {
-                  <span class="thumb thumb-file" aria-hidden="true">PDF</span>
-                }
+                <div class="row chapter-row">
+                  @if (chapter.thumbnail; as thumb) {
+                    <img
+                      class="thumb"
+                      [src]="thumb"
+                      [alt]="'Miniatura de ' + chapter.label"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <span class="thumb thumb-file" aria-hidden="true">PDF</span>
+                  }
 
-                <div class="info">
-                  <span class="label">{{ chapter.label }}</span>
-                  <span class="title">{{ chapter.title }}</span>
-                  <span class="meta">
-                    {{ chapter.typeLabel }}
-                    @if (chapter.type === 'images') {
-                      · {{ chapter.pageCount }} {{ chapter.pageCount === 1 ? 'página' : 'páginas' }}
+                  <div class="info">
+                    @if (isRenaming(chapter)) {
+                      <div class="row rename-form">
+                        <label class="visually-hidden" for="rename-number">Número</label>
+                        <input
+                          id="rename-number"
+                          type="number"
+                          min="1"
+                          class="rename-number"
+                          [ngModel]="renameNumberValue()"
+                          (ngModelChange)="renameNumberValue.set($event)"
+                        />
+                        <label class="visually-hidden" for="rename-title">Título</label>
+                        <input
+                          id="rename-title"
+                          type="text"
+                          class="rename-title"
+                          [ngModel]="renameTitleValue()"
+                          (ngModelChange)="renameTitleValue.set($event)"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-primary"
+                          [disabled]="busyNumber() === chapter.number"
+                          (click)="saveRename(chapter)"
+                        >
+                          Guardar
+                        </button>
+                        <button type="button" class="btn" (click)="cancelRename()">Cancelar</button>
+                      </div>
                     } @else {
-                      · {{ chapter.displayName }}
+                      <span class="label">{{ chapter.label }}</span>
+                      <span class="title">{{ chapter.title }}</span>
+                      <span class="meta">
+                        {{ chapter.typeLabel }}
+                        @if (chapter.type === 'images') {
+                          · {{ chapter.pageCount }}
+                          {{ chapter.pageCount === 1 ? 'página' : 'páginas' }}
+                        } @else {
+                          · {{ chapter.displayName }}
+                        }
+                        · {{ formatBytes(chapter.size) }}
+                      </span>
                     }
-                    · {{ formatBytes(chapter.size) }}
+                  </div>
+
+                  <span class="row">
+                    <a class="btn" [routerLink]="['/comics', c.id, 'leer', chapter.number]"
+                      >Abrir</a
+                    >
+                    <button
+                      type="button"
+                      class="btn"
+                      [disabled]="downloadingNumber() !== null"
+                      (click)="download(chapter)"
+                    >
+                      {{ downloadingNumber() === chapter.number ? 'Descargando…' : 'Descargar' }}
+                    </button>
+                    @if (!isRenaming(chapter)) {
+                      <button
+                        type="button"
+                        class="btn"
+                        [disabled]="busyNumber() === chapter.number"
+                        (click)="startRename(chapter)"
+                      >
+                        Renombrar
+                      </button>
+                    }
+                    @if (chapter.type === 'images') {
+                      <button type="button" class="btn" (click)="toggleManage(chapter)">
+                        {{ isManaging(chapter) ? 'Ocultar páginas' : 'Administrar páginas' }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn"
+                      aria-label="Subir de posición"
+                      [disabled]="first || busyNumber() === chapter.number"
+                      (click)="moveUp(chapter)"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      class="btn"
+                      aria-label="Bajar de posición"
+                      [disabled]="last || busyNumber() === chapter.number"
+                      (click)="moveDown(chapter)"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      [disabled]="busyNumber() === chapter.number"
+                      (click)="remove(chapter)"
+                    >
+                      {{ busyNumber() === chapter.number ? 'Eliminando…' : 'Eliminar' }}
+                    </button>
                   </span>
                 </div>
 
-                <span class="row">
-                  <a class="btn" [routerLink]="['/comics', c.id, 'leer', chapter.number]">Abrir</a>
-                  <button
-                    type="button"
-                    class="btn"
-                    [disabled]="downloadingNumber() !== null"
-                    (click)="download(chapter)"
-                  >
-                    {{ downloadingNumber() === chapter.number ? 'Descargando…' : 'Descargar' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="btn"
-                    aria-label="Subir de posición"
-                    [disabled]="first || busyNumber() === chapter.number"
-                    (click)="moveUp(chapter)"
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    class="btn"
-                    aria-label="Bajar de posición"
-                    [disabled]="last || busyNumber() === chapter.number"
-                    (click)="moveDown(chapter)"
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-danger"
-                    [disabled]="busyNumber() === chapter.number"
-                    (click)="remove(chapter)"
-                  >
-                    {{ busyNumber() === chapter.number ? 'Eliminando…' : 'Eliminar' }}
-                  </button>
-                </span>
+                @if (chapter.type === 'images' && isManaging(chapter)) {
+                  <div class="manage-pages">
+                    <div class="page-grid">
+                      @for (url of chapter.imageUrls; track url; let i = $index) {
+                        <div class="page-thumb">
+                          <img [src]="url" [alt]="'Página ' + (i + 1)" loading="lazy" />
+                          <span class="page-number">{{ i + 1 }}</span>
+                          <div class="page-actions">
+                            <button
+                              type="button"
+                              class="btn"
+                              aria-label="Mover a la izquierda"
+                              [disabled]="i === 0 || isPageBusy(chapter.number, i)"
+                              (click)="movePage(chapter, i, -1)"
+                            >
+                              ←
+                            </button>
+                            <label class="btn" aria-label="Reemplazar esta página">
+                              {{ isPageBusy(chapter.number, i) ? '…' : 'Reemplazar' }}
+                              <input
+                                type="file"
+                                hidden
+                                accept="image/png,image/jpeg"
+                                [disabled]="isPageBusy(chapter.number, i)"
+                                (change)="
+                                  replacePage(chapter, i, $any($event.target).files);
+                                  $any($event.target).value = ''
+                                "
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              class="btn btn-danger"
+                              aria-label="Eliminar esta página"
+                              [disabled]="isPageBusy(chapter.number, i)"
+                              (click)="removePageFromChapter(chapter, i)"
+                            >
+                              ✕
+                            </button>
+                            <button
+                              type="button"
+                              class="btn"
+                              aria-label="Mover a la derecha"
+                              [disabled]="
+                                i === (chapter.imageUrls?.length ?? 0) - 1 ||
+                                isPageBusy(chapter.number, i)
+                              "
+                              (click)="movePage(chapter, i, 1)"
+                            >
+                              →
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+
+                    <label class="btn add-pages-btn">
+                      {{ isPageBusy(chapter.number, -1) ? 'Agregando…' : '+ Agregar páginas' }}
+                      <input
+                        type="file"
+                        hidden
+                        multiple
+                        accept="image/png,image/jpeg"
+                        [disabled]="isPageBusy(chapter.number, -1)"
+                        (change)="
+                          addPagesToChapter(chapter, $any($event.target).files);
+                          $any($event.target).value = ''
+                        "
+                      />
+                    </label>
+                    <p class="muted">
+                      {{ chapter.pageCount }} / {{ maxImages }} páginas ·
+                      {{ formatBytes(chapter.size) }} de 110 MB
+                    </p>
+                  </div>
+                }
               </li>
             }
           </ol>
@@ -111,7 +239,7 @@
               [disabled]="uploading()"
               (change)="type.set('images'); clearFiles()"
             />
-            Imágenes (PNG/JPG, máx. 8 MB c/u, hasta 80)
+            Imágenes (PNG/JPG, máx. 8 MB c/u, hasta {{ maxImages }}, 110 MB en total)
           </label>
           <label class="check">
             <input
@@ -122,7 +250,7 @@
               [disabled]="uploading()"
               (change)="type.set('pdf'); clearFiles()"
             />
-            PDF (máx. 50 MB)
+            PDF (máx. 110 MB)
           </label>
         </div>
 
@@ -181,18 +309,56 @@
           <p class="muted" aria-live="polite">
             {{ files().length }}
             {{ files().length === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas' }} ·
-            {{ formatBytes(totalBytes()) }}
+            {{ formatBytes(totalBytes()) }} de 110 MB
           </p>
         }
 
         @if (previews().length > 0) {
-          <!-- Hasta 80 miniaturas: lazy + decoding async para no bloquear el hilo principal -->
+          <!-- Hasta 250 miniaturas: lazy + decoding async para no bloquear el hilo principal.
+               Cada una se puede quitar o reordenar antes de subir, sin perder las demás. -->
           <div class="preview-grid">
             @for (url of previews(); track url; let i = $index) {
-              <img loading="lazy" decoding="async" [src]="url" [alt]="'Página ' + (i + 1)" />
+              <div class="preview-item">
+                <img loading="lazy" decoding="async" [src]="url" [alt]="'Página ' + (i + 1)" />
+                <div class="preview-actions">
+                  <button
+                    type="button"
+                    class="btn"
+                    aria-label="Mover a la izquierda"
+                    [disabled]="i === 0 || uploading()"
+                    (click)="moveSelectedImage(i, -1)"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    aria-label="Quitar esta imagen"
+                    [disabled]="uploading()"
+                    (click)="removeSelectedImage(i)"
+                  >
+                    ✕
+                  </button>
+                  <button
+                    type="button"
+                    class="btn"
+                    aria-label="Mover a la derecha"
+                    [disabled]="i === previews().length - 1 || uploading()"
+                    (click)="moveSelectedImage(i, 1)"
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
             }
           </div>
-        } @else if (files().length > 0) {
+        } @else if (pdfPreviewSafeUrl(); as pdfUrl) {
+          <!-- Previsualización real del PDF local (aún no subido) para confirmar que es el correcto -->
+          <iframe
+            class="pdf-local-preview"
+            [src]="pdfUrl"
+            title="Previsualización del PDF seleccionado"
+          ></iframe>
           <p class="muted">{{ files()[0].name }} · {{ formatBytes(files()[0].size) }}</p>
         }
 

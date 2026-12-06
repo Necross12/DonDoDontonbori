@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Subscription, firstValueFrom, of } from 'rxjs';
 import { ApiError } from '../../../shared/api/api-error';
 import { ComicDto } from '../../../shared/api/comic.dto';
@@ -31,8 +32,9 @@ import { loadResource } from '../../../shared/utils/load-resource';
 
 // Mismos límites que backend/src/config/multer.ts
 const MAX_IMAGE_BYTES = 8_000_000; // 8 MB por página
-const MAX_PDF_BYTES = 50_000_000; // 50 MB por PDF
-const MAX_IMAGES_PER_CHAPTER = 80;
+// El capítulo completo (imágenes o PDF) no debe pesar más de 110 MB en total.
+const MAX_CHAPTER_TOTAL_BYTES = 110_000_000;
+const MAX_IMAGES_PER_CHAPTER = 250;
 
 @Component({
   selector: 'app-chapter-manager',
@@ -51,6 +53,7 @@ export class ChapterManager {
   private readonly confirm = inject(Confirm);
   private readonly toast = inject(Toast);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sanitizer = inject(DomSanitizer);
 
   private readonly comicId = this.route.snapshot.paramMap.get('id') ?? '';
   private readonly resource = loadResource(of(this.comicId), (id) =>
@@ -61,7 +64,9 @@ export class ChapterManager {
   protected readonly loading = this.resource.loading;
   protected readonly error = this.resource.error;
 
-  /** Solo el dueño del cómic o un admin pueden subir, descargar desde el panel, reordenar o eliminar. */
+  /**
+   * Solo el dueño del cómic o un admin pueden subir, descargar desde el panel, reordenar o eliminar.
+   *  */
   protected readonly canManage = computed(() => {
     const comic = this.comic();
     return !!comic && this.permissions.canManageComic(comic);
@@ -72,6 +77,19 @@ export class ChapterManager {
   protected readonly title = signal('');
   protected readonly files = signal<File[]>([]);
   protected readonly previews = signal<string[]>([]);
+  protected readonly pdfPreviewUrl = signal<string | null>(null);
+  /*
+  El blob: URL lo creamos nosotros mismos (nunca viene del usuario ni del servidor), así que
+   es seguro saltarse la sanitización por defecto de Angular para <iframe src>, igual que hace
+   pdf-viewer.ts con URLs ya validadas.
+   */
+  protected readonly pdfPreviewSafeUrl = computed(() => {
+    const url = this.pdfPreviewUrl();
+    // Defensa extra: solo se confía en URLs blob: generadas por URL.createObjectURL.
+    if (!url?.startsWith('blob:')) return null;
+    // eslint-disable-next-line sonarjs/no-angular-bypass-sanitization -- blob: propio creado con URL.createObjectURL (ver comentario arriba).
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  });
   protected readonly fileError = signal<string | null>(null);
   protected readonly dragging = signal(false);
   protected readonly uploading = signal(false);
@@ -85,6 +103,16 @@ export class ChapterManager {
   );
 
   protected readonly formatBytes = formatBytes;
+  protected readonly maxImages = MAX_IMAGES_PER_CHAPTER;
+
+  // Renombrar un capítulo ya publicado
+  protected readonly renamingNumber = signal<number | null>(null);
+  protected readonly renameTitleValue = signal('');
+  protected readonly renameNumberValue = signal<number | null>(null);
+
+  // Administrar páginas de un capítulo de imágenes ya publicado
+  protected readonly managingNumber = signal<number | null>(null);
+  protected readonly pageBusyKey = signal<string | null>(null);
 
   private upload$?: Subscription;
 
@@ -107,6 +135,7 @@ export class ChapterManager {
 
     this.destroyRef.onDestroy(() => {
       this.releasePreviews();
+      this.releasePdfPreview();
       this.upload$?.unsubscribe();
     });
   }
@@ -119,7 +148,7 @@ export class ChapterManager {
     }
   }
 
-  // ---- Selección de archivos (input y drag & drop) ----
+  //Selección de archivos (input y drag & drop)
 
   protected onFilesSelected(fileList: FileList | null): void {
     this.setFiles(fileList ? Array.from(fileList) : []);
@@ -143,6 +172,7 @@ export class ChapterManager {
   private setFiles(list: File[]): void {
     this.fileError.set(null);
     this.releasePreviews();
+    this.releasePdfPreview();
 
     if (this.type() === 'pdf') {
       const file = list[0];
@@ -153,13 +183,16 @@ export class ChapterManager {
         return;
       }
 
-      if (file.size > MAX_PDF_BYTES) {
-        this.fileError.set('El PDF no debe pesar más de 50 MB.');
+      if (file.size > MAX_CHAPTER_TOTAL_BYTES) {
+        this.fileError.set('El PDF no debe pesar más de 110 MB.');
         return;
       }
 
       this.files.set([file]);
       this.previews.set([]);
+      // Previsualización real del PDF seleccionado (antes de subir): el navegador lo renderiza
+      // nativamente dentro del iframe, así el publicador confirma que es el archivo correcto.
+      this.pdfPreviewUrl.set(URL.createObjectURL(file));
       return;
     }
 
@@ -177,9 +210,14 @@ export class ChapterManager {
     }
 
     const oversized = images.find((f) => f.size > MAX_IMAGE_BYTES);
-
     if (oversized) {
       this.fileError.set(`"${oversized.name}" pesa más de 8 MB.`);
+      return;
+    }
+
+    const totalSize = images.reduce((sum, f) => sum + f.size, 0);
+    if (totalSize > MAX_CHAPTER_TOTAL_BYTES) {
+      this.fileError.set('El capítulo (todas las imágenes juntas) no debe pesar más de 110 MB.');
       return;
     }
 
@@ -191,14 +229,49 @@ export class ChapterManager {
     this.previews().forEach((url) => URL.revokeObjectURL(url));
   }
 
+  private releasePdfPreview(): void {
+    const url = this.pdfPreviewUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.pdfPreviewUrl.set(null);
+  }
+
   protected clearFiles(): void {
     this.releasePreviews();
+    this.releasePdfPreview();
     this.files.set([]);
     this.previews.set([]);
     this.fileError.set(null);
   }
 
-  // ---- Subida con progreso y cancelación ----
+  /**
+   * Quita una sola imagen de la selección antes de subir (sin tener que empezar de nuevo).
+   * */
+  protected removeSelectedImage(index: number): void {
+    const files = [...this.files()];
+    const previews = [...this.previews()];
+    URL.revokeObjectURL(previews[index]);
+    files.splice(index, 1);
+    previews.splice(index, 1);
+    this.files.set(files);
+    this.previews.set(previews);
+  }
+
+  /**
+   * Reordena la selección antes de subir (↑/↓), igual que ya se hace con los capítulos.
+   * */
+  protected moveSelectedImage(index: number, delta: number): void {
+    const target = index + delta;
+    const files = [...this.files()];
+    const previews = [...this.previews()];
+    if (target < 0 || target >= files.length) return;
+
+    [files[index], files[target]] = [files[target], files[index]];
+    [previews[index], previews[target]] = [previews[target], previews[index]];
+    this.files.set(files);
+    this.previews.set(previews);
+  }
+
+  // Subida con progreso y cancelación
 
   protected async submit(): Promise<void> {
     const comic = this.comic();
@@ -252,7 +325,7 @@ export class ChapterManager {
     this.title.set('');
   }
 
-  // ---- Descargar ----
+  // Descargar
 
   protected async download(chapter: Chapter): Promise<void> {
     const comic = this.comic();
@@ -284,7 +357,7 @@ export class ChapterManager {
     }
   }
 
-  // ---- Reordenar y eliminar (con confirmación) ----
+  // Reordenar y eliminar capítulos completos (con confirmación)
 
   protected moveUp(chapter: Chapter): Promise<void> {
     return this.move(chapter, -1);
@@ -339,6 +412,183 @@ export class ChapterManager {
       );
     } finally {
       this.busyNumber.set(null);
+    }
+  }
+
+  // Renombrar/renumerar un capítulo ya publicado
+
+  protected startRename(chapter: Chapter): void {
+    this.renamingNumber.set(chapter.number);
+    this.renameTitleValue.set(chapter.title);
+    this.renameNumberValue.set(chapter.number);
+  }
+
+  protected cancelRename(): void {
+    this.renamingNumber.set(null);
+  }
+
+  protected isRenaming(chapter: Chapter): boolean {
+    return this.renamingNumber() === chapter.number;
+  }
+
+  protected async saveRename(chapter: Chapter): Promise<void> {
+    const comic = this.comic();
+    const title = this.renameTitleValue().trim();
+    const number = this.renameNumberValue();
+    if (!comic || !number || !title || !this.canManage()) return;
+    if (!this.realtime.ensureConnected('renombrar el capítulo')) return;
+
+    const changes: { title?: string; number?: number } = {};
+    if (title !== chapter.title) changes.title = title;
+    if (number !== chapter.number) changes.number = number;
+    if (Object.keys(changes).length === 0) {
+      this.renamingNumber.set(null);
+      return;
+    }
+
+    this.busyNumber.set(chapter.number);
+    try {
+      const updated = await firstValueFrom(
+        this.chapterRepository.rename(comic.id, chapter.number, changes),
+      );
+      this.comic.set(updated);
+      this.renamingNumber.set(null);
+      this.toast.show('Capítulo actualizado correctamente.');
+    } catch (error) {
+      this.toast.show(
+        error instanceof ApiError ? error.message : 'No se pudo renombrar el capítulo.',
+        'error',
+      );
+    } finally {
+      this.busyNumber.set(null);
+    }
+  }
+
+  // Administrar páginas de un capítulo de imágenes ya publicado
+
+  protected toggleManage(chapter: Chapter): void {
+    this.managingNumber.update((current) => (current === chapter.number ? null : chapter.number));
+  }
+
+  protected isManaging(chapter: Chapter): boolean {
+    return this.managingNumber() === chapter.number;
+  }
+
+  private pageKey(number: number, index: number): string {
+    return `${number}:${index}`;
+  }
+
+  protected isPageBusy(number: number, index: number): boolean {
+    return this.pageBusyKey() === this.pageKey(number, index);
+  }
+
+  protected async movePage(chapter: Chapter, index: number, delta: number): Promise<void> {
+    const comic = this.comic();
+    const length = chapter.imageUrls?.length ?? 0;
+    const target = index + delta;
+    if (!comic || !this.canManage() || target < 0 || target >= length) return;
+    if (!this.realtime.ensureConnected('reordenar las páginas')) return;
+
+    const order = Array.from({ length }, (_, i) => i);
+    [order[index], order[target]] = [order[target], order[index]];
+
+    this.pageBusyKey.set(this.pageKey(chapter.number, index));
+    try {
+      const updated = await firstValueFrom(
+        this.chapterRepository.reorderPages(comic.id, chapter.number, order),
+      );
+      this.comic.set(updated);
+    } catch (error) {
+      this.toast.show(error instanceof ApiError ? error.message : 'No se pudo reordenar.', 'error');
+    } finally {
+      this.pageBusyKey.set(null);
+    }
+  }
+
+  protected async replacePage(
+    chapter: Chapter,
+    index: number,
+    fileList: FileList | null,
+  ): Promise<void> {
+    const comic = this.comic();
+    const file = fileList?.item(0);
+    if (!comic || !file || !this.canManage()) return;
+    if (file.size > MAX_IMAGE_BYTES) {
+      this.toast.show('La imagen no debe pesar más de 8 MB.', 'error');
+      return;
+    }
+    if (!this.realtime.ensureConnected('reemplazar la página')) return;
+
+    this.pageBusyKey.set(this.pageKey(chapter.number, index));
+    try {
+      const updated = await firstValueFrom(
+        this.chapterRepository.replacePage(comic.id, chapter.number, index, file),
+      );
+      this.comic.set(updated);
+      this.toast.show('Página reemplazada correctamente.');
+    } catch (error) {
+      this.toast.show(
+        error instanceof ApiError ? error.message : 'No se pudo reemplazar la página.',
+        'error',
+      );
+    } finally {
+      this.pageBusyKey.set(null);
+    }
+  }
+
+  protected async addPagesToChapter(chapter: Chapter, fileList: FileList | null): Promise<void> {
+    const comic = this.comic();
+    const files = fileList ? Array.from(fileList) : [];
+    if (!comic || files.length === 0 || !this.canManage()) return;
+
+    const oversized = files.find((f) => f.size > MAX_IMAGE_BYTES);
+    if (oversized) {
+      this.toast.show(`"${oversized.name}" pesa más de 8 MB.`, 'error');
+      return;
+    }
+    if (!this.realtime.ensureConnected('agregar páginas')) return;
+
+    this.pageBusyKey.set(this.pageKey(chapter.number, -1));
+    try {
+      const updated = await firstValueFrom(
+        this.chapterRepository.addPages(comic.id, chapter.number, files),
+      );
+      this.comic.set(updated);
+      this.toast.show('Páginas agregadas correctamente.');
+    } catch (error) {
+      this.toast.show(
+        error instanceof ApiError ? error.message : 'No se pudieron agregar las páginas.',
+        'error',
+      );
+    } finally {
+      this.pageBusyKey.set(null);
+    }
+  }
+
+  protected async removePageFromChapter(chapter: Chapter, index: number): Promise<void> {
+    const comic = this.comic();
+    if (!comic || !this.canManage()) return;
+
+    const ok = await this.confirm.ask(
+      '¿Deseas eliminar esta página? Esta acción no se puede deshacer.',
+    );
+    if (!ok) return;
+    if (!this.realtime.ensureConnected('eliminar la página')) return;
+
+    this.pageBusyKey.set(this.pageKey(chapter.number, index));
+    try {
+      const updated = await firstValueFrom(
+        this.chapterRepository.removePage(comic.id, chapter.number, index),
+      );
+      this.comic.set(updated);
+      this.toast.show('Página eliminada correctamente.');
+    } catch (error) {
+      this.toast.show(
+        error instanceof ApiError ? error.message : 'No se pudo eliminar la página.',
+        'error',
+      );
+    } finally {
+      this.pageBusyKey.set(null);
     }
   }
 }
