@@ -9,7 +9,7 @@ Datos: datos/comics-dto.json.
 Las pruebas con it.failing documentan defectos abiertos: pasan mientras el defecto siga y
 avisan (fallan) cuando se corrija, para quitar el .failing y dejarlas como regresión.
 */
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 import { NEVER, of, throwError } from 'rxjs';
@@ -198,6 +198,61 @@ describe('Detalle del cómic', () => {
     dobles.tiempoReal.reconnected$.next();
 
     expect(dobles.repositorio.getById).toHaveBeenCalledTimes(2);
+  });
+
+  describe('cambios en tiempo real hechos por otro usuario', () => {
+    beforeEach(() => {
+      dobles.repositorio.getById.mockReturnValue(of(toComic(dtoDePrueba('completo'))));
+    });
+
+    it('refleja al instante una edición del mismo cómic, sin volver a pedirlo', async () => {
+      const pagina = await abrir('absolute-batman');
+
+      dobles.tiempoReal.emitir('comic:updated', {
+        comic: { ...dtoDePrueba('completo'), title: 'Absolute Batman (editado)' },
+      });
+      harness.detectChanges();
+
+      expect(texto(pagina.querySelector('h1'))).toBe('Absolute Batman (editado)');
+      expect(dobles.repositorio.getById).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['otro cómic', { comic: { ...dtoDePrueba('completo'), id: 'otro', title: 'Otro' } }],
+      ['un payload sin cómic', { nada: true }],
+      ['un payload nulo', null],
+    ])('ignora %s', async (_caso, payload) => {
+      const pagina = await abrir('absolute-batman');
+
+      dobles.tiempoReal.emitir('comic:updated', payload);
+      harness.detectChanges();
+
+      expect(texto(pagina.querySelector('h1'))).toBe('Absolute Batman');
+    });
+
+    it('si eliminan el cómic abierto avisa y regresa al catálogo', async () => {
+      await abrir('absolute-batman');
+
+      dobles.tiempoReal.emitir('comic:deleted', { id: 'absolute-batman' });
+      await harness.fixture.whenStable();
+
+      expect(dobles.toast.show).toHaveBeenCalledWith('Este cómic fue eliminado.', 'info');
+      expect(TestBed.inject(Router).url).toBe('/catalogo');
+    });
+
+    it.each([
+      ['otro cómic', { id: 'otro' }],
+      ['un payload sin id', { comic: 'x' }],
+      ['un payload nulo', null],
+    ])('no hace nada si se elimina %s', async (_caso, payload) => {
+      await abrir('absolute-batman');
+
+      dobles.tiempoReal.emitir('comic:deleted', payload);
+      await harness.fixture.whenStable();
+
+      expect(dobles.toast.show).not.toHaveBeenCalledWith('Este cómic fue eliminado.', 'info');
+      expect(TestBed.inject(Router).url).toBe('/comics/absolute-batman');
+    });
   });
 
   it('muestra cuántas personas están leyendo el cómic', async () => {
